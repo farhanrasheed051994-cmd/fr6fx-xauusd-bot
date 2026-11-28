@@ -1,1 +1,11 @@
 assets/
+dist/
+logs/
+.env
+
+mt5_push.py
+run_mt5_push.bat
+check_task.ps1
+setup_task.ps1
+desktop_app.py
+launcher.py

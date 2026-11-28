@@ -1,0 +1,256 @@
+import os
+import glob
+import json
+from datetime import datetime, timezone
+import requests
+
+try:
+    from google import genai
+    from google.genai import types
+except ImportError:
+    genai = None
+    types = None
+
+
+def load_local_env():
+    """Loads local .env keys on Windows PC if present (never committed to Git)."""
+    if os.path.exists(".env"):
+        with open(".env", "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+load_local_env()
+
+GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "farhanrasheed051994-cmd/fr6fx-xauusd-bot").strip()
+
+
+def _get_keys():
+    load_local_env()
+    return (
+        os.environ.get("GEMINI_API_KEY", "").strip(),
+        os.environ.get("GH_TOKEN", "").strip(),
+    )
+
+
+def get_project_codebase_digest(max_chars_per_file=2600):
+    """Reads all core project files so SystemAuditor has complete architectural awareness."""
+    patterns = [
+        "*.py",
+        "agents/*.py",
+        ".github/workflows/*.yml",
+        "remotion/src/*.tsx",
+        "requirements.txt",
+    ]
+    files = []
+    for p in patterns:
+        files.extend(glob.glob(p))
+
+    digest = []
+    for fp in sorted(set(files)):
+        try:
+            with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            snippet = content[:max_chars_per_file]
+            if len(content) > max_chars_per_file:
+                snippet += f"\n... [truncated {len(content) - max_chars_per_file} chars]"
+            digest.append(f"=== FILE: {fp} ({len(content)} bytes) ===\n{snippet}")
+        except Exception as e:
+            digest.append(f"=== FILE: {fp} [READ ERROR: {e}] ===")
+    return "\n\n".join(digest)
+
+
+def fetch_recent_gh_runs(limit=10):
+    _, gh_token = _get_keys()
+    url = f"https://github.com{GITHUB_REPO}/actions/runs?per_page={limit}"
+    headers = {"Accept": "application/vnd.github+json"}
+    if gh_token:
+        headers["Authorization"] = f"Bearer {gh_token}"
+    try:
+        resp = requests.get(url, headers=headers, timeout=12)
+        if resp.status_code == 200:
+            runs = resp.json().get("workflow_runs", [])
+            return [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "event": r["event"],
+                    "status": r["status"],
+                    "conclusion": r["conclusion"],
+                    "created_at": r["created_at"],
+                    "html_url": r["html_url"],
+                }
+                for r in runs
+            ]
+    except Exception as e:
+        print(f"GitHub API fetch warning: {e}")
+    return []
+
+
+def trigger_github_workflow(mode="auto"):
+    """Dispatches the GitHub Actions workflow remotely from the Desktop Admin App."""
+    _, gh_token = _get_keys()
+    if not gh_token:
+        return False, "Missing GH_TOKEN in local .env file. Add GH_TOKEN=ghp_... to trigger remote workflows."
+
+    # Auto-discover workflow filename
+    wf_files = glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml")
+    wf_name = os.path.basename(wf_files[0]) if wf_files else "fr6fx_automation.yml"
+
+    url = f"https://github.com{GITHUB_REPO}/actions/workflows/{wf_name}/dispatches"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {gh_token}",
+    }
+    resp = requests.post(url, headers=headers, json={"ref": "main", "inputs": {"mode": mode}}, timeout=15)
+    if resp.status_code == 204:
+        return True, f"Triggered GitHub workflow '{wf_name}' with mode='{mode}'!"
+    return False, f"GitHub API Error ({resp.status_code}): {resp.text[:250]}"
+
+
+def read_json_safe(path, default):
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:
+            return {"_corrupt_error": str(e)}
+    return default
+
+
+def run_system_audit():
+    gemini_key, _ = _get_keys()
+    gh_runs = fetch_recent_gh_runs(10)
+    last_run = read_json_safe("state/last_run.json", {})
+    weekend_q = read_json_safe("queue/weekend_reels.json", [])
+    code_digest = get_project_codebase_digest(max_chars_per_file=2200)
+
+    client = genai.Client(api_key=gemini_key) if (genai and gemini_key) else None
+
+    prompt = f"""
+You are SystemAuditor, the Lead Systems Administrator and Senior AI Developer for the FR6FX Multi-Agent Automation Project.
+You have complete visibility into the repository's source files, GitHub Actions execution logs, platform publishing states, and weekend queues.
+
+Inspect everything thoroughly for:
+1. Code bugs, syntax/path issues, regex flaws, missing error handlers, or API scope gaps.
+2. Operational workflow bottlenecks across Weekday Runs, 30-min Monitor, Saturday Prep, Weekend Publishing, and Knowledge Sync.
+3. High-impact engineering enhancements to improve reliability, self-healing, and automation autonomy.
+
+RECENT GITHUB ACTIONS RUNS:
+{json.dumps(gh_runs, indent=2)}
+
+LAST PUBLISH RUN TELEMETRY:
+{json.dumps(last_run, indent=2)}
+
+WEEKEND QUEUE ({len(weekend_q)} items):
+{json.dumps([{"slot": q.get("slot"), "used": q.get("used"), "hook": q.get("hook_headline")} for q in weekend_q], indent=2)}
+
+COMPLETE PROJECT SOURCE DIGEST:
+{code_digest}
+
+Return ONLY valid JSON:
+{{
+  "health_score": 1-100,
+  "overall_status": "HEALTHY" or "WARNING" or "CRITICAL",
+  "executive_summary": "3-4 sentence engineering assessment of workflow health and architecture",
+  "detected_bugs": [
+    {{"severity": "HIGH/MEDIUM/LOW", "file": "exact filename", "issue": "Technical explanation", "fix": "Exact code or config fix"}}
+  ],
+  "future_enhancements": [
+    {{"title": "Engineering upgrade", "impact": "High/Medium", "file": "target file", "description": "Actionable implementation details"}}
+  ]
+}}
+"""
+
+    audit = None
+    if client:
+        for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
+                )
+                if resp and resp.text:
+                    audit = json.loads(resp.text)
+                    audit["model_used"] = model_name
+                    break
+            except Exception as e:
+                print(f"SystemAuditor {model_name} warning: {e}")
+
+    if not audit:
+        audit = {
+            "health_score": 80,
+            "overall_status": "WARNING",
+            "model_used": "offline-fallback",
+            "executive_summary": "GEMINI_API_KEY not detected in local .env file. Add GEMINI_API_KEY and GH_TOKEN to C:\\Projects\\FR6_XAUUSD_Automation\\.env for full AI code & log diagnostics.",
+            "detected_bugs": [
+                {
+                    "severity": "MEDIUM",
+                    "file": ".env",
+                    "issue": "Local GEMINI_API_KEY / GH_TOKEN missing on Windows PC",
+                    "fix": "Create .env in project root with GEMINI_API_KEY=... and GH_TOKEN=..."
+                }
+            ],
+            "future_enhancements": [],
+        }
+
+    audit["audited_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    audit["recent_gh_runs"] = gh_runs
+
+    os.makedirs("state", exist_ok=True)
+    with open("state/system_audit.json", "w", encoding="utf-8") as f:
+        json.dump(audit, f, indent=2)
+
+    return audit
+
+
+def ask_dev_assistant(user_question, chat_history):
+    """Interactive Senior Developer & Admin Co-Pilot with full codebase + log context."""
+    gemini_key, _ = _get_keys()
+    if not gemini_key or not genai:
+        return "⚠️ Please add `GEMINI_API_KEY=your_key` to `C:\\Projects\\FR6_XAUUSD_Automation\\.env` (or in the Admin Sidebar) so I can inspect your code and answer."
+
+    client = genai.Client(api_key=gemini_key)
+    code_digest = get_project_codebase_digest(max_chars_per_file=3000)
+    last_run = read_json_safe("state/last_run.json", {})
+    audit = read_json_safe("state/system_audit.json", {})
+
+    history_str = "\n".join([f"{m['role'].upper()}: {m['content']}" for m in chat_history[-6:]])
+
+    prompt = f"""
+You are the Lead Systems Administrator and Senior Assistant Developer for the FR6FX Multi-Agent Automation Project.
+You have full knowledge of every Python agent, GitHub Actions workflow, Remotion component, and state file in this project.
+When the user asks you to debug an issue, explain a workflow, write a new feature, or modify a file, give exact, production-ready code referencing the exact filenames and line numbers in this repo.
+
+LATEST AUDIT REPORT:
+{json.dumps(audit.get('detected_bugs', []), indent=2)}
+
+LAST RUN STATE:
+{json.dumps(last_run, indent=2)}
+
+COMPLETE REPOSITORY CODEBASE:
+{code_digest}
+
+RECENT CONVERSATION:
+{history_str}
+
+USER REQUEST:
+{user_question}
+"""
+
+    for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash"):
+        try:
+            resp = client.models.generate_content(model=model_name, contents=prompt)
+            if resp and resp.text:
+                return resp.text
+        except Exception as e:
+            last_err = str(e)
+    return f"⚠️ Gemini API Error: {last_err}"
+
+
+if __name__ == "__main__":
+    run_system_audit()

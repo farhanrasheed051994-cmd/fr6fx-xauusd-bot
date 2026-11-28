@@ -1,0 +1,15 @@
+{
+  "health_score": 85,
+  "overall_status": "HEALTHY",
+  "detected_bugs": [],
+  "future_enhancements": [
+    {
+      "title": "YouTube Comment Scope",
+      "impact": "Medium",
+      "description": "Re-generate YT_REFRESH_TOKEN with youtube.force-ssl scope to enable auto-pinned comments."
+    }
+  ],
+  "executive_summary": "Core pipeline is operational. Run with GEMINI_API_KEY for full AI log diagnostics.",
+  "audited_utc": "2026-11-28 21:12:59",
+  "recent_gh_runs": []
+}
