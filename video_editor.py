@@ -77,7 +77,7 @@ def extract_word_captions(audio_path):
     with wave.open(wav_path, "rb") as wf:
         audio_np = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
 
-    model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+    model = WhisperModel("base.en", device="cpu", compute_type="int8")
     segments, _ = model.transcribe(audio_np, word_timestamps=True)
     raw_words = []
     for seg in segments:

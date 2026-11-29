@@ -23,6 +23,13 @@ from agents.reach_boost import run_reach_boost
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 
+
+def _clean_tts_prices(text):
+    text = re.sub(r"\$(\d+(?:\.\d+)?)", r"\1", str(text or ""))
+    text = re.sub(r"\b(\d{4})\.\d+\b", lambda m: str(round(float(m.group(0)))), text)
+    return text
+
+
 def run_weekend_pen():
     if not os.path.exists("data/weekend_trends.json"):
         raise FileNotFoundError("Run agents/trend_radar.py first.")
