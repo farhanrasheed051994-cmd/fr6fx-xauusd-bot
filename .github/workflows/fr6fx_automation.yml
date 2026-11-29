@@ -209,7 +209,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/whisper
-          key: whisper-tiny-en-${{ runner.os }}
+          key: whisper-base-en-${{ runner.os }}
 
       - name: Cache Remotion node_modules
         uses: actions/cache@v4
