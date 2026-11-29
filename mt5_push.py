@@ -131,7 +131,11 @@ def git_sync_and_push(commit_msg):
 
     last_err = ""
     for attempt in range(3):
-        pull = subprocess.run(["git", "pull", "--rebase", "--autostash"], capture_output=True, text=True)
+        pull = subprocess.run(
+            ["git", "pull", "--rebase", "-X", "theirs", "--autostash"],
+            capture_output=True,
+            text=True,
+        )
         if pull.returncode != 0:
             subprocess.run(["git", "rebase", "--abort"], stderr=subprocess.DEVNULL)
             last_err = f"pull: {pull.stderr.strip()}"

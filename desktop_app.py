@@ -47,7 +47,7 @@ def _run_git(args, timeout=120):
 def _git_push_with_retry(attempts=3):
     last_err = ""
     for attempt in range(attempts):
-        pull = _run_git(["pull", "--rebase", "--autostash"])
+        pull = _run_git(["pull", "--rebase", "-X", "theirs", "--autostash"])
         if pull.returncode != 0:
             _run_git(["rebase", "--abort"])
             last_err = pull.stderr.strip() or pull.stdout.strip()
@@ -63,7 +63,7 @@ def _git_push_with_retry(attempts=3):
 
 
 if st.sidebar.button("🔄 Git Pull (Sync Repo)", use_container_width=True):
-    res = _run_git(["pull", "--rebase", "--autostash"])
+    res = _run_git(["pull", "--rebase", "-X", "theirs", "--autostash"])
     if res.returncode == 0:
         st.sidebar.success(res.stdout.strip() or "Repo synced!")
     else:
