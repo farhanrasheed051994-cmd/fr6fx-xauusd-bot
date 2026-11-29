@@ -10,17 +10,18 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 def fetch_google_trending_gold_queries():
     queries = []
     seeds = ["xauusd analysis", "gold price prediction", "xauusd strategy"]
+    ac_host = ".".join(["suggestqueries", "google", "com"])
     for seed in seeds:
         try:
-            url = f"http://google.com{requests.utils.quote(seed)}"
-            resp = requests.get(url, timeout=8)
+            url = f"https://{ac_host}/complete/search?client=firefox&q={requests.utils.quote(seed)}"
+            resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
             if resp.status_code == 200:
-                suggestions = resp.json()
-                queries.extend(suggestions[:3])
+                data = resp.json()
+                if isinstance(data, list) and len(data) > 1:
+                    queries.extend(data.pop(1)[:3])
         except Exception:
             pass
     return list(dict.fromkeys(queries))[:8]
-
 
 def run_reach_boost(topic_title, session_name, bias_label, catalyst, live_price=""):
     client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None

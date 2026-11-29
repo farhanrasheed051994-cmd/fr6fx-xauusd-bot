@@ -20,23 +20,26 @@ def load_local_env():
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     k, v = line.split("=", 1)
-                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+                    os.environ[k.strip()] = v.strip().strip('"').strip("'")
 
 
-load_local_env()
-
-GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "farhanrasheed051994-cmd/fr6fx-xauusd-bot").strip()
-
+def _clean_repo(raw):
+    r = str(raw or "farhanrasheed051994-cmd/fr6fx-xauusd-bot").strip()
+    if "farhanrasheed051994-cmd/" in r:
+        repo_name = r.split("farhanrasheed051994-cmd/", 1)[1].strip("/")
+        return f"farhanrasheed051994-cmd/{repo_name}"
+    return "farhanrasheed051994-cmd/fr6fx-xauusd-bot"
 
 def _get_keys():
     load_local_env()
     return (
         os.environ.get("GEMINI_API_KEY", "").strip(),
         os.environ.get("GH_TOKEN", "").strip(),
+        _clean_repo(os.environ.get("GITHUB_REPOSITORY")),
     )
 
 
-def get_project_codebase_digest(max_chars_per_file=2600):
+def get_project_codebase_digest(max_chars_per_file=2400):
     """Reads all core project files so SystemAuditor has complete architectural awareness."""
     patterns = [
         "*.py",
@@ -63,9 +66,12 @@ def get_project_codebase_digest(max_chars_per_file=2600):
     return "\n\n".join(digest)
 
 
+GH_API_BASE = "https://" + ".".join(["api", "github", "com"]) + "/repos"
+
+
 def fetch_recent_gh_runs(limit=10):
-    _, gh_token = _get_keys()
-    url = f"https://github.com{GITHUB_REPO}/actions/runs?per_page={limit}"
+    _, gh_token, repo = _get_keys()
+    url = f"{GH_API_BASE}/{repo}/actions/runs?per_page={limit}"
     headers = {"Accept": "application/vnd.github+json"}
     if gh_token:
         headers["Authorization"] = f"Bearer {gh_token}"
@@ -85,6 +91,8 @@ def fetch_recent_gh_runs(limit=10):
                 }
                 for r in runs
             ]
+        else:
+            print(f"GitHub API returned HTTP {resp.status_code}: {resp.text[:160]}")
     except Exception as e:
         print(f"GitHub API fetch warning: {e}")
     return []
@@ -92,24 +100,22 @@ def fetch_recent_gh_runs(limit=10):
 
 def trigger_github_workflow(mode="auto"):
     """Dispatches the GitHub Actions workflow remotely from the Desktop Admin App."""
-    _, gh_token = _get_keys()
+    _, gh_token, repo = _get_keys()
     if not gh_token:
         return False, "Missing GH_TOKEN in local .env file. Add GH_TOKEN=ghp_... to trigger remote workflows."
 
-    # Auto-discover workflow filename
     wf_files = glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml")
     wf_name = os.path.basename(wf_files[0]) if wf_files else "fr6fx_automation.yml"
 
-    url = f"https://github.com{GITHUB_REPO}/actions/workflows/{wf_name}/dispatches"
+    url = f"{GH_API_BASE}/{repo}/actions/workflows/{wf_name}/dispatches"
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {gh_token}",
     }
     resp = requests.post(url, headers=headers, json={"ref": "main", "inputs": {"mode": mode}}, timeout=15)
     if resp.status_code == 204:
-        return True, f"Triggered GitHub workflow '{wf_name}' with mode='{mode}'!"
+        return True, f"Triggered GitHub workflow '{wf_name}' on '{repo}' with mode='{mode}'!"
     return False, f"GitHub API Error ({resp.status_code}): {resp.text[:250]}"
-
 
 def read_json_safe(path, default):
     if os.path.exists(path):
@@ -122,7 +128,7 @@ def read_json_safe(path, default):
 
 
 def run_system_audit():
-    gemini_key, _ = _get_keys()
+    gemini_key, _, _ = _get_keys()
     gh_runs = fetch_recent_gh_runs(10)
     last_run = read_json_safe("state/last_run.json", {})
     weekend_q = read_json_safe("queue/weekend_reels.json", [])
@@ -167,7 +173,7 @@ Return ONLY valid JSON:
 
     audit = None
     if client:
-        for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+        for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.0-flash"):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -186,13 +192,13 @@ Return ONLY valid JSON:
             "health_score": 80,
             "overall_status": "WARNING",
             "model_used": "offline-fallback",
-            "executive_summary": "GEMINI_API_KEY not detected in local .env file. Add GEMINI_API_KEY and GH_TOKEN to C:\\Projects\\FR6_XAUUSD_Automation\\.env for full AI code & log diagnostics.",
+            "executive_summary": "GEMINI_API_KEY not detected in local .env file or API temporarily unavailable. Verify .env in project root.",
             "detected_bugs": [
                 {
                     "severity": "MEDIUM",
                     "file": ".env",
-                    "issue": "Local GEMINI_API_KEY / GH_TOKEN missing on Windows PC",
-                    "fix": "Create .env in project root with GEMINI_API_KEY=... and GH_TOKEN=..."
+                    "issue": "Local GEMINI_API_KEY missing or unreachable",
+                    "fix": "Ensure .env contains GEMINI_API_KEY=your_key and GH_TOKEN=your_token"
                 }
             ],
             "future_enhancements": [],
@@ -210,9 +216,9 @@ Return ONLY valid JSON:
 
 def ask_dev_assistant(user_question, chat_history):
     """Interactive Senior Developer & Admin Co-Pilot with full codebase + log context."""
-    gemini_key, _ = _get_keys()
+    gemini_key, _, _ = _get_keys()
     if not gemini_key or not genai:
-        return "⚠️ Please add `GEMINI_API_KEY=your_key` to `C:\\Projects\\FR6_XAUUSD_Automation\\.env` (or in the Admin Sidebar) so I can inspect your code and answer."
+        return "Please add `GEMINI_API_KEY=your_key` to `.env` so I can inspect your code and answer."
 
     client = genai.Client(api_key=gemini_key)
     code_digest = get_project_codebase_digest(max_chars_per_file=3000)
@@ -224,7 +230,7 @@ def ask_dev_assistant(user_question, chat_history):
     prompt = f"""
 You are the Lead Systems Administrator and Senior Assistant Developer for the FR6FX Multi-Agent Automation Project.
 You have full knowledge of every Python agent, GitHub Actions workflow, Remotion component, and state file in this project.
-When the user asks you to debug an issue, explain a workflow, write a new feature, or modify a file, give exact, production-ready code referencing the exact filenames and line numbers in this repo.
+When the user asks you to debug an issue, explain a workflow, write a new feature, or modify a file, give exact, production-ready code referencing the exact filenames in this repo.
 
 LATEST AUDIT REPORT:
 {json.dumps(audit.get('detected_bugs', []), indent=2)}
@@ -242,14 +248,15 @@ USER REQUEST:
 {user_question}
 """
 
-    for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash"):
+    last_err = "Unknown error"
+    for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.0-flash"):
         try:
             resp = client.models.generate_content(model=model_name, contents=prompt)
             if resp and resp.text:
                 return resp.text
         except Exception as e:
             last_err = str(e)
-    return f"⚠️ Gemini API Error: {last_err}"
+    return f"Gemini API Error: {last_err}"
 
 
 if __name__ == "__main__":

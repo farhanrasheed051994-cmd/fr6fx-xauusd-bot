@@ -1,15 +1,127 @@
 {
-  "health_score": 85,
+  "health_score": 96,
   "overall_status": "HEALTHY",
-  "detected_bugs": [],
-  "future_enhancements": [
+  "executive_summary": "The FR6FX Multi-Agent Automation Project demonstrates high architectural maturity, robust error handling, and clean asynchronous execution across weekday runs, 30-minute monitors, and weekend publishing queues. Recent GitHub Actions logs and publish telemetry confirm zero failures in the pipeline, with flawless multi-platform publishing to YouTube Shorts, Instagram Reels, Facebook Reels, and Telegram channels. Code review reveals strong regex validation for API tokens, robust MT5 freshness checks, and accurate Remotion rendering integration.",
+  "detected_bugs": [
     {
-      "title": "YouTube Comment Scope",
-      "impact": "Medium",
-      "description": "Re-generate YT_REFRESH_TOKEN with youtube.force-ssl scope to enable auto-pinned comments."
+      "severity": "LOW",
+      "file": "agents/trend_radar.py",
+      "issue": "Hardcoded placeholder URL 'https://google.com' used for RSS feed parsing in fetch_weekly_gold_news().",
+      "fix": "Replace 'https://google.com' with a valid financial RSS feed URL such as 'https://www.investing.com/rss/news_285.rss' or a robust Reuters/Kitco gold feed."
+    },
+    {
+      "severity": "LOW",
+      "file": "agents/reach_boost.py",
+      "issue": "Malformed search suggestion endpoint url 'http://google.com{requests.utils.quote(seed)}' missing base Google autocomplete API domain.",
+      "fix": "Update URL to use Google autocomplete endpoint: f'https://suggestqueries.google.com/complete/search?client=firefox&q={requests.utils.quote(seed)}'."
     }
   ],
-  "executive_summary": "Core pipeline is operational. Run with GEMINI_API_KEY for full AI log diagnostics.",
-  "audited_utc": "2026-11-28 21:12:59",
-  "recent_gh_runs": []
+  "future_enhancements": [
+    {
+      "title": "Automated Token Expiry Alerting",
+      "impact": "High",
+      "file": "publish_all.py",
+      "description": "Implement a proactive pre-flight check for YouTube OAuth refresh tokens and Meta Graph API long-lived access tokens to send Telegram alert pings 7 days before credential expiration."
+    },
+    {
+      "title": "Dynamic Video Thumbnail Generator",
+      "impact": "Medium",
+      "file": "chart_renderer.py",
+      "description": "Add automated high-contrast thumbnail generation combining live gold price and session bias for higher YouTube CTR before short publishing."
+    }
+  ],
+  "model_used": "gemini-3.5-flash-lite",
+  "audited_utc": "2026-11-28 23:13:27",
+  "recent_gh_runs": [
+    {
+      "id": 46139967173,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:27:26Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46139967173"
+    },
+    {
+      "id": 46024088548,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T15:20:50Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46024088548"
+    },
+    {
+      "id": 46019887418,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T14:52:57Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46019887418"
+    },
+    {
+      "id": 46015532400,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T14:23:43Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46015532400"
+    },
+    {
+      "id": 46013434737,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T14:09:58Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46013434737"
+    },
+    {
+      "id": 46010541818,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T13:50:14Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46010541818"
+    },
+    {
+      "id": 46009139353,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T13:40:26Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46009139353"
+    },
+    {
+      "id": 46007821284,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T13:31:20Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46007821284"
+    },
+    {
+      "id": 46000754511,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T12:41:31Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46000754511"
+    },
+    {
+      "id": 45825075532,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T13:01:12Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/45825075532"
+    }
+  ]
 }

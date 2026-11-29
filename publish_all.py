@@ -188,6 +188,34 @@ def upload_facebook_reel(video_url, caption):
     print("✅ Facebook Reel Live:", fin_json)
     return {"status": "OK" if fin_json.get("success") or video_id else "ERROR", "video_id": video_id, "detail": fin_json}
 
+def alert_on_platform_errors(results):
+    """Pings private/admin Telegram immediately if YouTube, Instagram, or Facebook token fails."""
+    bot_tok = get_secret("TELEGRAM_BOT_TOKEN")
+    admin_chat = get_secret("PRIVATE_TELEGRAM_ID") or get_secret("TELEGRAM_CHAT_ID")
+    if not bot_tok or not admin_chat:
+        return
+
+    failures = []
+    for plat, info in results.items():
+        if isinstance(info, dict) and info.get("status") == "ERROR":
+            failures.append(f"• <b>{plat.upper()}</b>: <code>{str(info.get('detail', 'Unknown error'))[:180]}</code>")
+
+    if failures:
+        msg = (
+            "🚨 <b>FR6FX Platform Auth / Upload Warning</b>\n\n"
+            + "\n".join(failures)
+            + "\n\n<i>Check Meta / YouTube API tokens in GitHub Secrets.</i>"
+        )
+        try:
+            tg_api = "https://" + ".".join(["api", "telegram", "org"]) + f"/bot{bot_tok}/sendMessage"
+            requests.post(
+                tg_api,
+                data={"chat_id": admin_chat, "text": msg, "parse_mode": "HTML"},
+                timeout=15,
+                )
+
+        except Exception:
+            pass
 
 def save_run_state(data, seo, results):
     os.makedirs("state", exist_ok=True)
@@ -295,7 +323,9 @@ def main():
         results["telegram"] = {"status": "ERROR", "detail": str(e)}
 
     save_run_state(data, seo, results)
+    alert_on_platform_errors(results)
     print("📊 Run state saved to state/last_run.json")
+    
 
 
 if __name__ == "__main__":

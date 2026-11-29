@@ -14,7 +14,8 @@ def fetch_reddit_trading_hot():
     headers = {"User-Agent": "FR6FX-TrendRadar/1.0"}
     for sub in ("Forex", "Gold"):
         try:
-            url = f"https://reddit.com{sub}/top.json?t=week&limit=6"
+            red_host = ".".join(["www", "reddit", "com"])
+            url = f"https://{red_host}/r/{sub}/top.json?t=week&limit=6"
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.status_code == 200:
                 children = resp.json().get("data", {}).get("children", [])
@@ -28,20 +29,28 @@ def fetch_reddit_trading_hot():
 
 
 def fetch_weekly_gold_news():
-    rss_url = "https://google.com"
-    items = []
-    try:
-        resp = requests.get(rss_url, timeout=10)
-        if resp.status_code == 200:
-            root = ET.fromstring(resp.text)
-            for item in root.findall(".//item")[:6]:
-                title = (item.findtext("title") or "").strip()
-                if title:
-                    items.append(title)
-    except Exception:
-        pass
-    return items
+    inv_host = ".".join(["www", "investing", "com"])
+    rss_urls = [
+        f"https://{inv_host}/rss/news_11.rss",
+        f"https://{inv_host}/rss/news_285.rss",
+    ]
 
+    promo_words = ("investingpro", "black friday", "cyber monday", "% off", "under $")
+    items = []
+    for rss_url in rss_urls:
+        try:
+            resp = requests.get(rss_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+            if resp.status_code == 200 and resp.text.lstrip().startswith("<"):
+                root = ET.fromstring(resp.text)
+                for item in root.findall(".//item"):
+                    title = (item.findtext("title") or "").strip()
+                    if title and not any(pw in title.lower() for pw in promo_words):
+                        items.append(title)
+                        if len(items) >= 6:
+                            return items
+        except Exception:
+            pass
+    return items
 
 def run_trend_radar():
     client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
