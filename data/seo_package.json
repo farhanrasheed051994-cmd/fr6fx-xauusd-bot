@@ -1,6 +1,6 @@
 {
-  "yt_title": "XAUUSD Test session Trap! Gold Bullish Levels #XAUUSD #Gold",
-  "yt_description": "Live XAUUSD Test session Smart Money Concepts breakdown. Gold price\n\nTrending searches: xauusd analysis, xauusd analysis today, xauusd analysis forum, gold price prediction, gold price prediction in pakistan, gold price prediction 2026, xauusd strategy, xauusd strategy pdf\n\nJoin our free FR6FX Telegram community for daily levels & chart markups: https://t.me/fr6fx_official\n\nDisclaimer: Educational analysis only, not financial advice.",
+  "yt_title": "XAUUSD New York Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
+  "yt_description": "Live XAUUSD New York Session Smart Money Concepts breakdown. Technical liquidity rotation around Asia range & DXY flow\n\nTrending searches: xauusd analysis, xauusd analysis today, xauusd analysis ai, gold price prediction, gold price prediction 2027, gold price prediction 2026, xauusd strategy, xauusd strategy pdf\n\nJoin our free FR6FX Telegram community for daily levels & chart markups: https://t.me/fr6fx_official\n\nDisclaimer: Educational analysis only, not financial advice.",
   "yt_tags": [
     "xauusd",
     "gold trading",
@@ -9,16 +9,23 @@
     "forex gold",
     "ict concepts"
   ],
-  "yt_pinned_comment": "Where is Gold heading next in Test session? Drop your bias below & grab full markups in our free Telegram: https://t.me/fr6fx_official \ud83d\udc47",
-  "ig_fb_caption": "Gold Test session Liquidity Breakdown (Bullish) \u26a1\nGold price\n\n\ud83d\udcf2 Free Telegram Chart Markups: https://t.me/fr6fx_official\n\n#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx",
+  "yt_pinned_comment": "Where is Gold heading next in New York Session? Drop your bias below & grab full markups in our free Telegram: https://t.me/fr6fx_official \ud83d\udc47",
+  "ig_fb_caption": "Gold New York Session Liquidity Breakdown (NEUTRAL) \u26a1\nTechnical liquidity rotation around Asia range & DXY flow\n\n\ud83d\udcf2 Free Telegram Chart Markups: https://t.me/fr6fx_official\n\n#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx",
   "top_keyword_used": [
     "xauusd analysis",
     "xauusd analysis today",
-    "xauusd analysis forum",
+    "xauusd analysis ai",
     "gold price prediction",
-    "gold price prediction in pakistan",
+    "gold price prediction 2027",
     "gold price prediction 2026",
     "xauusd strategy",
     "xauusd strategy pdf"
+  ],
+  "model_used": "offline-fallback",
+  "fallback_reason": "No Gemini response; used deterministic SEO fallback.",
+  "model_errors": [
+    "gemini-2.0-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+    "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+    "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
   ]
 }

@@ -2,18 +2,33 @@
   "health_score": 80,
   "overall_status": "WARNING",
   "model_used": "offline-fallback",
-  "executive_summary": "GEMINI_API_KEY not detected in local .env file or API temporarily unavailable. Verify .env in project root.",
+  "executive_summary": "Gemini audit unavailable; deterministic fallback report generated. Check GEMINI_API_KEY/GEMINI_MODELS and model availability.",
   "detected_bugs": [
     {
-      "severity": "MEDIUM",
-      "file": ".env",
-      "issue": "Local GEMINI_API_KEY missing or unreachable",
-      "fix": "Ensure .env contains GEMINI_API_KEY=your_key and GH_TOKEN=your_token"
+      "severity": "HIGH",
+      "file": "state/analytics_log.json",
+      "issue": "Recent platform failures: 2026-11-27 13:55:55: ['youtube', 'instagram']; 2026-11-27 14:14:03: ['youtube', 'facebook', 'instagram']; 2026-11-27 14:59:03: ['instagram']",
+      "fix": "Inspect the detail field, rotate the affected token, and re-run the failed platform."
     }
   ],
   "future_enhancements": [],
-  "audited_utc": "2026-11-29 09:34:20",
+  "fallback_reason": "All Gemini model candidates failed.",
+  "model_errors": [
+    "gemini-2.0-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
+    "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+    "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
+  ],
+  "audited_utc": "2026-11-29 13:42:19",
   "recent_gh_runs": [
+    {
+      "id": 46268332332,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "workflow_dispatch",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-29T13:36:11Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46268332332"
+    },
     {
       "id": 46243965576,
       "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
@@ -94,15 +109,6 @@
       "conclusion": "success",
       "created_at": "2026-11-27T13:31:20Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46007821284"
-    },
-    {
-      "id": 46000754511,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "push",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T12:41:31Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46000754511"
     }
   ]
 }

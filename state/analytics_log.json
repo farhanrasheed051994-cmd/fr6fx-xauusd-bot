@@ -322,5 +322,44 @@
         "status": "OK"
       }
     }
+  },
+  {
+    "published_utc": "2026-11-29 13:42:17",
+    "session": "New York Session",
+    "hook_title": "GOLD NEW YORK SESSION TRAP",
+    "yt_title": "XAUUSD New York Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
+    "live_price": 3640.71,
+    "bias_label": "RANGE SETUP",
+    "trade_setup": {
+      "direction": "SHORT",
+      "entry": 3646.68,
+      "sl": 3657.38,
+      "tp": 3619.93,
+      "rr": 2.5
+    },
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "XssBfkiS2n8",
+        "url": "https://www.youtube.com/watch?v=XssBfkiS2n8"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18121047496799572"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "2418402785231683",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122137787319400356"
+        }
+      },
+      "telegram": {
+        "status": "OK",
+        "detail": ""
+      }
+    }
   }
 ]
