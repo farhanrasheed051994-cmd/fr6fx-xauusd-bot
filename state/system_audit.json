@@ -18,14 +18,23 @@
     "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
     "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
   ],
-  "audited_utc": "2026-11-29 13:42:19",
+  "audited_utc": "2026-11-29 14:02:15",
   "recent_gh_runs": [
+    {
+      "id": 46270214256,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "schedule",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-29T13:57:53Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46270214256"
+    },
     {
       "id": 46268332332,
       "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
       "event": "workflow_dispatch",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-11-29T13:36:11Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46268332332"
     },
@@ -100,15 +109,6 @@
       "conclusion": "success",
       "created_at": "2026-11-27T13:40:26Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46009139353"
-    },
-    {
-      "id": 46007821284,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T13:31:20Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46007821284"
     }
   ]
 }

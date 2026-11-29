@@ -1,8 +1,8 @@
 {
-  "published_utc": "2026-11-29 13:42:17",
-  "session": "New York Session",
-  "hook_title": "GOLD NEW YORK SESSION TRAP",
-  "yt_title": "XAUUSD New York Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
+  "published_utc": "2026-11-29 14:02:14",
+  "session": "Weekly Gold Recap",
+  "hook_title": "HOW SMART MONEY TRAPPED BREAKOUT BUY",
+  "yt_title": "XAUUSD Weekly Gold Recap Trap! Gold RANGE SETUP Levels #XAUUSD #Gold",
   "live_price": 3640.71,
   "bias_label": "RANGE SETUP",
   "trade_setup": {
@@ -15,20 +15,20 @@
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "XssBfkiS2n8",
-      "url": "https://www.youtube.com/watch?v=XssBfkiS2n8"
+      "video_id": "Sxg-ROVNNXY",
+      "url": "https://www.youtube.com/watch?v=Sxg-ROVNNXY"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18121047496799572"
+      "media_id": "17891166621486270"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "2418402785231683",
+      "video_id": "2260299934829788",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122137787319400356"
+        "post_id": "122137789869400356"
       }
     },
     "telegram": {
