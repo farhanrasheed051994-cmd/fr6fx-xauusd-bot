@@ -2,12 +2,17 @@ import os
 import re
 import json
 import time
+import shutil
 import subprocess
 from datetime import datetime, timezone
 import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+from config import load_env, scrub_secrets
+
+load_env()
+
 from seo_engine import build_seo_package
 from agents.channel_pilot import post_channel_update
 
@@ -91,11 +96,19 @@ def upload_youtube_short(video_path, title, description, tags=None, pinned_comme
 
 
 def create_temp_public_url(video_path, release_tag):
-    subprocess.run(["gh", "release", "delete", release_tag, "-y"], stderr=subprocess.DEVNULL)
-    subprocess.run(
-        ["gh", "release", "create", release_tag, video_path, "--title", "FR6FX Media", "--notes", "Auto"],
-        check=True
-    )
+    gh_bin = shutil.which("gh")
+    if not gh_bin:
+        print("⚠️ GitHub CLI (gh) not installed; skipping temporary public URL.")
+        return ""
+    try:
+        subprocess.run([gh_bin, "release", "delete", release_tag, "-y"], stderr=subprocess.DEVNULL)
+        subprocess.run(
+            [gh_bin, "release", "create", release_tag, video_path, "--title", "FR6FX Media", "--notes", "Auto"],
+            check=True,
+        )
+    except Exception as e:
+        print(f"⚠️ Could not create temporary release: {e}")
+        return ""
     time.sleep(10)
     repo = get_secret("GITHUB_REPOSITORY")
     fname = os.path.basename(video_path)
@@ -125,7 +138,8 @@ def upload_instagram_reel(video_url, caption):
         print("❌ Instagram Container Error:", r)
         return {"status": "ERROR", "detail": r}
 
-    for _ in range(18):
+    finished = False
+    for _ in range(30):
         time.sleep(10)
         st_resp = requests.get(
             f"{FB_GRAPH_BASE}/{creation_id}",
@@ -135,10 +149,15 @@ def upload_instagram_reel(video_url, caption):
         st_data = safe_json(st_resp, "Instagram Status")
         st = st_data.get("status_code")
         if st == "FINISHED":
+            finished = True
             break
         if st == "ERROR":
             print("❌ Instagram Processing Failed:", st_data)
             return {"status": "ERROR", "detail": st_data}
+
+    if not finished:
+        print("❌ Instagram processing timed out before FINISHED.")
+        return {"status": "ERROR", "detail": "IG processing timeout"}
 
     pub_resp = requests.post(
         f"{FB_GRAPH_BASE}/{ig_id}/media_publish",
@@ -167,11 +186,14 @@ def upload_facebook_reel(video_url, caption):
         print("❌ Facebook Start Error")
         return {"status": "ERROR", "detail": "FB_START_ERROR"}
 
-    requests.post(
+    up_resp = requests.post(
         f"{FB_RUPLOAD_BASE}/{video_id}",
         headers={"Authorization": f"OAuth {page_token}", "file_url": video_url},
         timeout=30
     )
+    if up_resp.status_code >= 400:
+        print("❌ Facebook Upload Error:", up_resp.text[:300])
+        return {"status": "ERROR", "video_id": video_id, "detail": "FB_UPLOAD_ERROR"}
 
     fin_resp = requests.post(
         f"{FB_GRAPH_BASE}/{page_id}/video_reels",
@@ -185,20 +207,30 @@ def upload_facebook_reel(video_url, caption):
         timeout=30
     )
     fin_json = safe_json(fin_resp, "Facebook Finish")
-    print("✅ Facebook Reel Live:", fin_json)
-    return {"status": "OK" if fin_json.get("success") or video_id else "ERROR", "video_id": video_id, "detail": fin_json}
+    ok = bool(fin_json.get("success"))
+    if ok:
+        print("✅ Facebook Reel Live:", fin_json)
+    else:
+        print("❌ Facebook Finish Error:", fin_json)
+    return {"status": "OK" if ok else "ERROR", "video_id": video_id, "detail": fin_json}
 
 def alert_on_platform_errors(results):
-    """Pings private/admin Telegram immediately if YouTube, Instagram, or Facebook token fails."""
+    """Pings the private/admin Telegram if YouTube, Instagram, or Facebook fails.
+
+    Internal errors can contain URLs with tokens, so they must never fall back to
+    the public channel and must be scrubbed before sending.
+    """
     bot_tok = get_secret("TELEGRAM_BOT_TOKEN")
-    admin_chat = get_secret("PRIVATE_TELEGRAM_ID") or get_secret("TELEGRAM_CHAT_ID")
+    admin_chat = get_secret("PRIVATE_TELEGRAM_ID")
     if not bot_tok or not admin_chat:
+        print("⚠️ PRIVATE_TELEGRAM_ID missing; internal error alert skipped (public channel protected).")
         return
 
     failures = []
     for plat, info in results.items():
         if isinstance(info, dict) and info.get("status") == "ERROR":
-            failures.append(f"• <b>{plat.upper()}</b>: <code>{str(info.get('detail', 'Unknown error'))[:180]}</code>")
+            detail = scrub_secrets(str(info.get("detail", "Unknown error")), max_length=180)
+            failures.append(f"• <b>{plat.upper()}</b>: <code>{detail}</code>")
 
     if failures:
         msg = (
@@ -228,7 +260,7 @@ def save_run_state(data, seo, results):
         "live_price": smc.get("live_price"),
         "bias_label": smc.get("bias_label"),
         "trade_setup": smc.get("trade_setup"),
-        "platforms": results,
+        "platforms": scrub_secrets(results),
     }
     with open("state/last_run.json", "w", encoding="utf-8") as f:
         json.dump(record, f, indent=2)
@@ -240,7 +272,15 @@ def save_run_state(data, seo, results):
             with open(log_path, "r", encoding="utf-8") as f:
                 history = json.load(f)
         except Exception:
+            backup = log_path + ".corrupt"
+            try:
+                os.replace(log_path, backup)
+                print(f"⚠️ Corrupt analytics log backed up to {backup}")
+            except OSError:
+                pass
             history = []
+    if not isinstance(history, list):
+        history = []
     history.append(record)
     with open(log_path, "w", encoding="utf-8") as f:
         json.dump(history[-60:], f, indent=2)
@@ -254,28 +294,67 @@ def broadcast_reel(video_path, yt_title, yt_desc, yt_tags, yt_comment, ig_captio
         print("❌ YouTube Upload Error:", e)
         outcomes["youtube"] = {"status": "ERROR", "detail": str(e)}
 
-    public_mp4_url = create_temp_public_url(video_path, tag_name)
-    try:
-        try:
-            outcomes["instagram"] = upload_instagram_reel(public_mp4_url, ig_caption)
-        except Exception as e:
-            print("❌ Instagram Upload Error:", e)
-            outcomes["instagram"] = {"status": "ERROR", "detail": str(e)}
+    need_public = bool(get_secret("IG_USER_ID") and get_secret("META_ACCESS_TOKEN")) or bool(
+        get_secret("FB_PAGE_ID") and get_secret("FB_PAGE_TOKEN")
+    )
+    public_mp4_url = ""
+    if need_public:
+        public_mp4_url = create_temp_public_url(video_path, tag_name)
 
-        try:
-            outcomes["facebook"] = upload_facebook_reel(public_mp4_url, fb_caption)
-        except Exception as e:
-            print("❌ Facebook Upload Error:", e)
-            outcomes["facebook"] = {"status": "ERROR", "detail": str(e)}
+    try:
+        if not need_public:
+            outcomes["instagram"] = {"status": "SKIPPED"}
+            outcomes["facebook"] = {"status": "SKIPPED"}
+        elif not public_mp4_url:
+            outcomes["instagram"] = {"status": "ERROR", "detail": "No public MP4 URL (gh release failed)"}
+            outcomes["facebook"] = {"status": "ERROR", "detail": "No public MP4 URL (gh release failed)"}
+        else:
+            try:
+                outcomes["instagram"] = upload_instagram_reel(public_mp4_url, ig_caption)
+            except Exception as e:
+                print("❌ Instagram Upload Error:", e)
+                outcomes["instagram"] = {"status": "ERROR", "detail": str(e)}
+
+            try:
+                outcomes["facebook"] = upload_facebook_reel(public_mp4_url, fb_caption)
+            except Exception as e:
+                print("❌ Facebook Upload Error:", e)
+                outcomes["facebook"] = {"status": "ERROR", "detail": str(e)}
     finally:
-        subprocess.run(["gh", "release", "delete", tag_name, "-y"], stderr=subprocess.DEVNULL)
+        if public_mp4_url:
+            gh_bin = shutil.which("gh")
+            if gh_bin:
+                subprocess.run([gh_bin, "release", "delete", tag_name, "-y"], stderr=subprocess.DEVNULL)
 
     return outcomes
+
+
+def _finalize_weekend_queue(data, results):
+    """Mark the weekend queue slot as used only after publishing succeeds."""
+    slot = data.get("weekend_slot")
+    queue_path = "queue/weekend_reels.json"
+    if not slot or not os.path.exists(queue_path):
+        return
+    try:
+        with open(queue_path, "r", encoding="utf-8") as f:
+            queue = json.load(f)
+    except Exception:
+        return
+    if not isinstance(queue, list):
+        return
+    for item in queue:
+        if item.get("slot") == slot:
+            item["used"] = True
+            item["status"] = "published"
+    with open(queue_path, "w", encoding="utf-8") as f:
+        json.dump(queue, f, indent=2)
 
 
 def main():
     with open("assets/analysis_output.json", "r", encoding="utf-8") as f:
         data = json.load(f)
+    if not isinstance(data, dict):
+        raise SystemExit("assets/analysis_output.json must contain a JSON object")
 
     smc = data.get("smc", {})
     session_name = data.get("session", "LONDON SESSION")
@@ -284,8 +363,10 @@ def main():
     if os.path.exists("data/seo_package.json"):
         with open("data/seo_package.json", "r", encoding="utf-8") as f:
             rb_seo = json.load(f)
+        if not isinstance(rb_seo, dict):
+            rb_seo = {}
         seo = {
-            "yt_title": rb_seo.get("yt_title", f"XAUUSD {session_name} Setup #Shorts"),
+            "yt_title": rb_seo.get("yt_title") or f"XAUUSD {session_name} Setup #Shorts",
             "yt_description": rb_seo.get("yt_description", ""),
             "yt_tags": rb_seo.get("yt_tags", []),
             "yt_pinned_comment": rb_seo.get("yt_pinned_comment", ""),
@@ -295,6 +376,8 @@ def main():
         print("📦 Loaded ReachBoost SEO package from data/seo_package.json")
     else:
         seo = data.get("seo") or build_seo_package(smc, session_name, data)
+    if not isinstance(seo, dict):
+        seo = build_seo_package(smc, session_name, data)
 
     results = {}
     yt_url = ""
@@ -303,12 +386,12 @@ def main():
     if os.path.exists("assets/final_reel.mp4"):
         reel_res = broadcast_reel(
             "assets/final_reel.mp4",
-            seo["yt_title"],
-            seo["yt_description"],
+            seo.get("yt_title") or f"XAUUSD {session_name} Setup #Shorts",
+            seo.get("yt_description", ""),
             seo.get("yt_tags"),
             seo.get("yt_pinned_comment"),
-            seo["ig_caption"],
-            seo["fb_caption"],
+            seo.get("ig_caption", ""),
+            seo.get("fb_caption", ""),
             "fr6fx-temp-main"
         )
         results.update(reel_res)
@@ -317,15 +400,34 @@ def main():
     # 3. Hand off to Agent 6 (ChannelPilot) to publish chart, reel & weekend poll to Telegram
     try:
         tg_ok = post_channel_update("assets/final_reel.mp4", "assets/telegram_chart.png", data, yt_url=yt_url)
-        results["telegram"] = {"status": "OK" if tg_ok else "SKIPPED"}
+        if tg_ok is None:
+            results["telegram"] = {"status": "SKIPPED"}
+        else:
+            results["telegram"] = {
+                "status": "OK" if tg_ok else "ERROR",
+                "detail": "" if tg_ok else "All Telegram sends failed",
+            }
     except Exception as e:
         print("❌ ChannelPilot Error:", e)
         results["telegram"] = {"status": "ERROR", "detail": str(e)}
 
     save_run_state(data, seo, results)
     alert_on_platform_errors(results)
-    print("📊 Run state saved to state/last_run.json")
-    
+
+    failed = [
+        plat
+        for plat, info in results.items()
+        if isinstance(info, dict) and info.get("status") == "ERROR"
+    ]
+    if failed:
+        print(f"❌ Platform failures: {', '.join(failed)}")
+    else:
+        _finalize_weekend_queue(data, results)
+        print("📊 Run state saved to state/last_run.json")
+
+    if failed:
+        raise SystemExit(f"Platform failures: {', '.join(failed)}")
+
 
 
 if __name__ == "__main__":

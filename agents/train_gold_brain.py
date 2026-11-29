@@ -65,7 +65,9 @@ def store_chunk_in_supabase(title, content, embedding):
 def clear_existing_by_title(title):
     url = f"{SUPABASE_URL}/rest/v1/gold_knowledge?title=eq.{requests.utils.quote(title)}"
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
-    requests.delete(url, headers=headers, timeout=15)
+    resp = requests.delete(url, headers=headers, timeout=15)
+    if resp.status_code not in (200, 204):
+        raise RuntimeError(f"Supabase delete failed ({resp.status_code}): {resp.text[:200]}")
 
 
 def train_from_knowledge_folder():

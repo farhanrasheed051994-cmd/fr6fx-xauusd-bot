@@ -8,11 +8,20 @@ import requests
 from google import genai
 from google.genai import types
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
+
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/").removesuffix("/rest/v1")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-PRIVATE_CHAT_ID = (os.environ.get("PRIVATE_TELEGRAM_ID") or os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+# Internal co-pilot alerts must never fall back to the public channel.
+PRIVATE_CHAT_ID = os.environ.get("PRIVATE_TELEGRAM_ID", "").strip()
 
 
 def clean_tg_token(raw_tok):
@@ -23,30 +32,46 @@ def clean_tg_token(raw_tok):
 
 
 def fetch_usd_economic_calendar():
-    url = "https://faireconomy.media"
-    today_str = datetime.now(timezone.utc).strftime("%m-%d-%Y")
+    """Fetch this week's ForexFactory calendar JSON and keep today's USD events."""
+    url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+    today = datetime.now(timezone.utc).date()
     events = []
     try:
         resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
-        if resp.status_code == 200 and resp.text.lstrip().startswith("<"):
-            root = ET.fromstring(resp.text)
-            for item in root.findall("event"):
-                country = (item.findtext("country") or "").strip()
-                impact = (item.findtext("impact") or "").strip()
-                ev_date = (item.findtext("date") or "").strip()
-                if country == "USD" and impact in ("High", "Medium") and ev_date == today_str:
-                    title = (item.findtext("title") or "").strip()
-                    ev_time = (item.findtext("time") or "").strip()
-                    forecast = (item.findtext("forecast") or "N/A").strip()
-                    previous = (item.findtext("previous") or "N/A").strip()
-                    events.append(f"[{impact}] {ev_time} UTC: {title} (Forecast: {forecast}, Prev: {previous})")
+        if resp.status_code == 200:
+            for item in resp.json():
+                if (item.get("country") or "").strip() != "USD":
+                    continue
+                if (item.get("impact") or "").strip() not in ("High", "Medium"):
+                    continue
+                raw_date = (item.get("date") or "").strip()
+                try:
+                    ev_dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    if ev_dt.tzinfo is not None:
+                        ev_dt = ev_dt.astimezone(timezone.utc)
+                    ev_date = ev_dt.date()
+                except Exception:
+                    continue
+                if ev_date != today:
+                    continue
+                title = (item.get("title") or "").strip()
+                ev_time = (item.get("time") or "").strip()
+                forecast = (item.get("forecast") or "N/A").strip() or "N/A"
+                previous = (item.get("previous") or "N/A").strip() or "N/A"
+                events.append(
+                    f"[{item.get('impact')}] {ev_time}: {title} "
+                    f"(Forecast: {forecast}, Prev: {previous})"
+                )
     except Exception as e:
         print(f"Calendar fetch warning: {e}")
     return events[:6]
 
 
 def fetch_gold_macro_headlines():
-    rss_url = "https://google.com"
+    rss_url = (
+        "https://news.google.com/rss/search?"
+        "q=gold+price+OR+XAUUSD+when:1d&hl=en-US&gl=US&ceid=US:en"
+    )
     headlines = []
     try:
         resp = requests.get(rss_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
@@ -127,15 +152,27 @@ def log_alert_to_supabase(session, bias, key_level, summary):
         pass
 
 
+def _telegram_safe_html(text):
+    """Telegram's HTML mode does not support <br>, and unknown tags cause HTTP 400."""
+    text = str(text or "")
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    return text[:4090]
+
+
 def send_private_copilot_alert(text):
     clean_tok = clean_tg_token(TELEGRAM_BOT_TOKEN)
     if not clean_tok or not PRIVATE_CHAT_ID:
         return
-    url = f"https://telegram.org{clean_tok}/sendMessage"
+    url = f"https://api.telegram.org/bot{clean_tok}/sendMessage"
     try:
         requests.post(
             url,
-            data={"chat_id": PRIVATE_CHAT_ID, "text": text[:4090], "parse_mode": "HTML", "disable_web_page_preview": True},
+            data={
+                "chat_id": PRIVATE_CHAT_ID,
+                "text": _telegram_safe_html(text),
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
             timeout=15,
         )
     except Exception as e:
@@ -227,6 +264,27 @@ Return ONLY valid JSON:
             "private_alert_html": f"<b>GoldBrain Co-Pilot ({session_name})</b>\nSpot: <b>${smc['live_price']}</b> | {smc['bias_label']}\n{smc['pa_signal']}\nWatch Zone: <code>${smc['watch_low']}-${smc['watch_high']}</code>",
         }
 
+    # LLM output can be a list or miss keys; normalise before anything indexes it.
+    if not isinstance(analysis, dict):
+        analysis = {}
+    analysis.setdefault(
+        "institutional_bias",
+        "BULLISH" if "BULLISH" in smc["bias_label"] else ("BEARISH" if "BEARISH" in smc["bias_label"] else "NEUTRAL"),
+    )
+    analysis.setdefault("confidence_score", smc["bias_score"])
+    analysis.setdefault("top_catalyst", "Technical liquidity rotation around Asia range & DXY flow")
+    analysis.setdefault("news_risk_warning", "Clear macro window")
+    analysis.setdefault("market_narrative", f"Gold is trading at ${smc['live_price']} with {smc['pa_signal']}.")
+    analysis.setdefault(
+        "execution_plan",
+        f"Wait for M5 CHoCH inside ${smc['watch_low']}-${smc['watch_high']} with invalidation beyond ${smc['invalidation']}.",
+    )
+    analysis.setdefault("alert_worthy", False)
+    analysis.setdefault(
+        "private_alert_html",
+        f"<b>GoldBrain Co-Pilot ({session_name})</b>\nSpot: <b>${smc['live_price']}</b> | {smc['bias_label']}",
+    )
+
     os.makedirs("data", exist_ok=True)
     with open("data/session_analysis.json", "w", encoding="utf-8") as f:
         json.dump(analysis, f, indent=2)
@@ -242,9 +300,10 @@ Return ONLY valid JSON:
 
     key_lvl = f"{smc['watch_low']}-{smc['watch_high']}"
     if monitor_only and analysis.get("alert_worthy"):
-        if not check_duplicate_alert(analysis["institutional_bias"], key_lvl):
-            send_private_copilot_alert(analysis["private_alert_html"])
-            log_alert_to_supabase(session_name, analysis["institutional_bias"], key_lvl, analysis["top_catalyst"])
+        bias = analysis.get("institutional_bias", "NEUTRAL")
+        if not check_duplicate_alert(bias, key_lvl):
+            send_private_copilot_alert(analysis.get("private_alert_html", ""))
+            log_alert_to_supabase(session_name, bias, key_lvl, analysis.get("top_catalyst", ""))
             print("📲 Private GoldBrain co-pilot alert sent!")
 
     return analysis

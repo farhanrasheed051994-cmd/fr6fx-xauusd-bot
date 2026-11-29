@@ -1,11 +1,21 @@
+# Runtime output
 assets/
 dist/
 logs/
 .env
 
-mt5_push.py
-run_mt5_push.bat
-check_task.ps1
-setup_task.ps1
-desktop_app.py
-launcher.py
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / Remotion
+remotion/node_modules/
+remotion/out/
+remotion/public/
+node_modules/
+
+# OS
+Thumbs.db
+.DS_Store

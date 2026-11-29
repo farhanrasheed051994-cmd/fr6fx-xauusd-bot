@@ -11,9 +11,6 @@ Write-Host "--- CLOCK ---" -ForegroundColor Cyan
 Write-Host "Laptop time zone : $($tz.Id)  (UTC offset $($tz.BaseUtcOffset))"
 Write-Host "Local time now   : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Write-Host "UTC time now     : $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss'))"
-if ($tz.Id -ne "Pakistan Standard Time") {
-    Write-Host "WARNING: not on Pakistan Standard Time - 12:20 PM / 5:20 PM will fire at the wrong moment." -ForegroundColor Red
-}
 
 $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 if (-not $task) {
@@ -41,7 +38,7 @@ $meaning = switch ($info.LastTaskResult) {
 Write-Host ("Last result      : 0x{0:X}  ({1})" -f $info.LastTaskResult, $meaning)
 
 Write-Host "`n--- LAST 10 LOG LINES ---" -ForegroundColor Cyan
-$log = Join-Path $RepoDir "logs\mt5_push.log"
+$log = Join-Path $env:LOCALAPPDATA "FR6FX\mt5_push.log"
 if (Test-Path $log) { Get-Content $log -Tail 10 } else { Write-Host "No log yet ($log)" }
 
 Write-Host "`n--- LAST GIT COMMIT (should match the last run time) ---" -ForegroundColor Cyan

@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import requests
 from google import genai
@@ -29,7 +30,7 @@ def run_reach_boost(topic_title, session_name, bias_label, catalyst, live_price=
     trending_str = ", ".join(live_queries) if live_queries else "xauusd analysis today, gold price forecast, smc trading"
 
     tg_link = (
-        os.environ.get("TELEGRAM_LINK", "t.me/fr6fx_official")
+        (os.environ.get("TELEGRAM_LINK") or "t.me/fr6fx_official")
         .replace("https://", "")
         .replace("http://", "")
         .strip()
@@ -95,6 +96,23 @@ Return ONLY valid JSON:
             ),
             "top_keyword_used": live_queries if live_queries else "xauusd analysis today",
         }
+
+    if not isinstance(seo, dict):
+        seo = {}
+    seo.setdefault("yt_title", f"XAUUSD {session_name} Trap! Gold {bias_label} Levels #XAUUSD #Gold")
+    seo.setdefault("yt_description", "")
+    seo.setdefault("yt_tags", [])
+    seo.setdefault("yt_pinned_comment", "")
+    seo.setdefault("ig_fb_caption", "")
+
+    # The model sometimes ignores the "exact URL" rule; force real links and
+    # reject placeholders before they are published.
+    placeholder = re.compile(r"(?:https?://)?t\.me/(yourchannel|your_channel|link_in_bio|channel)", re.I)
+    for key in ("yt_description", "yt_pinned_comment", "ig_fb_caption"):
+        if isinstance(seo.get(key), str):
+            seo[key] = placeholder.sub(full_tg_url, seo[key])
+            if "t.me/" not in seo[key] and full_tg_url not in seo[key]:
+                seo[key] = f"{seo[key].rstrip()}\n\n📲 Free Telegram: {full_tg_url}"
 
     os.makedirs("data", exist_ok=True)
     with open("data/seo_package.json", "w", encoding="utf-8") as f:

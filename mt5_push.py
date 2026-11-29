@@ -7,10 +7,25 @@ from datetime import datetime, timezone
 import requests
 import MetaTrader5 as mt5
 
+# cp1252 consoles crash on the emoji in the status prints.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
-MT5_PATH = r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe"
-GOLD_SYMBOL = "XAUUSDm"
-DXY_SYMBOL = "DXYm"
+sys.path.insert(0, REPO_DIR)
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
+
+MT5_PATH = os.environ.get("MT5_PATH", r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe")
+GOLD_SYMBOL = os.environ.get("GOLD_SYMBOL", "XAUUSDm")
+DXY_SYMBOL = os.environ.get("DXY_SYMBOL", "DXYm")
 OUT_FILE = os.path.join(REPO_DIR, "data", "mt5_data.json")
 N8N_WEBHOOK_URL = os.environ.get("N8N_MT5_WEBHOOK", "http://localhost:5678/webhook/mt5-push")
 MAX_CANDLE_AGE_MINUTES = 25
@@ -94,19 +109,24 @@ def git_sync_and_push(commit_msg):
 
     subprocess.run(["git", "commit", "-m", commit_msg], check=True)
 
+    last_err = ""
     for attempt in range(3):
         pull = subprocess.run(["git", "pull", "--rebase", "--autostash"], capture_output=True, text=True)
         if pull.returncode != 0:
             subprocess.run(["git", "rebase", "--abort"], stderr=subprocess.DEVNULL)
-            raise RuntimeError(f"Git pull --rebase failed: {pull.stderr.strip()}")
+            last_err = f"pull: {pull.stderr.strip()}"
+            print(f"⚠️ Git pull retry {attempt + 1}/3: {last_err}")
+            time.sleep(3)
+            continue
 
         push = subprocess.run(["git", "push"], capture_output=True, text=True)
         if push.returncode == 0:
             return True
-        print(f"⚠️ Git push retry {attempt + 1}/3: {push.stderr.strip()}")
+        last_err = f"push: {push.stderr.strip()}"
+        print(f"⚠️ Git push retry {attempt + 1}/3: {last_err}")
         time.sleep(3)
 
-    raise RuntimeError("Git push failed after 3 attempts.")
+    raise RuntimeError(f"Git push failed after 3 attempts ({last_err}).")
 
 
 def main():

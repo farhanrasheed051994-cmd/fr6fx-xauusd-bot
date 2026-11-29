@@ -2,6 +2,11 @@ import os
 import sys
 import json
 from datetime import datetime, timezone
+
+from config import load_env
+
+load_env()
+
 from smc_engine import get_smc_market_data
 from agents.gold_brain import run_gold_brain
 from agents.chart_director import run_chart_director
@@ -30,12 +35,17 @@ def run_weekend_from_queue():
     with open(queue_path, "r", encoding="utf-8") as f:
         queue = json.load(f)
 
+    if not isinstance(queue, list):
+        raise ValueError("queue/weekend_reels.json must contain a JSON list")
+
     next_item = next((item for item in queue if not item.get("used")), None)
     if not next_item:
         print("ℹ️ All weekend reels in queue have already been used.")
         sys.exit(0)
 
-    next_item["used"] = True
+    # Do NOT mark used yet: publish_all finalises the slot only after success.
+    # If rendering or publishing fails, the slot stays retryable.
+    next_item["status"] = "in_progress"
     with open(queue_path, "w", encoding="utf-8") as f:
         json.dump(queue, f, indent=2)
 
@@ -47,9 +57,10 @@ def run_weekend_from_queue():
         "session": next_item.get("session_label", "Weekend Gold Masterclass"),
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         "smc": smc,
-        "hook_headline": next_item["hook_headline"],
-        "voiceover_script": next_item["voiceover_script"],
-        "telegram_caption": next_item["telegram_caption"],
+        "weekend_slot": next_item.get("slot"),
+        "hook_headline": next_item.get("hook_headline", "WEEKEND GOLD RECAP"),
+        "voiceover_script": next_item.get("voiceover_script", ""),
+        "telegram_caption": next_item.get("telegram_caption", ""),
         "chart_focus": next_item.get("chart_focus", {"highlight_asia": True, "highlight_fvg": True, "show_rr_box": True, "callout_label": "WEEKEND RECAP"}),
         "is_weekend": True,
     }
@@ -60,12 +71,21 @@ def run_weekend_from_queue():
         with open("data/seo_package.json", "w", encoding="utf-8") as f:
             json.dump(next_item["seo"], f, indent=2)
 
-    print(f"✅ Loaded weekend Reel: {next_item['hook_headline']}")
+    print(f"✅ Loaded weekend Reel: {next_item.get('hook_headline', 'WEEKEND RECAP')}")
     return output
 
 
 def generate_ai_analysis():
     if "--weekend" in sys.argv:
+        return run_weekend_from_queue()
+
+    # A manual "auto" dispatch on Sat/Sun used to publish a stale weekday reel.
+    if (
+        "--weekday" not in sys.argv
+        and datetime.now(timezone.utc).weekday() >= 5
+        and os.path.exists("queue/weekend_reels.json")
+    ):
+        print("ℹ️ Weekend detected and a weekend queue exists; using weekend reel.")
         return run_weekend_from_queue()
 
     smc = get_smc_market_data()
@@ -92,9 +112,9 @@ def generate_ai_analysis():
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         "smc": smc,
         "gold_brain": brain,
-        "hook_headline": script_pkg["hook_headline"],
-        "voiceover_script": script_pkg["voiceover_script"],
-        "telegram_caption": script_pkg["telegram_caption"],
+        "hook_headline": script_pkg.get("hook_headline", f"GOLD {session.upper()} TRAP"),
+        "voiceover_script": script_pkg.get("voiceover_script", ""),
+        "telegram_caption": script_pkg.get("telegram_caption", ""),
         "chart_focus": script_pkg.get("chart_focus", {}),
         "is_weekend": False,
     }

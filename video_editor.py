@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 import json
 import shutil
 import asyncio
@@ -8,6 +9,15 @@ from datetime import datetime, timezone
 import edge_tts
 from faster_whisper import WhisperModel
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
+
 from chart_renderer import build_progressive_chart_stages
 
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -80,7 +90,8 @@ def extract_word_captions(audio_path):
     merged = []
     i = 0
     brand_start = {"F", "ARE", "FR", "FR6", "FR6FX"}
-    brand_cont = {"F", "R", "6", "FX", "6FX", "FR6", "FR6FX", "OR", "ARE", "X"}
+    # Only real brand tokens; common words like "OR"/"ARE" must not be swallowed.
+    brand_cont = {"F", "R", "6", "FX", "6FX", "FR6", "FR6FX"}
     while i < len(raw_words):
         cur = raw_words[i]["word"]
         cur_up = cur.upper()
@@ -167,9 +178,15 @@ def render_caption_overlays(words, total_dur):
             draw = ImageDraw.Draw(img)
 
             tokens = [w["word"].upper() for w in chunk]
-            space_w = draw.textlength(" ", font=f_cap)
-            widths = [draw.textlength(t, font=f_cap) for t in tokens]
-            total_w = sum(widths) + space_w * (len(tokens) - 1)
+
+            # Shrink the caption font until the text fits the 860px safe width.
+            for size in (46, 40, 36, 32, 28, 24):
+                f_cap = load_font(FONT_BOLD, size)
+                space_w = draw.textlength(" ", font=f_cap)
+                widths = [draw.textlength(t, font=f_cap) for t in tokens]
+                total_w = sum(widths) + space_w * (len(tokens) - 1)
+                if total_w <= 860:
+                    break
 
             pad_x, pad_y = 32, 14
             box_w = min(920, int(total_w + pad_x * 2))
@@ -384,12 +401,16 @@ def render_with_remotion_or_fallback(smc, session_name, hook_title, spoken_scrip
                 json.dump(props, pf)
 
             raw_remotion = "assets/remotion_raw.mp4"
+            npx_bin = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
+            # Do NOT pass --fps: the pinned Remotion 4.0.280 CLI rejects it and the
+            # composition already declares fps={60} in Root.tsx.
             subprocess.run(
                 [
-                    "npx", "remotion", "render", "src/index.ts", "TradingViewReel",
+                    npx_bin, "remotion", "render", "src/index.ts", "TradingViewReel",
                     os.path.abspath(raw_remotion),
                     "--props", os.path.abspath("assets/remotion_props.json"),
-                    "--fps=60", "--codec=h264", "--pixel-format=yuv420p", "--audio-codec=aac"
+                    "--codec=h264", "--pixel-format=yuv420p", "--audio-codec=aac",
+                    "--concurrency=2"
                 ],
                 cwd="remotion",
                 check=True,

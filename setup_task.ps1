@@ -17,9 +17,8 @@ param(
 
 # ---------- 1. Safety checks ----------
 $tz = Get-TimeZone
-if ($tz.Id -ne "Pakistan Standard Time") {
-    Write-Warning "Laptop time zone is '$($tz.Id)', NOT 'Pakistan Standard Time'. Task times use LOCAL time, so 12:20 PM would be wrong. Fix the time zone first."
-}
+Write-Host "Laptop time zone : $($tz.Id) (UTC offset $($tz.BaseUtcOffset))"
+Write-Host "Triggers are converted from 07:20 UTC / 12:20 UTC, so any local time zone is safe."
 
 if (-not $PythonExe -or -not (Test-Path $PythonExe)) {
     throw "python.exe not found. Re-run with -PythonExe 'C:\path\to\python.exe'  (find it with:  py -0p)"
@@ -37,8 +36,10 @@ if (-not (Test-Path (Join-Path $RepoDir "mt5_push.py"))) {
     throw "mt5_push.py not found in $RepoDir"
 }
 
-# ---------- 2. Wrapper .bat that writes a log you can read ----------
-$logDir = Join-Path $RepoDir "logs"
+# ---------- 2. Wrapper .bat that writes a log OUTSIDE the repo ----------
+# Keeping the log outside the repo prevents git pull from failing on a locked
+# tracked file (the old logs/mt5_push.log was committed and held open).
+$logDir = Join-Path $env:LOCALAPPDATA "FR6FX"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $bat = Join-Path $RepoDir "run_mt5_push.bat"
 
@@ -47,9 +48,12 @@ $bat = Join-Path $RepoDir "run_mt5_push.bat"
 cd /d "$RepoDir"
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
-echo ===== %date% %time% ===== >> "logs\mt5_push.log"
-"$PythonExe" mt5_push.py >> "logs\mt5_push.log" 2>&1
-echo exit code %errorlevel% >> "logs\mt5_push.log"
+set "LOG_DIR=%LOCALAPPDATA%\FR6FX"
+if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"
+set "LOG_FILE=%LOG_DIR%\mt5_push.log"
+echo ===== %date% %time% ===== >> "%LOG_FILE%"
+"$PythonExe" mt5_push.py >> "%LOG_FILE%" 2>&1
+echo exit code %errorlevel% >> "%LOG_FILE%"
 exit /b %errorlevel%
 "@ | Set-Content -Path $bat -Encoding ASCII
 
@@ -59,8 +63,12 @@ Write-Host "Wrapper written : $bat"
 $action = New-ScheduledTaskAction -Execute $bat -WorkingDirectory $RepoDir
 
 $days     = "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
-$time1    = [datetime]::Today.AddHours(12).AddMinutes(20)   # 12:20 PM
-$time2    = [datetime]::Today.AddHours(17).AddMinutes(20)   #  5:20 PM
+# 07:20 UTC (pre-London) and 12:20 UTC (pre-New York), converted to local time.
+$utc1     = [datetime]::SpecifyKind([datetime]::Today.AddHours(7).AddMinutes(20), [System.DateTimeKind]::Utc)
+$utc2     = [datetime]::SpecifyKind([datetime]::Today.AddHours(12).AddMinutes(20), [System.DateTimeKind]::Utc)
+$time1    = [System.TimeZoneInfo]::ConvertTimeFromUtc($utc1, [System.TimeZoneInfo]::Local)
+$time2    = [System.TimeZoneInfo]::ConvertTimeFromUtc($utc2, [System.TimeZoneInfo]::Local)
+Write-Host ("Local triggers   : {0:HH:mm} and {1:HH:mm}" -f $time1, $time2)
 $trigger1 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $time1
 $trigger2 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $time2
 

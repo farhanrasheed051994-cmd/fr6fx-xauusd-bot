@@ -1,7 +1,17 @@
 import os
+import sys
 import json
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -72,7 +82,7 @@ def draw_tv_risk_reward_box(ax, n_total, setup, c_span):
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#1e293b", edgecolor="#38bdf8", lw=1.2),
         zorder=10
     )
-def render_tv_stage_chart(df, tf_label, smc, stage, out_png_path, live_pulse_offset=0.0):
+def render_tv_stage_chart(df, tf_label, smc, stage, out_png_path, live_pulse_offset=0.0, asia_span=None):
     fig, ax = plt.subplots(figsize=(8.64, 9.12), dpi=125)
     bg_color = "#131722"  # Exact TradingView Dark Theme Canvas
     fig.patch.set_facecolor(bg_color)
@@ -115,7 +125,7 @@ def render_tv_stage_chart(df, tf_label, smc, stage, out_png_path, live_pulse_off
     y_max = c_high + c_span * 0.11
 
     # Subtle Asia Range Box
-    a_start, a_end = get_asia_span(df)
+    a_start, a_end = asia_span if asia_span else get_asia_span(df)
     if a_start is not None and tf_label == "15m":
         a_low, a_high = float(smc["asia_low"]), float(smc["asia_high"])
         ax.add_patch(patches.Rectangle(
@@ -254,13 +264,22 @@ def render_tv_stage_chart(df, tf_label, smc, stage, out_png_path, live_pulse_off
 
 def build_progressive_chart_stages(smc):
     os.makedirs("assets", exist_ok=True)
-    df_15 = load_mt5_candles("xau_m15", bars=38)
+    # Load a full day so the Asia box is computed from the real 00:00-07:00 window,
+    # then plot only the most recent 38 candles.
+    full_15 = load_mt5_candles("xau_m15", bars=96)
+    df_15 = full_15.tail(38)
     df_5 = load_mt5_candles("xau_m5", bars=38)
 
-    render_tv_stage_chart(df_15, "15m", smc, stage=1, out_png_path="assets/stage_1.png")
-    render_tv_stage_chart(df_15, "15m", smc, stage=2, out_png_path="assets/stage_2.png")
-    render_tv_stage_chart(df_15, "15m", smc, stage=3, out_png_path="assets/stage_3.png")
-    render_tv_stage_chart(df_15, "15m", smc, stage=4, out_png_path="assets/stage_4.png")
+    a_start_full, a_end_full = get_asia_span(full_15)
+    offset = len(full_15) - len(df_15)
+    if a_start_full is not None and a_end_full is not None and a_end_full >= offset:
+        # Clamp a partially visible Asia window to the plotted range.
+        asia_span = (max(0, a_start_full - offset), a_end_full - offset)
+    else:
+        asia_span = (None, None)
+
+    render_tv_stage_chart(df_15, "15m", smc, stage=1, out_png_path="assets/stage_1.png", asia_span=asia_span)
+    render_tv_stage_chart(df_15, "15m", smc, stage=2, out_png_path="assets/stage_2.png", asia_span=asia_span)
+    render_tv_stage_chart(df_15, "15m", smc, stage=3, out_png_path="assets/stage_3.png", asia_span=asia_span)
+    render_tv_stage_chart(df_15, "15m", smc, stage=4, out_png_path="assets/stage_4.png", asia_span=asia_span)
     render_tv_stage_chart(df_5, "5m", smc, stage=5, out_png_path="assets/stage_5.png", live_pulse_offset=0.0)
-    # Extra live-tick variant for Stage 5 animated pulse
-    render_tv_stage_chart(df_5, "5m", smc, stage=5, out_png_path="assets/stage_5b.png", live_pulse_offset=-0.65)

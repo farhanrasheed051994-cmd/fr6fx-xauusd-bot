@@ -85,6 +85,12 @@ Return ONLY valid JSON:
                 "chart_focus": {"highlight_asia": True, "highlight_fvg": True, "show_rr_box": True, "callout_label": "WEEKEND LESSON"},
             }
 
+        if not isinstance(script_obj, dict):
+            script_obj = {}
+        script_obj.setdefault("hook_headline", item["topic"][:36].upper())
+        script_obj.setdefault("voiceover_script", "")
+        script_obj.setdefault("telegram_caption", "")
+
         seo_pkg = run_reach_boost(
             topic_title=item["topic"],
             session_name=item["session_label"],
@@ -96,17 +102,34 @@ Return ONLY valid JSON:
         queue.append({
             "slot": item["slot"],
             "session_label": item["session_label"],
-            "hook_headline": script_obj["hook_headline"],
-            "voiceover_script": script_obj["voiceover_script"],
-            "telegram_caption": script_obj["telegram_caption"],
+            "hook_headline": script_obj.get("hook_headline", item["topic"][:36].upper()),
+            "voiceover_script": script_obj.get("voiceover_script", ""),
+            "telegram_caption": script_obj.get("telegram_caption", ""),
             "chart_focus": script_obj.get("chart_focus", {}),
             "seo": seo_pkg,
             "used": False,
         })
         print(f"✍️ WeekendPen drafted Reel {item['slot']}: {script_obj['hook_headline']}")
 
+    # Re-running prep must not reset already-published slots to used=False.
+    queue_path = "queue/weekend_reels.json"
+    old_by_slot = {}
+    if os.path.exists(queue_path):
+        try:
+            with open(queue_path, "r", encoding="utf-8") as f:
+                old_items = json.load(f)
+            if isinstance(old_items, list):
+                old_by_slot = {q.get("slot"): q for q in old_items if isinstance(q, dict)}
+        except Exception:
+            old_by_slot = {}
+    for item in queue:
+        prev = old_by_slot.get(item["slot"], {})
+        item["used"] = bool(prev.get("used", False))
+        if prev.get("status") == "published":
+            item["status"] = "published"
+
     os.makedirs("queue", exist_ok=True)
-    with open("queue/weekend_reels.json", "w", encoding="utf-8") as f:
+    with open(queue_path, "w", encoding="utf-8") as f:
         json.dump(queue, f, indent=2)
     print("✅ Saved 4 weekend Reels to queue/weekend_reels.json")
 

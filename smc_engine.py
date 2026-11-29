@@ -1,8 +1,17 @@
 import os
 import sys
 import json
+from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
 
 MT5_DATA_PATH = os.path.join("data", "mt5_data.json")
 
@@ -24,33 +33,44 @@ def compute_atr(df, period=14):
         (high - prev_close).abs(),
         (low - prev_close).abs()
     ], axis=1).max(axis=1)
-    return float(tr.rolling(period).mean().iloc[-1])
+    atr = float(tr.rolling(period).mean().iloc[-1])
+    if not np.isfinite(atr):
+        fallback = float((high - low).tail(period).mean())
+        atr = fallback if np.isfinite(fallback) else 1.0
+    return atr
 
 
 def find_swing_points(df, left=3, right=3):
     highs, lows, times = df["high"].values, df["low"].values, df.index
     swing_highs, swing_lows = [], []
     for i in range(left, len(df) - right):
-        if highs[i] == np.max(highs[i - left : i + right + 1]):
+        # Tolerance avoids missing pivots caused by float rounding on equal highs/lows.
+        if np.isclose(highs[i], np.max(highs[i - left : i + right + 1])):
             swing_highs.append({"idx": i, "time": times[i], "price": round(float(highs[i]), 2)})
-        if lows[i] == np.min(lows[i - left : i + right + 1]):
+        if np.isclose(lows[i], np.min(lows[i - left : i + right + 1])):
             swing_lows.append({"idx": i, "time": times[i], "price": round(float(lows[i]), 2)})
     return swing_highs, swing_lows
 
 
 def detect_equal_liquidity_pools(swing_highs, swing_lows, live_price, tol=3.5):
-    """Detects resting Equal Highs (EQH / BSL) and Equal Lows (EQL / SSL) pools."""
+    """Detects resting Equal Highs (EQH / BSL) and Equal Lows (EQL / SSL) pools.
+
+    Only the most recent swings matter for live liquidity, which keeps the
+    pair scan bounded instead of O(n^2) over the whole session.
+    """
     eqh = None
-    for i in range(len(swing_highs) - 1):
-        for j in range(i + 1, len(swing_highs)):
-            p1, p2 = swing_highs[i]["price"], swing_highs[j]["price"]
+    recent_highs = swing_highs[-12:]
+    for i in range(len(recent_highs) - 1):
+        for j in range(i + 1, len(recent_highs)):
+            p1, p2 = recent_highs[i]["price"], recent_highs[j]["price"]
             if abs(p1 - p2) <= tol and max(p1, p2) > live_price:
                 eqh = round(max(p1, p2), 2)
 
     eql = None
-    for i in range(len(swing_lows) - 1):
-        for j in range(i + 1, len(swing_lows)):
-            p1, p2 = swing_lows[i]["price"], swing_lows[j]["price"]
+    recent_lows = swing_lows[-12:]
+    for i in range(len(recent_lows) - 1):
+        for j in range(i + 1, len(recent_lows)):
+            p1, p2 = recent_lows[i]["price"], recent_lows[j]["price"]
             if abs(p1 - p2) <= tol and min(p1, p2) < live_price:
                 eql = round(min(p1, p2), 2)
 
@@ -217,8 +237,14 @@ def get_smc_market_data():
     if fvg:
         score += 5 if fvg["type"] == "BULLISH" else -5
 
-    bias_label = "BULLISH BIAS" if score >= 60 else ("BEARISH BIAS" if score <= 40 else "RANGE SETUP")
-    is_bull = score >= 50
+    score = max(0, min(100, int(score)))
+    if score >= 60:
+        bias_label, is_bull = "BULLISH BIAS", True
+    elif score <= 40:
+        bias_label, is_bull = "BEARISH BIAS", False
+    else:
+        bias_label = "RANGE SETUP"
+        is_bull = score >= 50  # range still has a documented directional lean
 
     watch_low = dem_low if is_bull else sup_low
     watch_high = dem_high if is_bull else sup_high
@@ -237,13 +263,18 @@ def get_smc_market_data():
         tp_p = round(entry_p + risk_pts * 2.2, 2)
     elif not is_bull and tp_p >= entry_p:
         tp_p = round(entry_p - risk_pts * 2.2, 2)
+
+    # FR6FX core rules require a minimum 1:2.5 reward-to-risk.
+    min_move = risk_pts * 2.5
+    if abs(tp_p - entry_p) < min_move:
+        tp_p = round(entry_p + min_move, 2) if is_bull else round(entry_p - min_move, 2)
     rr_ratio = round(abs(tp_p - entry_p) / risk_pts, 1)
 
     last_bar_range = round(float(df_m15["high"].iloc[-1] - df_m15["low"].iloc[-1]), 2)
     volatility_alert = last_bar_range >= (atr_m15 * 1.8) or abs(pct_change) >= 1.25
 
     return {
-        "is_weekend": "--weekend" in sys.argv,
+        "is_weekend": "--weekend" in sys.argv or datetime.now(timezone.utc).weekday() >= 5,
         "exported_utc": raw.get("exported_utc", ""),
         "live_price": live_price,
         "pct_change": pct_change,

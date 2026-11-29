@@ -1,7 +1,16 @@
 import os
 import re
+import sys
 import json
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -11,13 +20,24 @@ def _tg_url(method):
     clean_tok = re.sub(r"[\r\n\t\"']", "", TELEGRAM_BOT_TOKEN).strip()
     clean_tok = re.sub(r"^(?:https?://)?[^/]+/bot", "", clean_tok)
     clean_tok = re.sub(r"^bot(?=\d+:)", "", clean_tok)
-    return f"https://telegram.org{clean_tok}/{method}"
+    return f"https://api.telegram.org/bot{clean_tok}/{method}"
+
+
+def _clip_html(text, limit=1020):
+    """Trim HTML captions without cutting a tag in half (Telegram returns 400 otherwise)."""
+    text = str(text or "")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if cut.rfind("<") > cut.rfind(">"):
+        cut = cut[: cut.rfind("<")]
+    return cut
 
 
 def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print("⚠️ Telegram credentials missing; skipping ChannelPilot.")
-        return False
+        return None
 
     smc = analysis_data.get("smc", {})
     brain = analysis_data.get("gold_brain", {})
@@ -49,16 +69,19 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
             f"{yt_line}"
         )
 
+    ok = False
+
     if os.path.exists(chart_path):
         try:
             with open(chart_path, "rb") as img:
                 r = requests.post(
                     _tg_url("sendPhoto"),
-                    data={"chat_id": TELEGRAM_CHAT_ID, "caption": caption[:1020], "parse_mode": "HTML"},
+                    data={"chat_id": TELEGRAM_CHAT_ID, "caption": _clip_html(caption), "parse_mode": "HTML"},
                     files={"photo": img},
                     timeout=30,
                 ).json()
                 if r.get("ok"):
+                    ok = True
                     print("✅ ChannelPilot posted annotated chart photo.")
                 else:
                     print("⚠️ ChannelPilot photo API response:", r)
@@ -72,7 +95,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                     _tg_url("sendVideo"),
                     data={
                         "chat_id": TELEGRAM_CHAT_ID,
-                        "caption": f"🎥 <b>{analysis_data.get('hook_headline', 'XAUUSD Reel')}</b>{yt_line}",
+                        "caption": _clip_html(f"🎥 <b>{analysis_data.get('hook_headline', 'XAUUSD Reel')}</b>{yt_line}"),
                         "parse_mode": "HTML",
                         "supports_streaming": True,
                     },
@@ -80,6 +103,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                     timeout=60,
                 ).json()
                 if r.get("ok"):
+                    ok = True
                     print("✅ ChannelPilot posted Reel video.")
                 else:
                     print("⚠️ ChannelPilot video API response:", r)
@@ -88,7 +112,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
 
     if is_weekend:
         try:
-            requests.post(
+            r = requests.post(
                 _tg_url("sendPoll"),
                 data={
                     "chat_id": TELEGRAM_CHAT_ID,
@@ -101,9 +125,13 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                     "is_anonymous": True,
                 },
                 timeout=15,
-            )
-            print("📊 ChannelPilot posted weekend community poll!")
+            ).json()
+            if r.get("ok"):
+                ok = True
+                print("📊 ChannelPilot posted weekend community poll!")
+            else:
+                print("⚠️ ChannelPilot poll API response:", r)
         except Exception as e:
             print(f"⚠️ ChannelPilot poll warning: {e}")
 
-    return True
+    return ok

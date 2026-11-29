@@ -1,7 +1,16 @@
 import os
+import sys
 import json
 import random
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from config import load_env
+
+    load_env()
+except Exception:
+    pass
 
 
 def load_optional_json(path, default):
@@ -22,7 +31,7 @@ def build_seo_package(smc, session_name, ai_data):
     day_name = today_dt.strftime("%A")
 
     tg_link = (
-        os.environ.get("TELEGRAM_LINK", "t.me/fr6fx_official")
+        (os.environ.get("TELEGRAM_LINK") or "t.me/fr6fx_official")
         .replace("https://", "")
         .replace("http://", "")
         .strip()
@@ -42,7 +51,12 @@ def build_seo_package(smc, session_name, ai_data):
         else ("Bearish" if "BEARISH" in smc["bias_label"] else "Key")
     )
     session_clean = session_name.title()
-    hook_title = str(ai_data.get("hook_title", f"Gold {session_clean} Setup")).title()
+    hook_title = (
+        str(ai_data.get("hook_title", f"Gold {session_clean} Setup"))
+        .title()
+        .replace("Xauusd", "XAUUSD")
+        .replace("Fr6Fx", "FR6FX")
+    )
 
     # 1. YOUTUBE SHORTS SEO
     yt_title_options = [
@@ -109,7 +123,10 @@ def build_seo_package(smc, session_name, ai_data):
     ]
     session_tag = (
         "#LondonSession" if "LONDON" in session_name
-        else ("#NewYorkSession" if "NEW YORK" in session_name else "#AsianSession")
+        else (
+            "#NewYorkSession" if "NEW YORK" in session_name
+            else ("#USSession" if "US SESSION" in session_name or "CLOSE" in session_name else "#AsianSession")
+        )
     )
     ig_tags = " ".join(["#XAUUSD", "#GoldTrading", session_tag] + random.sample(ig_hashtag_pool, 6))
     ig_catalyst = f"📰 Catalyst: {macro_headline}\n" if macro_headline else ""

@@ -18,8 +18,9 @@ def load_winning_hook():
 
 
 def clean_spoken_numbers(text):
-    txt = re.sub(r"\$(\d+)\.\d+", r"\1", str(text))
-    txt = re.sub(r"(\d{4})\.\d+", r"\1", txt)
+    # Handle comma-grouped prices first: "$3,666.73" -> "3666"
+    txt = re.sub(r"\$\s?([\d,]+)(?:\.\d+)?", lambda m: m.group(1).replace(",", ""), str(text))
+    txt = re.sub(r"\b(\d{3,5})\.\d+\b", r"\1", txt)
     txt = txt.replace("$", "").replace("XAUUSDm", "Gold").replace("XAUUSD", "Gold")
     return txt.strip()
 
@@ -117,5 +118,17 @@ Return ONLY valid JSON:
             },
         }
 
+    if not isinstance(result, dict):
+        result = {}
+    result.setdefault("hook_headline", f"GOLD {session_name.upper()} TRAP")
+    result.setdefault("voiceover_script", "")
+    result.setdefault("telegram_caption", "")
+    if not isinstance(result.get("chart_focus"), dict):
+        result["chart_focus"] = {
+            "highlight_asia": True,
+            "highlight_fvg": True,
+            "show_rr_box": True,
+            "callout_label": "LIQUIDITY ZONE",
+        }
     result["voiceover_script"] = clean_spoken_numbers(result.get("voiceover_script", ""))
     return result

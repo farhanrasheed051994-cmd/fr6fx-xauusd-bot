@@ -1,6 +1,8 @@
 import os
+import re
 import glob
 import json
+import subprocess
 from datetime import datetime, timezone
 import requests
 
@@ -24,11 +26,22 @@ def load_local_env():
 
 
 def _clean_repo(raw):
-    r = str(raw or "farhanrasheed051994-cmd/fr6fx-xauusd-bot").strip()
-    if "farhanrasheed051994-cmd/" in r:
-        repo_name = r.split("farhanrasheed051994-cmd/", 1)[1].strip("/")
-        return f"farhanrasheed051994-cmd/{repo_name}"
-    return "farhanrasheed051994-cmd/fr6fx-xauusd-bot"
+    """Return owner/repo from env, otherwise derive it from the git remote."""
+    r = str(raw or "").strip()
+    if r:
+        return r.strip("/")
+    try:
+        url = subprocess.check_output(
+            ["git", "remote", "get-url", "origin"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?$", url)
+        if m:
+            return m.group(1)
+    except Exception:
+        pass
+    return ""
 
 def _get_keys():
     load_local_env()
@@ -71,6 +84,9 @@ GH_API_BASE = "https://" + ".".join(["api", "github", "com"]) + "/repos"
 
 def fetch_recent_gh_runs(limit=10):
     _, gh_token, repo = _get_keys()
+    if not repo:
+        print("GitHub repo could not be resolved; skipping Actions API.")
+        return []
     url = f"{GH_API_BASE}/{repo}/actions/runs?per_page={limit}"
     headers = {"Accept": "application/vnd.github+json"}
     if gh_token:
@@ -104,15 +120,29 @@ def trigger_github_workflow(mode="auto"):
     if not gh_token:
         return False, "Missing GH_TOKEN in local .env file. Add GH_TOKEN=ghp_... to trigger remote workflows."
 
+    if not repo:
+        return False, "GITHUB_REPOSITORY is missing and git remote could not be read."
+
     wf_files = glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml")
     wf_name = os.path.basename(wf_files[0]) if wf_files else "fr6fx_automation.yml"
+
+    try:
+        ref = subprocess.check_output(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        ref = "main"
+    if not ref or ref == "HEAD":
+        ref = "main"
 
     url = f"{GH_API_BASE}/{repo}/actions/workflows/{wf_name}/dispatches"
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {gh_token}",
     }
-    resp = requests.post(url, headers=headers, json={"ref": "main", "inputs": {"mode": mode}}, timeout=15)
+    resp = requests.post(url, headers=headers, json={"ref": ref, "inputs": {"mode": mode}}, timeout=15)
     if resp.status_code == 204:
         return True, f"Triggered GitHub workflow '{wf_name}' on '{repo}' with mode='{mode}'!"
     return False, f"GitHub API Error ({resp.status_code}): {resp.text[:250]}"
@@ -132,7 +162,12 @@ def run_system_audit():
     gh_runs = fetch_recent_gh_runs(10)
     last_run = read_json_safe("state/last_run.json", {})
     weekend_q = read_json_safe("queue/weekend_reels.json", [])
-    code_digest = get_project_codebase_digest(max_chars_per_file=12000)
+    if not isinstance(weekend_q, list):
+        weekend_q = []
+    analytics_log = read_json_safe("state/analytics_log.json", [])
+    if not isinstance(analytics_log, list):
+        analytics_log = []
+    code_digest = get_project_codebase_digest(max_chars_per_file=40000)
 
     client = genai.Client(api_key=gemini_key) if (genai and gemini_key) else None
 
@@ -150,6 +185,9 @@ RECENT GITHUB ACTIONS RUNS:
 
 LAST PUBLISH RUN TELEMETRY:
 {json.dumps(last_run, indent=2)}
+
+RECENT PLATFORM LOG (last 10 entries):
+{json.dumps(analytics_log[-10:], indent=2)}
 
 WEEKEND QUEUE ({len(weekend_q)} items):
 {json.dumps([{"slot": q.get("slot"), "used": q.get("used"), "hook": q.get("hook_headline")} for q in weekend_q], indent=2)}
@@ -187,22 +225,41 @@ Return ONLY valid JSON:
             except Exception as e:
                 print(f"SystemAuditor {model_name} warning: {e}")
 
+    if not isinstance(audit, dict):
+        audit = None
     if not audit:
         audit = {
             "health_score": 80,
             "overall_status": "WARNING",
             "model_used": "offline-fallback",
             "executive_summary": "GEMINI_API_KEY not detected in local .env file or API temporarily unavailable. Verify .env in project root.",
-            "detected_bugs": [
-                {
-                    "severity": "MEDIUM",
-                    "file": ".env",
-                    "issue": "Local GEMINI_API_KEY missing or unreachable",
-                    "fix": "Ensure .env contains GEMINI_API_KEY=your_key and GH_TOKEN=your_token"
-                }
-            ],
+            "detected_bugs": [],
             "future_enhancements": [],
         }
+
+    # Append fallback diagnostics instead of overwriting the model's findings.
+    if not audit.get("detected_bugs"):
+        audit["detected_bugs"] = []
+        if not gemini_key:
+            audit["detected_bugs"].append({
+                "severity": "MEDIUM",
+                "file": ".env",
+                "issue": "Local GEMINI_API_KEY missing or unreachable",
+                "fix": "Ensure .env contains GEMINI_API_KEY=your_key and GH_TOKEN=your_token",
+            })
+        failed = [
+            f"{r.get('published_utc', '?')}: {[k for k, v in (r.get('platforms') or {}).items() if isinstance(v, dict) and v.get('status') == 'ERROR']}"
+            for r in analytics_log[-10:]
+            if isinstance(r, dict)
+            and any(isinstance(v, dict) and v.get("status") == "ERROR" for v in (r.get("platforms") or {}).values())
+        ]
+        if failed:
+            audit["detected_bugs"].append({
+                "severity": "HIGH",
+                "file": "state/analytics_log.json",
+                "issue": f"Recent platform failures: {'; '.join(failed[-3:])}",
+                "fix": "Inspect the detail field, rotate the affected token, and re-run the failed platform.",
+            })
 
     audit["audited_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     audit["recent_gh_runs"] = gh_runs
@@ -221,7 +278,7 @@ def ask_dev_assistant(user_question, chat_history):
         return "Please add `GEMINI_API_KEY=your_key` to `.env` so I can inspect your code and answer."
 
     client = genai.Client(api_key=gemini_key)
-    code_digest = get_project_codebase_digest(max_chars_per_file=3000)
+    code_digest = get_project_codebase_digest(max_chars_per_file=20000)
     last_run = read_json_safe("state/last_run.json", {})
     audit = read_json_safe("state/system_audit.json", {})
 
