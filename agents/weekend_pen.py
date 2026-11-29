@@ -1,27 +1,69 @@
 import os
-import sys
+import re
 import json
-from google import genai
-from google.genai import types
+from datetime import datetime, timezone
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-try:
-    from config import load_env, get_gemini_model_candidates, generate_ai_json
-
-    load_env()
-except Exception:
-    def get_gemini_model_candidates(default=None):
-        raw = os.environ.get("GEMINI_MODELS", "").strip()
-        if raw:
-            return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
-
+from config import load_env, generate_ai_json
 from smc_engine import get_smc_market_data
 from agents.gold_brain import retrieve_trained_rules
 from agents.reach_boost import run_reach_boost
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+load_env()
 
+SLOT_BLUEPRINTS = [
+    {
+        "slot": 1,
+        "session_label": "Saturday Weekly Post-Mortem",
+        "theme": "WEEKLY INSTITUTIONAL POST-MORTEM & LIQUIDITY TRAP",
+        "angle": "Break down how Smart Money engineered liquidity sweeps across this past week on XAUUSD and why retail breakout entries failed.",
+        "callout_label": "WEEKLY POST-MORTEM",
+        "chart_focus": {
+            "highlight_asia": True,
+            "highlight_fvg": True,
+            "show_rr_box": False,
+            "callout_label": "WEEKLY POST-MORTEM",
+        },
+    },
+    {
+        "slot": 2,
+        "session_label": "SMC Execution Masterclass",
+        "theme": "INSTITUTIONAL FVG & DISPLACEMENT PLAYBOOK",
+        "angle": "Teach a pure Smart Money Concepts lesson on identifying high-probability Fair Value Gaps, MSS confirmation, and avoiding inducement traps.",
+        "callout_label": "SMC MASTERCLASS",
+        "chart_focus": {
+            "highlight_asia": False,
+            "highlight_fvg": True,
+            "show_rr_box": True,
+            "callout_label": "SMC MASTERCLASS",
+        },
+    },
+    {
+        "slot": 3,
+        "session_label": "Macro & DXY Outlook",
+        "theme": "XAUUSD VS DXY MACRO CORRELATION BRIEFING",
+        "angle": "Explain the macro relationship between DXY institutional structure, real yields, and how institutional desks position Gold ahead of next week.",
+        "callout_label": "MACRO & DXY OUTLOOK",
+        "chart_focus": {
+            "highlight_asia": True,
+            "highlight_fvg": False,
+            "show_rr_box": False,
+            "callout_label": "MACRO & DXY OUTLOOK",
+        },
+    },
+    {
+        "slot": 4,
+        "session_label": "Monday Open Gameplan",
+        "theme": "MONDAY OPEN LIQUIDITY MAP & EXECUTION PLAN",
+        "angle": "Deliver a complete Sunday night institutional gameplan mapping Monday Asian range liquidity pools, premium/discount zones, and strict invalidation.",
+        "callout_label": "MONDAY OPEN PLAN",
+        "chart_focus": {
+            "highlight_asia": True,
+            "highlight_fvg": True,
+            "show_rr_box": True,
+            "callout_label": "MONDAY OPEN PLAN",
+        },
+    },
+]
 
 
 def _clean_tts_prices(text):
@@ -31,141 +73,112 @@ def _clean_tts_prices(text):
 
 
 def run_weekend_pen():
-    if not os.path.exists("data/weekend_trends.json"):
-        raise FileNotFoundError("Run agents/trend_radar.py first.")
-
-    with open("data/weekend_trends.json", "r", encoding="utf-8") as f:
-        trends = json.load(f)
-
     smc = get_smc_market_data()
-    client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
-    trained_rules = retrieve_trained_rules(client, "XAUUSD Smart Money Concepts liquidity sweep risk management", top_k=4)
-    rules_str = "\n".join(trained_rules) if trained_rules else "FR6FX Core SMC Playbook"
+    rules = retrieve_trained_rules("XAUUSD SMC liquidity sweep fair value gap weekly outlook", top_k=4)
+
+    trends = []
+    if os.path.exists("data/weekend_trends.json"):
+        try:
+            with open("data/weekend_trends.json", "r", encoding="utf-8") as f:
+                trends = json.load(f)
+        except Exception:
+            trends = []
+
+    gold_int = round(float(smc.get("live_price", 3640)))
+    asia_high = round(float(smc.get("asia_high", gold_int + 10)))
+    asia_low = round(float(smc.get("asia_low", gold_int - 10)))
+    sup_low = round(float(smc.get("supply_low", gold_int + 2)))
+    sup_high = round(float(smc.get("supply_high", gold_int + 11)))
+    dem_low = round(float(smc.get("demand_low", gold_int - 12)))
+    dem_high = round(float(smc.get("demand_high", gold_int - 3)))
+    dxy_bid = smc.get("dxy_bid", "N/A")
+    bias = smc.get("bias_label", "NEUTRAL")
 
     queue = []
-    for item in trends.get("topics", [])[:4]:
-        prompt = f"""
-You are WeekendPen, an elite short-form trading scriptwriter for FR6FX.
-Write a 38-second educational/recap Reel script for XAUUSD using Friday's closing chart levels and the trader's personal SMC rules.
+    for idx, bp in enumerate(SLOT_BLUEPRINTS):
+        trend_topic = trends[idx]["topic"] if idx < len(trends) and isinstance(trends[idx], dict) else bp["theme"]
 
-SLOT: {item['slot']} | LABEL: {item['session_label']}
-TOPIC: {item['topic']}
-ANGLE: {item['angle']}
-FRIDAY CLOSING LEVELS:
-- Gold Close: ${smc['live_price']} | Asia Range: ${smc['asia_low']}-${smc['asia_high']}
-- Watch Zone: ${smc['watch_low']}-${smc['watch_high']} | Supply: {smc['supply_zone']} | Demand: {smc['demand_zone']}
-TRADER'S PERSONAL RULES:
-{rules_str}
+        prompt = f"""You are WeekendPen, Senior Institutional XAUUSD Educator & Quantitative Analyst at FR6FX.
+This is NOT a normal daily signal video?it is a deep, high-retention Weekend Masterclass Reel ({bp['session_label']}).
 
-RULES:
-- 95 to 115 words spoken script, zero emojis, zero markdown, energetic human mentor tone.
-- Reference the actual chart levels visible on screen so the Remotion chart matches what you say.
-- End with: "Save this for Monday's open and join our free Telegram channel in bio."
+Blueprint Theme: {bp['theme']}
+Editorial Angle: {bp['angle']}
+Trending Topic Hook: {trend_topic}
 
-Return ONLY valid JSON:
+Current XAUUSD & Macro Context (use whole numbers ONLY, NO dollar signs or decimals in voiceover_script):
+- Gold Reference Level: {gold_int}
+- DXY Reference: {dxy_bid}
+- Institutional Bias: {bias}
+- Asia Liquidity Range: {asia_low} to {asia_high}
+- Key Supply / Bearish OB: {sup_low} to {sup_high}
+- Key Demand / Bullish OB: {dem_low} to {dem_high}
+- FR6FX Knowledge Playbook Rules: {rules or 'Wait for M15/M5 liquidity sweep + displacement + FVG retest before execution.'}
+
+Write a thorough, authoritative 40-second educational Reel script following this 4-step teaching arc:
+1. Hook (0-5s): Pattern-interrupt opening exposing a specific institutional concept or trap.
+2. Deep Institutional Breakdown (5-22s): Explain WHY Smart Money engineers liquidity and structure using concrete XAUUSD levels ({gold_int}, {sup_low}, {dem_high}) without sounding like a generic daily recap.
+3. Rule-Based Execution Framework (22-33s): Give clear, step-by-step confirmation criteria (sweep -> displacement -> FVG/OB -> invalidation).
+4. Weekend CTA (33-40s): Tell viewers to save this breakdown for Monday's open and join the free FR6FX Telegram desk in bio.
+
+Return ONLY valid JSON with exact keys:
 {{
-  "hook_headline": "4-6 word punchy banner text",
-  "voiceover_script": "95-115 word natural spoken script",
-  "telegram_caption": "Clean 4-bullet educational Telegram summary",
-  "chart_focus": {{
-    "highlight_asia": true,
-    "highlight_fvg": true,
-    "show_rr_box": true,
-    "callout_label": "2-3 word chart badge"
-  }}
-}}
-"""
-        script_obj = None
-        model_used = None
-        model_errors = []
-        if client:
-            for model_name in get_gemini_model_candidates, generate_ai_json(
-                ["gemini-3.8-flash", "gemini-2.5-flash"]
-            ):
-                try:
-                    resp = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt,
-                        config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.5),
-                    )
-                    if resp and resp.text:
-                        script_obj = json.loads(resp.text)
-                        model_used = model_name
-                        break
-                except Exception as e:
-                    model_errors.append(f"{model_name}: {e}")
-                    print(f"⚠️ WeekendPen {model_name} warning: {e}")
+  "hook_headline": "MAX 6 WORDS ALL CAPS PUNCHY TITLE",
+  "voiceover_script": "95-115 words spoken script, plain numbers only (e.g. 3642), zero emojis, zero dollar signs, zero decimals",
+  "telegram_caption": "Rich educational Telegram HTML summary with <b> headings, bullet points, key levels, and risk disclaimer"
+}}"""
 
-        if not script_obj:
-            script_obj = {
-                "hook_headline": item["topic"][:36].upper(),
+        ai_pkg, model_used, _ = generate_ai_json(prompt, temperature=0.45, agent_name=f"WeekendPen-Slot{bp['slot']}")
+
+        if not isinstance(ai_pkg, dict) or not ai_pkg.get("voiceover_script"):
+            ai_pkg = {
+                "hook_headline": bp["theme"][:38],
                 "voiceover_script": (
-                    f"{item['topic']}. Look at Friday's Gold chart around {smc['live_price']}. "
-                    f"Most retail traders chase breakouts right into the {smc['supply_zone']} supply zone without waiting for liquidity to sweep. "
-                    f"Instead, mark the {smc['watch_low']} to {smc['watch_high']} zone and wait for a clean five-minute change of character. "
-                    f"Save this for Monday's open and join our free Telegram channel in bio."
+                    f"Most Gold traders lose money on Monday because they skip weekend institutional mapping. "
+                    f"Look at XAUUSD around {gold_int}. Smart Money builds resting liquidity above {asia_high} "
+                    f"and below {asia_low} before delivering real displacement. Instead of guessing direction at the open, "
+                    f"mark the institutional supply zone from {sup_low} to {sup_high} and demand from {dem_low} to {dem_high}. "
+                    f"Wait for a clean liquidity sweep, an impulsive five-minute market structure shift, and a fair value gap retest "
+                    f"with strict invalidation. Save this masterclass for Monday's session and join our free Telegram desk in bio."
                 ),
-                "telegram_caption": f"📚 <b>{item['topic']}</b>\n• Key Watch Zone: ${smc['watch_low']} - ${smc['watch_high']}\n• Save this breakdown before Monday's Asian session!",
-                "chart_focus": {"highlight_asia": True, "highlight_fvg": True, "show_rr_box": True, "callout_label": "WEEKEND LESSON"},
-                "model_used": "offline-fallback",
-                "fallback_reason": "No Gemini response; used deterministic weekend script fallback.",
+                "telegram_caption": (
+                    f"?? <b>FR6FX WEEKEND MASTERCLASS ? {bp['theme']}</b>\n\n"
+                    f"? <b>Gold Reference:</b> ${gold_int} | <b>DXY:</b> {dxy_bid}\n"
+                    f"? <b>Asia Liquidity Pool:</b> ${asia_low} ? ${asia_high}\n"
+                    f"? <b>Institutional Supply:</b> ${sup_low} ? ${sup_high}\n"
+                    f"? <b>Institutional Demand:</b> ${dem_low} ? ${dem_high}\n\n"
+                    f"?? <i>Save this playbook before Monday's London open. Educational analysis only.</i>"
+                ),
             }
 
-        if not isinstance(script_obj, dict):
-            script_obj = {}
-        script_obj.setdefault("hook_headline", item["topic"][:36].upper())
-        script_obj.setdefault("voiceover_script", "")
-        script_obj.setdefault("telegram_caption", "")
-        script_obj.setdefault("model_used", model_used or "offline-fallback")
-        if model_errors and script_obj.get("model_used") == "offline-fallback":
-            script_obj.setdefault("fallback_reason", "All Gemini model candidates failed.")
-            script_obj.setdefault("model_errors", model_errors[:5])
-
-        seo_pkg = run_reach_boost(
-            topic_title=item["topic"],
-            session_name=item["session_label"],
-            bias_label=smc["bias_label"],
-            catalyst=item["angle"],
-            live_price=f"${smc['live_price']}",
+        seo = run_reach_boost(
+            topic_title=ai_pkg.get("hook_headline", bp["theme"]),
+            session_name=bp["session_label"],
+            bias_label=bias,
+            catalyst=bp["theme"],
+            live_price=f"${gold_int}",
         )
 
         queue.append({
-            "slot": item["slot"],
-            "session_label": item["session_label"],
-            "hook_headline": script_obj.get("hook_headline", item["topic"][:36].upper()),
-            "voiceover_script": script_obj.get("voiceover_script", ""),
-            "telegram_caption": script_obj.get("telegram_caption", ""),
-            "chart_focus": script_obj.get("chart_focus", {}),
-            "seo": seo_pkg,
-            "script_model": script_obj.get("model_used"),
-            "script_fallback_reason": script_obj.get("fallback_reason"),
+            "slot": bp["slot"],
+            "session_label": bp["session_label"],
+            "theme": bp["theme"],
+            "hook_headline": str(ai_pkg.get("hook_headline", bp["theme"])).upper()[:42],
+            "voiceover_script": _clean_tts_prices(ai_pkg.get("voiceover_script", "")),
+            "telegram_caption": ai_pkg.get("telegram_caption", ""),
+            "chart_focus": bp["chart_focus"],
+            "seo": seo,
             "used": False,
+            "status": "queued",
+            "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         })
-        print(f"✍️ WeekendPen drafted Reel {item['slot']}: {script_obj['hook_headline']}")
-
-    # Re-running prep must not reset already-published slots to used=False.
-    queue_path = "queue/weekend_reels.json"
-    old_by_slot = {}
-    if os.path.exists(queue_path):
-        try:
-            with open(queue_path, "r", encoding="utf-8") as f:
-                old_items = json.load(f)
-            if isinstance(old_items, list):
-                old_by_slot = {q.get("slot"): q for q in old_items if isinstance(q, dict)}
-        except Exception:
-            old_by_slot = {}
-    for item in queue:
-        prev = old_by_slot.get(item["slot"], {})
-        item["used"] = bool(prev.get("used", False))
-        if prev.get("status") == "published":
-            item["status"] = "published"
 
     os.makedirs("queue", exist_ok=True)
-    with open(queue_path, "w", encoding="utf-8") as f:
+    with open("queue/weekend_reels.json", "w", encoding="utf-8") as f:
         json.dump(queue, f, indent=2)
-    print("✅ Saved 4 weekend Reels to queue/weekend_reels.json")
+
+    print(f"? WeekendPen generated {len(queue)} distinct weekend masterclass Reels!")
+    return queue
 
 
 if __name__ == "__main__":
-    sys.argv.append("--weekend")
     run_weekend_pen()
