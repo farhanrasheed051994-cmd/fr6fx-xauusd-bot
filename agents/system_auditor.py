@@ -52,6 +52,15 @@ def _get_keys():
     )
 
 
+def _gemini_model_candidates(default=None):
+    raw = os.environ.get("GEMINI_MODELS", "").strip()
+    if raw:
+        candidates = [m.strip() for m in raw.split(",") if m.strip()]
+        if candidates:
+            return candidates
+    return list(default or ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"])
+
+
 def get_project_codebase_digest(max_chars_per_file=12000):
     """Reads all core project files so SystemAuditor has complete architectural awareness."""
     patterns = [
@@ -210,8 +219,11 @@ Return ONLY valid JSON:
 """
 
     audit = None
+    model_errors = []
     if client:
-        for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.0-flash"):
+        for model_name in _gemini_model_candidates(
+            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -223,6 +235,7 @@ Return ONLY valid JSON:
                     audit["model_used"] = model_name
                     break
             except Exception as e:
+                model_errors.append(f"{model_name}: {e}")
                 print(f"SystemAuditor {model_name} warning: {e}")
 
     if not isinstance(audit, dict):
@@ -232,10 +245,13 @@ Return ONLY valid JSON:
             "health_score": 80,
             "overall_status": "WARNING",
             "model_used": "offline-fallback",
-            "executive_summary": "GEMINI_API_KEY not detected in local .env file or API temporarily unavailable. Verify .env in project root.",
+            "executive_summary": "Gemini audit unavailable; deterministic fallback report generated. Check GEMINI_API_KEY/GEMINI_MODELS and model availability.",
             "detected_bugs": [],
             "future_enhancements": [],
         }
+        if model_errors:
+            audit["fallback_reason"] = "All Gemini model candidates failed."
+            audit["model_errors"] = model_errors[:5]
 
     # Append fallback diagnostics instead of overwriting the model's findings.
     if not audit.get("detected_bugs"):
@@ -306,7 +322,9 @@ USER REQUEST:
 """
 
     last_err = "Unknown error"
-    for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.0-flash"):
+    for model_name in _gemini_model_candidates(
+        ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+    ):
         try:
             resp = client.models.generate_content(model=model_name, contents=prompt)
             if resp and resp.text:

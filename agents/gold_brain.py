@@ -10,11 +10,15 @@ from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
-    from config import load_env
+    from config import load_env, get_gemini_model_candidates
 
     load_env()
 except Exception:
-    pass
+    def get_gemini_model_candidates(default=None):
+        raw = os.environ.get("GEMINI_MODELS", "").strip()
+        if raw:
+            return [m.strip() for m in raw.split(",") if m.strip()]
+        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/").removesuffix("/rest/v1")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
@@ -235,8 +239,12 @@ Return ONLY valid JSON:
 """
 
     analysis = None
+    model_used = None
+    model_errors = []
     if client:
-        for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+        for model_name in get_gemini_model_candidates(
+            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -245,9 +253,11 @@ Return ONLY valid JSON:
                 )
                 if resp and resp.text:
                     analysis = json.loads(resp.text)
+                    model_used = model_name
                     print(f"🧠 GoldBrain analysis complete via {model_name}")
                     break
             except Exception as e:
+                model_errors.append(f"{model_name}: {e}")
                 print(f"⚠️ GoldBrain {model_name} warning: {e}")
 
     if not analysis:
@@ -262,6 +272,8 @@ Return ONLY valid JSON:
             "execution_plan": f"Wait for M5 CHoCH inside ${smc['watch_low']}-${smc['watch_high']} with invalidation beyond ${smc['invalidation']}.",
             "alert_worthy": bool(smc.get("volatility_alert")),
             "private_alert_html": f"<b>GoldBrain Co-Pilot ({session_name})</b>\nSpot: <b>${smc['live_price']}</b> | {smc['bias_label']}\n{smc['pa_signal']}\nWatch Zone: <code>${smc['watch_low']}-${smc['watch_high']}</code>",
+            "model_used": "offline-fallback",
+            "fallback_reason": "No Gemini response; used deterministic SMC fallback.",
         }
 
     # LLM output can be a list or miss keys; normalise before anything indexes it.
@@ -284,6 +296,10 @@ Return ONLY valid JSON:
         "private_alert_html",
         f"<b>GoldBrain Co-Pilot ({session_name})</b>\nSpot: <b>${smc['live_price']}</b> | {smc['bias_label']}",
     )
+    analysis.setdefault("model_used", model_used or "offline-fallback")
+    if model_errors and analysis.get("model_used") == "offline-fallback":
+        analysis.setdefault("fallback_reason", "All Gemini model candidates failed.")
+        analysis.setdefault("model_errors", model_errors[:5])
 
     os.makedirs("data", exist_ok=True)
     with open("data/session_analysis.json", "w", encoding="utf-8") as f:

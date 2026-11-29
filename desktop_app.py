@@ -7,15 +7,16 @@ import pandas as pd
 import streamlit as st
 
 try:
-    from config import load_env
+    from config import load_env, BASE_DIR
 
     load_env()
 except Exception:
-    pass
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 from agents.system_auditor import run_system_audit, trigger_github_workflow, ask_dev_assistant
 
 st.set_page_config(page_title="FR6FX Admin & Dev Console", page_icon="🛡️", layout="wide")
+APP_DIR = str(BASE_DIR)
 
 
 def load_json(path, default):
@@ -31,22 +32,68 @@ def load_json(path, default):
 # Sidebar: Admin Controls & Local API Keys
 st.sidebar.title("🛡️ FR6FX Admin Console")
 
+def _run_git(args, timeout=120):
+    return subprocess.run(
+        ["git", *args],
+        cwd=APP_DIR,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+
+
+def _git_push_with_retry(attempts=3):
+    last_err = ""
+    for attempt in range(attempts):
+        pull = _run_git(["pull", "--rebase", "--autostash"])
+        if pull.returncode != 0:
+            _run_git(["rebase", "--abort"])
+            last_err = pull.stderr.strip() or pull.stdout.strip()
+            if attempt < attempts - 1:
+                continue
+            return False, f"Git pull failed: {last_err}"
+
+        push = _run_git(["push"])
+        if push.returncode == 0:
+            return True, push.stdout.strip() or "Pushed to GitHub!"
+        last_err = push.stderr.strip() or push.stdout.strip()
+    return False, f"Git push failed after {attempts} attempts: {last_err}"
+
+
 if st.sidebar.button("🔄 Git Pull (Sync Repo)", use_container_width=True):
-    res = subprocess.run(["git", "pull", "--rebase", "--autostash"], capture_output=True, text=True)
-    st.sidebar.success("Repo synced!" if res.returncode == 0 else res.stderr)
+    res = _run_git(["pull", "--rebase", "--autostash"])
+    if res.returncode == 0:
+        st.sidebar.success(res.stdout.strip() or "Repo synced!")
+    else:
+        st.sidebar.error(res.stderr.strip() or res.stdout.strip() or "Git pull failed")
 
 if st.sidebar.button("🚀 Git Push Local Changes", use_container_width=True):
-    pull = subprocess.run(["git", "pull", "--rebase", "--autostash"], capture_output=True, text=True)
-    if pull.returncode != 0:
-        st.sidebar.error(pull.stderr or pull.stdout)
-    else:
-        subprocess.run(["git", "add", "."])
-        commit = subprocess.run(["git", "commit", "-m", "Admin Console update"], capture_output=True, text=True)
-        res = subprocess.run(["git", "push"], capture_output=True, text=True)
-        if res.returncode == 0:
-            st.sidebar.success("Pushed to GitHub!")
+    status = _run_git(["status", "--porcelain"])
+    if status.returncode != 0:
+        st.sidebar.error(status.stderr.strip() or status.stdout.strip() or "Could not read git status")
+    elif not status.stdout.strip():
+        ok, msg = _git_push_with_retry()
+        if ok:
+            st.sidebar.info("No local changes to commit; remote sync checked.")
         else:
-            st.sidebar.error(res.stderr or commit.stdout)
+            st.sidebar.error(msg)
+    else:
+        add = _run_git(["add", "-A"])
+        if add.returncode != 0:
+            st.sidebar.error(add.stderr.strip() or add.stdout.strip() or "git add failed")
+        else:
+            commit = _run_git(["commit", "-m", "Admin Console update"])
+            commit_out = (commit.stdout + "\n" + commit.stderr).lower()
+            if commit.returncode != 0 and "nothing to commit" not in commit_out:
+                st.sidebar.error(commit.stderr.strip() or commit.stdout.strip() or "git commit failed")
+            else:
+                ok, msg = _git_push_with_retry()
+                if ok:
+                    st.sidebar.success("Pushed to GitHub!")
+                else:
+                    st.sidebar.error(msg)
 
 if st.sidebar.button("🔍 Run Full AI Code & Log Audit", type="primary", use_container_width=True):
     with st.spinner("SystemAuditor scanning all files & GitHub Actions logs..."):
@@ -126,17 +173,27 @@ with tab_ops:
     sel_script = st.selectbox("Select local script to execute:", local_scripts)
     if st.button("⚡ Execute Script Locally"):
         with st.spinner(f"Running {sel_script}..."):
-            proc = subprocess.run(
-                [sys.executable, sel_script],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
-            )
-        st.code(proc.stdout or "(No stdout)", language="text")
-        if proc.stderr:
-            st.error(proc.stderr)
+            try:
+                proc = subprocess.run(
+                    [sys.executable, sel_script],
+                    cwd=APP_DIR,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=300,
+                    env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+                )
+            except subprocess.TimeoutExpired as e:
+                st.error(f"Script timed out after 300s: {sel_script}")
+                st.code((e.stdout or "") if isinstance(e.stdout, str) else "(No stdout)", language="text")
+                if e.stderr:
+                    st.error(e.stderr if isinstance(e.stderr, str) else str(e.stderr))
+                proc = None
+        if proc is not None:
+            st.code(proc.stdout or "(No stdout)", language="text")
+            if proc.stderr:
+                st.error(proc.stderr)
 
     st.divider()
     st.subheader("3. Recent GitHub Actions Execution Log")
@@ -202,10 +259,22 @@ with tab_files:
         st.subheader("🧠 Train GoldBrain Knowledge Base")
         new_rule = st.text_area("Add XAUUSD strategy rule:", height=160, placeholder="e.g. Avoid counter-trend shorts during London killzone if H1 structure is bullish...")
         if st.button("Save & Push to Supabase", use_container_width=True) and new_rule.strip():
-            os.makedirs("knowledge", exist_ok=True)
-            with open("knowledge/desktop_rules.md", "a", encoding="utf-8") as f:
+            os.makedirs(os.path.join(APP_DIR, "knowledge"), exist_ok=True)
+            rule_path = os.path.join(APP_DIR, "knowledge", "desktop_rules.md")
+            with open(rule_path, "a", encoding="utf-8") as f:
                 f.write(f"\n- {new_rule.strip()}\n")
-            subprocess.run(["git", "add", "knowledge/desktop_rules.md"])
-            subprocess.run(["git", "commit", "-m", "Add rule via Admin Console"])
-            subprocess.run(["git", "push"])
-            st.success("Pushed! GitHub Actions is syncing it to Supabase now.")
+
+            add = _run_git(["add", "knowledge/desktop_rules.md"])
+            if add.returncode != 0:
+                st.error(add.stderr.strip() or add.stdout.strip() or "git add failed")
+            else:
+                commit = _run_git(["commit", "-m", "Add rule via Admin Console"])
+                commit_out = (commit.stdout + "\n" + commit.stderr).lower()
+                if commit.returncode != 0 and "nothing to commit" not in commit_out:
+                    st.error(commit.stderr.strip() or commit.stdout.strip() or "git commit failed")
+                else:
+                    ok, msg = _git_push_with_retry()
+                    if ok:
+                        st.success("Pushed! GitHub Actions is syncing it to Supabase now.")
+                    else:
+                        st.error(msg)

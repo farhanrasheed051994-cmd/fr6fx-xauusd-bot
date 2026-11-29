@@ -1,9 +1,22 @@
 import os
 import json
+import sys
 import xml.etree.ElementTree as ET
 import requests
 from google import genai
 from google.genai import types
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env, get_gemini_model_candidates
+
+    load_env()
+except Exception:
+    def get_gemini_model_candidates(default=None):
+        raw = os.environ.get("GEMINI_MODELS", "").strip()
+        if raw:
+            return [m.strip() for m in raw.split(",") if m.strip()]
+        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -88,8 +101,12 @@ Return ONLY valid JSON:
 """
 
     data = None
+    model_used = None
+    model_errors = []
     if client:
-        for model_name in ("gemini-3.8-flash", "gemini-3.1-pro-preview"):
+        for model_name in get_gemini_model_candidates(
+            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -98,9 +115,11 @@ Return ONLY valid JSON:
                 )
                 if resp and resp.text:
                     data = json.loads(resp.text)
+                    model_used = model_name
                     print(f"📡 TrendRadar found 4 weekend topics via {model_name}")
                     break
             except Exception as e:
+                model_errors.append(f"{model_name}: {e}")
                 print(f"⚠️ TrendRadar {model_name} warning: {e}")
 
     if not data:
@@ -112,7 +131,15 @@ Return ONLY valid JSON:
                 {"slot": "Sunday_1", "session_label": "Trader Psychology", "topic": "The 15-Minute News Rule That Saves Gold Accounts", "angle": "Why trading right into NFP/CPI destroys R:R"},
                 {"slot": "Sunday_2", "session_label": "Monday Open Prep", "topic": "XAUUSD Key Liquidity Pools to Watch on Monday Open", "angle": "Highlight unmitigated Friday highs/lows and DXY"},
             ],
+            "model_used": "offline-fallback",
+            "fallback_reason": "No Gemini response; used deterministic topic fallback.",
         }
+    if not isinstance(data, dict):
+        data = {}
+    data.setdefault("model_used", model_used or "offline-fallback")
+    if model_errors and data.get("model_used") == "offline-fallback":
+        data.setdefault("fallback_reason", "All Gemini model candidates failed.")
+        data.setdefault("model_errors", model_errors[:5])
 
     os.makedirs("data", exist_ok=True)
     os.makedirs("state", exist_ok=True)

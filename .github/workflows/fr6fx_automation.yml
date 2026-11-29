@@ -33,6 +33,7 @@ jobs:
   sync-knowledge-base:
     if: (github.event_name == 'push' && (contains(join(github.event.head_commit.modified, ','), 'knowledge/') || contains(join(github.event.head_commit.added, ','), 'knowledge/'))) || github.event.inputs.mode == 'train'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +47,20 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python agents/train_gold_brain.py
+      - name: Alert Telegram on Sync Failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
+          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
+            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TARGET_CHAT}" \
+              --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+          fi
 
   # JOB B: Background 30-Min GoldBrain Co-Pilot Monitor (Mon-Fri)
   goldbrain-monitor:
@@ -69,6 +84,20 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
         run: python agents/gold_brain.py --monitor
+      - name: Alert Telegram on Monitor Failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
+          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
+            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TARGET_CHAT}" \
+              --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+          fi
 
   # JOB C: Saturday Morning TrendRadar + WeekendPen Queue Builder
   weekend-content-prep:
@@ -113,6 +142,20 @@ jobs:
               echo "git push failed after 3 attempts" >&2
               exit 1
             fi
+          fi
+      - name: Alert Telegram on Weekend Prep Failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
+          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
+            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TARGET_CHAT}" \
+              --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
           fi
 
   # JOB D: Main Reels & Telegram Publishing Pipeline (Weekday MT5 Push + Weekend Queue)
@@ -248,10 +291,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
         run: |
           CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
-          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
             curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
           fi

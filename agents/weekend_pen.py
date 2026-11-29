@@ -5,6 +5,17 @@ from google import genai
 from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env, get_gemini_model_candidates
+
+    load_env()
+except Exception:
+    def get_gemini_model_candidates(default=None):
+        raw = os.environ.get("GEMINI_MODELS", "").strip()
+        if raw:
+            return [m.strip() for m in raw.split(",") if m.strip()]
+        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
+
 from smc_engine import get_smc_market_data
 from agents.gold_brain import retrieve_trained_rules
 from agents.reach_boost import run_reach_boost
@@ -58,8 +69,12 @@ Return ONLY valid JSON:
 }}
 """
         script_obj = None
+        model_used = None
+        model_errors = []
         if client:
-            for model_name in ("gemini-3.8-flash", "gemini-3.1-pro-preview"):
+            for model_name in get_gemini_model_candidates(
+                ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+            ):
                 try:
                     resp = client.models.generate_content(
                         model=model_name,
@@ -68,8 +83,10 @@ Return ONLY valid JSON:
                     )
                     if resp and resp.text:
                         script_obj = json.loads(resp.text)
+                        model_used = model_name
                         break
                 except Exception as e:
+                    model_errors.append(f"{model_name}: {e}")
                     print(f"⚠️ WeekendPen {model_name} warning: {e}")
 
         if not script_obj:
@@ -83,6 +100,8 @@ Return ONLY valid JSON:
                 ),
                 "telegram_caption": f"📚 <b>{item['topic']}</b>\n• Key Watch Zone: ${smc['watch_low']} - ${smc['watch_high']}\n• Save this breakdown before Monday's Asian session!",
                 "chart_focus": {"highlight_asia": True, "highlight_fvg": True, "show_rr_box": True, "callout_label": "WEEKEND LESSON"},
+                "model_used": "offline-fallback",
+                "fallback_reason": "No Gemini response; used deterministic weekend script fallback.",
             }
 
         if not isinstance(script_obj, dict):
@@ -90,6 +109,10 @@ Return ONLY valid JSON:
         script_obj.setdefault("hook_headline", item["topic"][:36].upper())
         script_obj.setdefault("voiceover_script", "")
         script_obj.setdefault("telegram_caption", "")
+        script_obj.setdefault("model_used", model_used or "offline-fallback")
+        if model_errors and script_obj.get("model_used") == "offline-fallback":
+            script_obj.setdefault("fallback_reason", "All Gemini model candidates failed.")
+            script_obj.setdefault("model_errors", model_errors[:5])
 
         seo_pkg = run_reach_boost(
             topic_title=item["topic"],
@@ -107,6 +130,8 @@ Return ONLY valid JSON:
             "telegram_caption": script_obj.get("telegram_caption", ""),
             "chart_focus": script_obj.get("chart_focus", {}),
             "seo": seo_pkg,
+            "script_model": script_obj.get("model_used"),
+            "script_fallback_reason": script_obj.get("fallback_reason"),
             "used": False,
         })
         print(f"✍️ WeekendPen drafted Reel {item['slot']}: {script_obj['hook_headline']}")

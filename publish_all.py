@@ -100,17 +100,63 @@ def create_temp_public_url(video_path, release_tag):
     if not gh_bin:
         print("⚠️ GitHub CLI (gh) not installed; skipping temporary public URL.")
         return ""
+
+    repo = get_secret("GITHUB_REPOSITORY")
+    if not repo:
+        print("⚠️ GITHUB_REPOSITORY missing; cannot build temporary release URL.")
+        return ""
+
     try:
-        subprocess.run([gh_bin, "release", "delete", release_tag, "-y"], stderr=subprocess.DEVNULL)
         subprocess.run(
-            [gh_bin, "release", "create", release_tag, video_path, "--title", "FR6FX Media", "--notes", "Auto"],
-            check=True,
+            [gh_bin, "release", "delete", release_tag, "-y"],
+            cwd=os.getcwd(),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
+        create = subprocess.run(
+            [gh_bin, "release", "create", release_tag, video_path, "--title", "FR6FX Media", "--notes", "Auto"],
+            cwd=os.getcwd(),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if create.returncode != 0:
+            print(f"⚠️ Could not create temporary release: {create.stderr.strip() or create.stdout.strip()}")
+            return ""
     except Exception as e:
         print(f"⚠️ Could not create temporary release: {e}")
         return ""
-    time.sleep(10)
-    repo = get_secret("GITHUB_REPOSITORY")
+
+    # Prefer exact asset URL from GitHub API/CLI to avoid filename/encoding assumptions.
+    for _ in range(12):
+        try:
+            view = subprocess.run(
+                [gh_bin, "release", "view", release_tag, "--json", "assets,url"],
+                cwd=os.getcwd(),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            if view.returncode == 0 and view.stdout.strip():
+                data = json.loads(view.stdout)
+                assets = data.get("assets") or []
+                fname = os.path.basename(video_path)
+                for asset in assets:
+                    name = str(asset.get("name", ""))
+                    url = str(asset.get("url", "") or asset.get("apiUrl", ""))
+                    if name == fname and url.startswith("https://"):
+                        return url
+                for asset in assets:
+                    url = str(asset.get("url", ""))
+                    if url.startswith("https://"):
+                        return url
+        except Exception:
+            pass
+        time.sleep(5)
+
+    # Fallback to conventional release download URL.
     fname = os.path.basename(video_path)
     gh_host = ".".join(["github", "com"])
     return f"https://{gh_host}/{repo}/releases/download/{release_tag}/{fname}"
@@ -383,9 +429,10 @@ def main():
     yt_url = ""
 
     # 2. Publish Reel to YouTube, Instagram, and Facebook first so we get the live YouTube URL
-    if os.path.exists("assets/final_reel.mp4"):
+    video_path = "assets/final_reel.mp4"
+    if os.path.exists(video_path):
         reel_res = broadcast_reel(
-            "assets/final_reel.mp4",
+            video_path,
             seo.get("yt_title") or f"XAUUSD {session_name} Setup #Shorts",
             seo.get("yt_description", ""),
             seo.get("yt_tags"),
@@ -396,6 +443,14 @@ def main():
         )
         results.update(reel_res)
         yt_url = reel_res.get("youtube", {}).get("url", "")
+    else:
+        detail = f"Missing required video artifact: {video_path}"
+        print(f"❌ {detail}")
+        # Mark as ERROR so weekend queue slots are not finalized as published.
+        results["render"] = {"status": "ERROR", "detail": detail}
+        results["youtube"] = {"status": "ERROR", "detail": detail}
+        results["instagram"] = {"status": "SKIPPED", "detail": detail}
+        results["facebook"] = {"status": "SKIPPED", "detail": detail}
 
     # 3. Hand off to Agent 6 (ChannelPilot) to publish chart, reel & weekend poll to Telegram
     try:

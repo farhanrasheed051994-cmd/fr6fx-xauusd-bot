@@ -5,7 +5,8 @@ import json
 import subprocess
 from datetime import datetime, timezone
 import requests
-import MetaTrader5 as mt5
+
+mt5 = None  # Lazy-loaded: MetaTrader5 is Windows-only and optional outside push runtime.
 
 # cp1252 consoles crash on the emoji in the status prints.
 try:
@@ -31,8 +32,25 @@ N8N_WEBHOOK_URL = os.environ.get("N8N_MT5_WEBHOOK", "http://localhost:5678/webho
 MAX_CANDLE_AGE_MINUTES = 25
 
 
+def _load_mt5():
+    """Import MetaTrader5 only when MT5 operations are needed."""
+    global mt5
+    if mt5 is not None:
+        return mt5
+    try:
+        import MetaTrader5 as _mt5  # type: ignore
+    except Exception as e:
+        raise RuntimeError(
+            "MetaTrader5 package is required on Windows for mt5_push.py. "
+            "Install with: pip install MetaTrader5"
+        ) from e
+    mt5 = _mt5
+    return mt5
+
+
 def wait_for_broker_connection(timeout_sec=25):
     """Wait until MT5 terminal is connected to the broker after PC wake-up."""
+    mt5 = _load_mt5()
     deadline = time.time() + timeout_sec
     while time.time() < deadline:
         info = mt5.terminal_info()
@@ -43,12 +61,14 @@ def wait_for_broker_connection(timeout_sec=25):
 
 
 def activate_symbol(symbol):
+    mt5 = _load_mt5()
     if not mt5.symbol_select(symbol, True):
         raise RuntimeError(f"Symbol {symbol} not found in MT5. Check exact spelling in Market Watch.")
     time.sleep(1.0)
 
 
 def fetch_rates(symbol, timeframe, count):
+    mt5 = _load_mt5()
     for attempt in range(3):
         rates = mt5.copy_rates_from_pos(symbol, timeframe, 0, count)
         if rates is not None and len(rates) > 0:
@@ -130,6 +150,7 @@ def git_sync_and_push(commit_msg):
 
 
 def main():
+    mt5 = _load_mt5()
     force_push = "--force" in sys.argv
     if not mt5.initialize(path=MT5_PATH):
         err = f"MT5 initialize() failed: {mt5.last_error()}"
@@ -184,7 +205,10 @@ def main():
         notify_local_n8n({}, status="ERROR", error_msg=str(e))
         raise
     finally:
-        mt5.shutdown()
+        try:
+            _load_mt5().shutdown()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

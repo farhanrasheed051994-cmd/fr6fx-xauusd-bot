@@ -61,3 +61,18 @@ def scrub_secrets(value, max_length=500):
     if isinstance(value, (list, tuple)):
         return [scrub_secrets(v, max_length) for v in value]
     return value
+
+
+def get_gemini_model_candidates(default=None):
+    """Return configured Gemini model candidates, with env override.
+
+    Set GEMINI_MODELS as comma-separated model IDs to override defaults.
+    """
+    raw = os.environ.get("GEMINI_MODELS", "").strip()
+    if raw:
+        candidates = [m.strip() for m in raw.split(",") if m.strip()]
+        if candidates:
+            return candidates
+    if default:
+        return list(default)
+    return ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]

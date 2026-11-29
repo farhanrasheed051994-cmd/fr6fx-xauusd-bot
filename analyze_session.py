@@ -40,8 +40,10 @@ def run_weekend_from_queue():
 
     next_item = next((item for item in queue if not item.get("used")), None)
     if not next_item:
-        print("ℹ️ All weekend reels in queue have already been used.")
-        sys.exit(0)
+        raise SystemExit(
+            "No unused weekend reels in queue/weekend_reels.json. "
+            "Run weekend_prep (TrendRadar + WeekendPen) to generate slots."
+        )
 
     # Do NOT mark used yet: publish_all finalises the slot only after success.
     # If rendering or publishing fails, the slot stays retryable.

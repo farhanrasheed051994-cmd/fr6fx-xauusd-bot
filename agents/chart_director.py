@@ -1,8 +1,21 @@
 import os
 import re
 import json
+import sys
 from google import genai
 from google.genai import types
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env, get_gemini_model_candidates
+
+    load_env()
+except Exception:
+    def get_gemini_model_candidates(default=None):
+        raw = os.environ.get("GEMINI_MODELS", "").strip()
+        if raw:
+            return [m.strip() for m in raw.split(",") if m.strip()]
+        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -78,8 +91,12 @@ Return ONLY valid JSON:
 """
 
     result = None
+    model_used = None
+    model_errors = []
     if client:
-        for model_name in ("gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+        for model_name in get_gemini_model_candidates(
+            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -88,9 +105,11 @@ Return ONLY valid JSON:
                 )
                 if resp and resp.text:
                     result = json.loads(resp.text)
+                    model_used = model_name
                     print(f"🎬 ChartDirector script ready via {model_name}")
                     break
             except Exception as e:
+                model_errors.append(f"{model_name}: {e}")
                 print(f"⚠️ ChartDirector {model_name} warning: {e}")
 
     if not result:
@@ -116,6 +135,8 @@ Return ONLY valid JSON:
                 "show_rr_box": True,
                 "callout_label": "LIQUIDITY ZONE",
             },
+            "model_used": "offline-fallback",
+            "fallback_reason": "No Gemini response; used deterministic script fallback.",
         }
 
     if not isinstance(result, dict):
@@ -131,4 +152,8 @@ Return ONLY valid JSON:
             "callout_label": "LIQUIDITY ZONE",
         }
     result["voiceover_script"] = clean_spoken_numbers(result.get("voiceover_script", ""))
+    result.setdefault("model_used", model_used or "offline-fallback")
+    if model_errors and result.get("model_used") == "offline-fallback":
+        result.setdefault("fallback_reason", "All Gemini model candidates failed.")
+        result.setdefault("model_errors", model_errors[:5])
     return result

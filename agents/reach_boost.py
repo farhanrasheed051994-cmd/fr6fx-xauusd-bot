@@ -1,9 +1,22 @@
 import os
 import re
 import json
+import sys
 import requests
 from google import genai
 from google.genai import types
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from config import load_env, get_gemini_model_candidates
+
+    load_env()
+except Exception:
+    def get_gemini_model_candidates(default=None):
+        raw = os.environ.get("GEMINI_MODELS", "").strip()
+        if raw:
+            return [m.strip() for m in raw.split(",") if m.strip()]
+        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -62,8 +75,12 @@ Return ONLY valid JSON:
 """
 
     seo = None
+    model_used = None
+    model_errors = []
     if client:
-        for model_name in ("gemini-3.8-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"):
+        for model_name in get_gemini_model_candidates(
+            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
@@ -72,9 +89,11 @@ Return ONLY valid JSON:
                 )
                 if resp and resp.text:
                     seo = json.loads(resp.text)
+                    model_used = model_name
                     print(f"🚀 ReachBoost SEO package generated via {model_name}")
                     break
             except Exception as e:
+                model_errors.append(f"{model_name}: {e}")
                 print(f"⚠️ ReachBoost {model_name} warning: {e}")
 
     if not seo:
@@ -95,6 +114,8 @@ Return ONLY valid JSON:
                 f"#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx"
             ),
             "top_keyword_used": live_queries if live_queries else "xauusd analysis today",
+            "model_used": "offline-fallback",
+            "fallback_reason": "No Gemini response; used deterministic SEO fallback.",
         }
 
     if not isinstance(seo, dict):
@@ -104,6 +125,10 @@ Return ONLY valid JSON:
     seo.setdefault("yt_tags", [])
     seo.setdefault("yt_pinned_comment", "")
     seo.setdefault("ig_fb_caption", "")
+    seo.setdefault("model_used", model_used or "offline-fallback")
+    if model_errors and seo.get("model_used") == "offline-fallback":
+        seo.setdefault("fallback_reason", "All Gemini model candidates failed.")
+        seo.setdefault("model_errors", model_errors[:5])
 
     # The model sometimes ignores the "exact URL" rule; force real links and
     # reject placeholders before they are published.
