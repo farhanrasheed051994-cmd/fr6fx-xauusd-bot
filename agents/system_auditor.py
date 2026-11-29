@@ -39,7 +39,7 @@ def _get_keys():
     )
 
 
-def get_project_codebase_digest(max_chars_per_file=2400):
+def get_project_codebase_digest(max_chars_per_file=8000):
     """Reads all core project files so SystemAuditor has complete architectural awareness."""
     patterns = [
         "*.py",
@@ -132,7 +132,7 @@ def run_system_audit():
     gh_runs = fetch_recent_gh_runs(10)
     last_run = read_json_safe("state/last_run.json", {})
     weekend_q = read_json_safe("queue/weekend_reels.json", [])
-    code_digest = get_project_codebase_digest(max_chars_per_file=2200)
+    code_digest = get_project_codebase_digest(max_chars_per_file=8000)
 
     client = genai.Client(api_key=gemini_key) if (genai and gemini_key) else None
 
