@@ -54,12 +54,12 @@ jobs:
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
-          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
+          TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+              --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
 
   # JOB B: Background 30-Min GoldBrain Co-Pilot Monitor (Mon-Fri)
@@ -91,12 +91,12 @@ jobs:
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
-          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
+          TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+              --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
 
   # JOB C: Saturday Morning TrendRadar + WeekendPen Queue Builder
@@ -131,7 +131,7 @@ jobs:
             git commit -m "WeekendPen: Add 4 weekend Reels to queue [skip ci]"
             pushed=0
             for i in 1 2 3; do
-              if git pull --rebase --autostash && git push; then
+              if git pull --rebase -X theirs && git push; then
                 pushed=1
                 break
               fi
@@ -150,14 +150,13 @@ jobs:
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
-          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
+          TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+              --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
-
   # JOB D: Main Reels & Telegram Publishing Pipeline (Weekday MT5 Push + Weekend Queue)
   run-fr6fx-pipeline:
     if: >
@@ -260,7 +259,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python agents/system_auditor.py
-  
 
       - name: Phase 4 - Commit Run State, Queue Progress & Analytics Log
         if: always()
@@ -273,7 +271,7 @@ jobs:
             git commit -m "Update FR6FX run state, queue & analytics log [skip ci]"
             pushed=0
             for i in 1 2 3; do
-              if git pull --rebase --autostash && git push; then
+              if git pull --rebase -X theirs && git push; then
                 pushed=1
                 break
               fi
@@ -293,10 +291,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
         run: |
-          CLEAN_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | sed -E 's|^https?://[^/]+/bot||; s|^bot||')
-          TARGET_CHAT="${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}"
+          CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
+          TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+              --data-urlencode "text=🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
