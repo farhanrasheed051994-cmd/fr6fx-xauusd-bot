@@ -11,7 +11,7 @@ try:
 
     load_env()
 except Exception:
-    def get_gemini_model_candidates, generate_ai_json(default=None):
+    def get_gemini_model_candidates(default=None):
         raw = os.environ.get("GEMINI_MODELS", "").strip()
         if raw:
             return [m.strip() for m in raw.split(",") if m.strip()]
