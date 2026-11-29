@@ -8,15 +8,15 @@ from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
-    from config import load_env, get_gemini_model_candidates
+    from config import load_env, get_gemini_model_candidates, generate_ai_json
 
     load_env()
 except Exception:
-    def get_gemini_model_candidates(default=None):
+    def get_gemini_model_candidates, generate_ai_json(default=None):
         raw = os.environ.get("GEMINI_MODELS", "").strip()
         if raw:
             return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-2.0-flash", "gemini-1.5-flash"])
+        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -78,8 +78,8 @@ Return ONLY valid JSON:
     model_used = None
     model_errors = []
     if client:
-        for model_name in get_gemini_model_candidates(
-            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        for model_name in get_gemini_model_candidates, generate_ai_json(
+            ["gemini-3.8-flash", "gemini-2.5-flash"]
         ):
             try:
                 resp = client.models.generate_content(

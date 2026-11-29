@@ -58,7 +58,7 @@ def _gemini_model_candidates(default=None):
         candidates = [m.strip() for m in raw.split(",") if m.strip()]
         if candidates:
             return candidates
-    return list(default or ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"])
+    return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
 
 
 def get_project_codebase_digest(max_chars_per_file=12000):
@@ -222,7 +222,7 @@ Return ONLY valid JSON:
     model_errors = []
     if client:
         for model_name in _gemini_model_candidates(
-            ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+            ["gemini-3.8-flash", "gemini-2.5-flash"]
         ):
             try:
                 resp = client.models.generate_content(
@@ -323,7 +323,7 @@ USER REQUEST:
 
     last_err = "Unknown error"
     for model_name in _gemini_model_candidates(
-        ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+        ["gemini-3.8-flash", "gemini-2.5-flash"]
     ):
         try:
             resp = client.models.generate_content(model=model_name, contents=prompt)
