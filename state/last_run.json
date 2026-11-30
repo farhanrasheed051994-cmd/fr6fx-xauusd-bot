@@ -1,8 +1,8 @@
 {
-  "published_utc": "2026-11-30 08:33:27",
-  "session": "London Session",
-  "hook_title": "GOLD LONDON SESSION TRAP",
-  "yt_title": "XAUUSD London Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
+  "published_utc": "2026-11-30 13:17:46",
+  "session": "New York Session",
+  "hook_title": "GOLD NEW YORK SESSION TRAP",
+  "yt_title": "XAUUSD New York Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
   "live_price": 3664.84,
   "bias_label": "RANGE SETUP",
   "trade_setup": {
@@ -12,5 +12,5 @@
     "tp": 3657.81,
     "rr": 2.5
   },
-  "platforms": "{'youtube': {'status': 'OK', 'video_id': 'OeNScLY5mXg', 'url': 'https://www.youtube.com/watch?v=OeNScLY5mXg'}, 'instagram': {'status': 'OK', 'media_id': '18085876757743011'}, 'facebook': {'status': 'OK', 'video_id': '1353933160139826', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122137931601400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
+  "platforms": "{'youtube': {'status': 'OK', 'video_id': 'Xap-F5Narp0', 'url': 'https://www.youtube.com/watch?v=Xap-F5Narp0'}, 'instagram': {'status': 'OK', 'media_id': '18387173461232674'}, 'facebook': {'status': 'OK', 'video_id': '1467584972239595', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122137970571400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
 }
