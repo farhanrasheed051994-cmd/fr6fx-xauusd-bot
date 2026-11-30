@@ -1,31 +1,92 @@
 {
-  "health_score": 80,
+  "health_score": 76,
   "overall_status": "WARNING",
-  "model_used": "offline-fallback",
-  "executive_summary": "Gemini audit unavailable; deterministic fallback report generated. Check GEMINI_API_KEY/GEMINI_MODELS and model availability.",
+  "executive_summary": "The FR6FX multi-agent architecture possesses robust end-to-end rendering and multi-platform publishing capabilities, but contains several critical syntax regressions and network configuration errors in production workflows. Specifically, invalid Bash parameter expansion in GitHub Actions alert steps causes silent failure reporting errors, and multiple agent files invoke model fallback candidates with invalid tuple iteration syntax. Additionally, weekend queue exhaustion and unauthenticated Google suggest queries expose the pipeline to unexpected runtime interruptions.",
   "detected_bugs": [
     {
       "severity": "HIGH",
-      "file": "state/analytics_log.json",
-      "issue": "Recent platform failures: 2026-11-27 13:55:55: ['youtube', 'instagram']; 2026-11-27 14:14:03: ['youtube', 'facebook', 'instagram']; 2026-11-27 14:59:03: ['instagram']",
-      "fix": "Inspect the detail field, rotate the affected token, and re-run the failed platform."
+      "file": ".github/workflows/fr6fx_automation.yml",
+      "issue": "Malformed curl URL and GitHub Actions expression syntax in Telegram failure alert steps. The scripts use 'https://telegram.org{CLEAN_TOKEN}/sendMessage' (missing '$' and '/bot') and 'https://github.com{{ github.repository }}' (missing '$' before the expression), resulting in HTTP 404/DNS failures instead of alerting on pipeline failure.",
+      "fix": "Replace 'https://telegram.org{CLEAN_TOKEN}/sendMessage' with 'https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage' and change 'github.com{{ github.repository }}' to 'github.com/${{ github.repository }}' across all failure notification steps."
+    },
+    {
+      "severity": "HIGH",
+      "file": "agents/chart_director.py",
+      "issue": "Syntax error in loop iteration: 'for model_name in get_gemini_model_candidates, generate_ai_json(['gemini-3.8-flash', 'gemini-2.5-flash']):' creates a 2-tuple containing a function reference and a function call return tuple, rather than calling get_gemini_model_candidates().",
+      "fix": "Update the iteration loop to: 'for model_name in get_gemini_model_candidates(['gemini-3.8-flash', 'gemini-2.5-flash']):'."
+    },
+    {
+      "severity": "HIGH",
+      "file": "agents/gold_brain.py",
+      "issue": "Syntax error in loop iteration: 'for model_name in get_gemini_model_candidates, generate_ai_json(['gemini-3.8-flash', 'gemini-2.5-flash']):' iterates over a tuple of function reference and function call result, causing Gemini client generation to fail with invalid model argument types.",
+      "fix": "Change the loop line to: 'for model_name in get_gemini_model_candidates(['gemini-3.8-flash', 'gemini-2.5-flash']):'."
+    },
+    {
+      "severity": "HIGH",
+      "file": "agents/reach_boost.py",
+      "issue": "Syntax error in model iteration loop: 'for model_name in get_gemini_model_candidates, generate_ai_json(['gemini-3.8-flash', 'gemini-2.5-flash']):' iterates over function references instead of evaluating candidates list, forcing offline fallback every run.",
+      "fix": "Replace with 'for model_name in get_gemini_model_candidates(['gemini-3.8-flash', 'gemini-2.5-flash']):'."
+    },
+    {
+      "severity": "HIGH",
+      "file": "agents/trend_radar.py",
+      "issue": "Syntax error in model iteration loop: 'for model_name in get_gemini_model_candidates, generate_ai_json(['gemini-3.8-flash', 'gemini-2.5-flash']):' yields a function reference on the first iteration, causing client.models.generate_content to raise an exception and fall back to hardcoded topics.",
+      "fix": "Replace with 'for model_name in get_gemini_model_candidates(['gemini-3.8-flash', 'gemini-2.5-flash']):'."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "config.py",
+      "issue": "Hardcoded and unrouted Groq API endpoint: 'https://groq.com' is used in requests.post instead of the official OpenAI-compatible endpoint 'https://api.groq.com/openai/v1/chat/completions'. This causes all Groq model fallbacks to fail with 404 or connection reset.",
+      "fix": "Update the Groq URL from 'https://groq.com' to 'https://api.groq.com/openai/v1/chat/completions'."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "publish_all.py",
+      "issue": "Incorrect parameter passed to scrub_secrets() in alert_on_platform_errors(): calls 'scrub_secrets(..., max_length=180)', but scrub_secrets() in config.py only accepts 'text' and does not accept a 'max_length' keyword argument, triggering a TypeError on platform alerts.",
+      "fix": "Update call to 'scrub_secrets(str(info.get(\"detail\", \"Unknown error\")))[:180]' or add optional max_length parameter to scrub_secrets in config.py."
+    },
+    {
+      "severity": "LOW",
+      "file": "agents/weekend_pen.py",
+      "issue": "Incorrect function signature call: 'rules = retrieve_trained_rules(\"XAUUSD SMC liquidity sweep...\", top_k=4)' in weekend_pen.py omits the required 'client' argument defined in gold_brain.py retrieve_trained_rules(client, query_text, top_k=4), causing a TypeError at runtime.",
+      "fix": "Instantiate the Gemini client using genai.Client(api_key=GEMINI_API_KEY) and pass it as the first parameter: 'rules = retrieve_trained_rules(client, query, top_k=4)'."
     }
   ],
-  "future_enhancements": [],
-  "fallback_reason": "All Gemini model candidates failed.",
-  "model_errors": [
-    "gemini-2.0-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
+  "future_enhancements": [
+    {
+      "title": "Unified Resilient Multi-Provider LLM Client",
+      "impact": "High",
+      "file": "config.py",
+      "description": "Standardize all agent calls (GoldBrain, ChartDirector, ReachBoost, TrendRadar, WeekendPen) into config.py's generate_ai_json with automatic schema validation, exponential backoff, and seamless rotation between Gemini 2.5/3.8 Flash and Groq LLaMA 3.3 models."
+    },
+    {
+      "title": "Automated Weekend Queue Health Watchdog",
+      "impact": "High",
+      "file": "analyze_session.py",
+      "description": "Implement auto-replenishment logic that verifies whether queue/weekend_reels.json contains unconsumed slots before initiating weekend publishing runs, automatically triggering TrendRadar and WeekendPen if fewer than 2 active slots remain."
+    },
+    {
+      "title": "Zero-Egress Direct S3/Cloudflare R2 Media Hosting for Meta Reels",
+      "impact": "Medium",
+      "file": "publish_all.py",
+      "description": "Replace GitHub Release asset creation (create_temp_public_url) with a pre-signed Cloudflare R2 / AWS S3 direct upload mechanism to eliminate GitHub API rate limit dependencies and race conditions during Instagram/Facebook reel imports."
+    },
+    {
+      "title": "Meta Graph API Token Auto-Refresh Handshake",
+      "impact": "Medium",
+      "file": "publish_all.py",
+      "description": "Incorporate long-lived 60-day token expiration telemetry checks and automated token exchange against Graph API /oauth/access_token before starting media uploads, notifying Telegram private chat when token lifetime drops below 7 days."
+    }
   ],
-  "audited_utc": "2026-11-29 14:02:15",
+  "model_used": "gemini-3.8-flash",
+  "audited_utc": "2026-11-29 23:53:25",
   "recent_gh_runs": [
     {
       "id": 46270214256,
       "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
       "event": "schedule",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-11-29T13:57:53Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46270214256"
     },
@@ -37,15 +98,6 @@
       "conclusion": "success",
       "created_at": "2026-11-29T13:36:11Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46268332332"
-    },
-    {
-      "id": 46243965576,
-      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-11-29T08:43:40Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46243965576"
     },
     {
       "id": 46139967173,
@@ -109,6 +161,15 @@
       "conclusion": "success",
       "created_at": "2026-11-27T13:40:26Z",
       "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46009139353"
+    },
+    {
+      "id": 46007821284,
+      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T13:31:20Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46007821284"
     }
   ]
 }
