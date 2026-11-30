@@ -86,6 +86,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                 else:
                     print("⚠️ ChannelPilot photo API response:", r)
         except Exception as e:
+        pass
 
     if os.path.exists(video_path):
         try:
