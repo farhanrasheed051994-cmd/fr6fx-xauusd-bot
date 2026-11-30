@@ -108,6 +108,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                 else:
                     print("⚠️ ChannelPilot video API response:", r)
         except Exception as e:
+        pass
 
     if is_weekend:
         try:
