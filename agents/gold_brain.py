@@ -67,6 +67,7 @@ def fetch_usd_economic_calendar():
                     f"(Forecast: {forecast}, Prev: {previous})"
                 )
     except Exception as e:
+        pass
     return events[:6]
 
 
@@ -85,6 +86,7 @@ def fetch_gold_macro_headlines():
                 if title:
                     headlines.append(title)
     except Exception as e:
+        pass
     return headlines
 
 
@@ -115,6 +117,7 @@ def retrieve_trained_rules(client, query_text, top_k=4):
             rows = resp.json()
             return [f"[{r.get('title', 'Rule')}]: {r.get('content', '')}" for r in rows]
     except Exception as e:
+        pass
     return []
 def check_duplicate_alert(bias, key_level):
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -177,6 +180,7 @@ def send_private_copilot_alert(text):
             timeout=15,
         )
     except Exception as e:
+        pass
 
 
 def run_gold_brain(smc, session_name, monitor_only=False):

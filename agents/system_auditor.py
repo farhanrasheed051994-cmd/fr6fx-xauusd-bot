@@ -119,6 +119,7 @@ def fetch_recent_gh_runs(limit=10):
         else:
             print(f"GitHub API returned HTTP {resp.status_code}: {resp.text[:160]}")
     except Exception as e:
+        pass
     return []
 
 
