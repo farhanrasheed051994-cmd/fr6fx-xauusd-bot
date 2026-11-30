@@ -1,5 +1,6 @@
 import os
 import re
+import time
 import json
 from pathlib import Path
 import requests
@@ -53,10 +54,10 @@ def get_groq_keys():
 def get_gemini_model_candidates(default=None):
     raw = os.environ.get("GEMINI_MODELS", "").strip()
     if raw:
-        models = [m.strip() for m in raw.split(",") if m.strip()]
+        models = [m.strip() for m in raw.split(",") if m.strip() and "1.5" not in m and "2.0" not in m and "2.5" not in m]
         if models:
             return models
-    return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+    return list(default or ["gemini-3.8-flash", "gemini-3.8-flash-lite"])
 
 
 def get_groq_model_candidates(default=None):
@@ -79,24 +80,30 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
             for key_idx, api_key in enumerate(gemini_keys, start=1):
                 client = genai.Client(api_key=api_key)
                 for model_name in get_gemini_model_candidates():
-                    try:
-                        resp = client.models.generate_content(
-                            model=model_name,
-                            contents=prompt,
-                            config=types.GenerateContentConfig(
-                                response_mime_type="application/json",
-                                temperature=temperature,
-                            ),
-                        )
-                        if resp and resp.text:
-                            parsed = json.loads(resp.text)
-                            label = f"{model_name} (key#{key_idx})"
-                            print(f"? {agent_name} succeeded via {label}")
-                            return parsed, label, errors
-                    except Exception as e:
-                        err_msg = f"gemini-key{key_idx}/{model_name}: {e}"
-                        errors.append(err_msg)
-                        print(f"?? {agent_name} {err_msg}")
+                    for attempt in range(2):
+                        try:
+                            resp = client.models.generate_content(
+                                model=model_name,
+                                contents=prompt,
+                                config=types.GenerateContentConfig(
+                                    response_mime_type="application/json",
+                                    temperature=temperature,
+                                ),
+                            )
+                            if resp and resp.text:
+                                parsed = json.loads(resp.text)
+                                label = f"{model_name} (key#{key_idx})"
+                                print(f"? {agent_name} succeeded via {label}")
+                                return parsed, label, errors
+                        except Exception as e:
+                            err_str = str(e)
+                            if "503" in err_str and attempt == 0:
+                                time.sleep(2)
+                                continue
+                            err_msg = f"gemini-key{key_idx}/{model_name}: {err_str[:160]}"
+                            errors.append(err_msg)
+                            print(f"?? {agent_name} {err_msg}")
+                            break
         except Exception as e:
             errors.append(f"gemini-init: {e}")
 
@@ -109,8 +116,9 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                     headers={
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
+                        "User-Agent": "FR6FX-Bot/1.0",
                     },
-                    json={
+                    data=json.dumps({
                         "model": model_name,
                         "messages": [
                             {
@@ -121,21 +129,22 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                         ],
                         "response_format": {"type": "json_object"},
                         "temperature": temperature,
-                    },
+                    }),
                     timeout=35,
                 )
                 if resp.status_code == 200:
-                    content = resp.json()["choices"][0]["message"]["content"]
+                    body = resp.json()
+                    content = body["choices"]["message"]["content"]
                     parsed = json.loads(content)
                     label = f"groq/{model_name} (key#{key_idx})"
                     print(f"? {agent_name} succeeded via {label}")
                     return parsed, label, errors
                 else:
-                    err_msg = f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:140]}"
+                    err_msg = f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:160]}"
                     errors.append(err_msg)
                     print(f"?? {agent_name} {err_msg}")
             except Exception as e:
-                err_msg = f"groq-key{key_idx}/{model_name}: {e}"
+                err_msg = f"groq-key{key_idx}/{model_name}: {str(e)[:160]}"
                 errors.append(err_msg)
                 print(f"?? {agent_name} {err_msg}")
 

@@ -104,7 +104,7 @@ Return ONLY valid JSON:
     model_used = None
     model_errors = []
     if client:
-        for model_name in get_gemini_model_candidates, generate_ai_json(
+        for model_name in get_gemini_model_candidates(
             ["gemini-3.8-flash", "gemini-2.5-flash"]
         ):
             try:
