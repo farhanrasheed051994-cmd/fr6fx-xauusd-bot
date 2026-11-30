@@ -267,7 +267,7 @@ Return ONLY valid JSON:
             f"{r.get('published_utc', '?')}: {[k for k, v in (r.get('platforms') or {}).items() if isinstance(v, dict) and v.get('status') == 'ERROR']}"
             for r in analytics_log[-10:]
             if isinstance(r, dict)
-            and any(isinstance(v, dict) and v.get("status") == "ERROR" for v in (r.get("platforms") or {}).values())
+            and any(isinstance(v, dict) and v.get("status") == "ERROR" for v in (r.get("platforms") if isinstance(r.get("platforms"), dict) else {}).values())
         ]
         if failed:
             audit["detected_bugs"].append({
