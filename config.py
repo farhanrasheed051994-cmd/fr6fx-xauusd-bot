@@ -134,7 +134,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                 )
                 if resp.status_code == 200:
                     body = resp.json()
-                    content = body["choices"]["message"]["content"]
+                    content = body["choices"][0]["message"]["content"]
                     parsed = json.loads(content)
                     label = f"groq/{model_name} (key#{key_idx})"
                     print(f"? {agent_name} succeeded via {label}")
