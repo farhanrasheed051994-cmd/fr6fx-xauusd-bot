@@ -67,7 +67,6 @@ def fetch_usd_economic_calendar():
                     f"(Forecast: {forecast}, Prev: {previous})"
                 )
     except Exception as e:
-        print(f"Calendar fetch warning: {e}")
     return events[:6]
 
 
@@ -86,7 +85,6 @@ def fetch_gold_macro_headlines():
                 if title:
                     headlines.append(title)
     except Exception as e:
-        print(f"Headlines fetch warning: {e}")
     return headlines
 
 
@@ -117,7 +115,6 @@ def retrieve_trained_rules(client, query_text, top_k=4):
             rows = resp.json()
             return [f"[{r.get('title', 'Rule')}]: {r.get('content', '')}" for r in rows]
     except Exception as e:
-        print(f"Supabase RAG lookup warning: {e}")
     return []
 def check_duplicate_alert(bias, key_level):
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -180,7 +177,6 @@ def send_private_copilot_alert(text):
             timeout=15,
         )
     except Exception as e:
-        print(f"Private Telegram alert warning: {e}")
 
 
 def run_gold_brain(smc, session_name, monitor_only=False):
@@ -242,7 +238,6 @@ Return ONLY valid JSON:
     model_used = None
     model_errors = []
     brain, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="GoldBrain")
-                print(f"⚠️ GoldBrain {model_name} warning: {e}")
 
     if not analysis:
         first_event = calendar_events[0] if calendar_events else "Technical liquidity rotation around Asia range & DXY flow"

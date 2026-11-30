@@ -86,7 +86,6 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                 else:
                     print("⚠️ ChannelPilot photo API response:", r)
         except Exception as e:
-            print(f"⚠️ ChannelPilot photo warning: {e}")
 
     if os.path.exists(video_path):
         try:
@@ -108,7 +107,6 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
                 else:
                     print("⚠️ ChannelPilot video API response:", r)
         except Exception as e:
-            print(f"⚠️ ChannelPilot video warning: {e}")
 
     if is_weekend:
         try:
@@ -132,6 +130,5 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url=""):
             else:
                 print("⚠️ ChannelPilot poll API response:", r)
         except Exception as e:
-            print(f"⚠️ ChannelPilot poll warning: {e}")
 
     return ok

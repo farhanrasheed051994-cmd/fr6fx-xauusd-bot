@@ -78,7 +78,6 @@ Return ONLY valid JSON:
     model_used = None
     model_errors = []
     seo, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="ReachBoost")
-                print(f"⚠️ ReachBoost {model_name} warning: {e}")
 
     if not seo:
         seo = {

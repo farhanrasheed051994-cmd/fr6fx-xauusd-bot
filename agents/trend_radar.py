@@ -104,7 +104,6 @@ Return ONLY valid JSON:
     model_used = None
     model_errors = []
     data, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="TrendRadar")
-                print(f"⚠️ TrendRadar {model_name} warning: {e}")
 
     if not data:
         data = {

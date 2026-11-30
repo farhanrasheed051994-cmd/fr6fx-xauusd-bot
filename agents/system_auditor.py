@@ -119,7 +119,6 @@ def fetch_recent_gh_runs(limit=10):
         else:
             print(f"GitHub API returned HTTP {resp.status_code}: {resp.text[:160]}")
     except Exception as e:
-        print(f"GitHub API fetch warning: {e}")
     return []
 
 
@@ -221,7 +220,6 @@ Return ONLY valid JSON:
     audit = None
     model_errors = []
     report, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="SystemAuditor")
-                print(f"SystemAuditor {model_name} warning: {e}")
 
     if not isinstance(audit, dict):
         audit = None
