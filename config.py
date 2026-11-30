@@ -112,7 +112,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
         for model_name in get_groq_model_candidates():
             try:
                 resp = requests.post(
-                    "https://groq.com",
+                    "https://api.groq.com/openai/v1/chat/completions",
                     headers={
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
