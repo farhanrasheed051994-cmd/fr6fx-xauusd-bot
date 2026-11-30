@@ -220,22 +220,7 @@ Return ONLY valid JSON:
 
     audit = None
     model_errors = []
-    if client:
-        for model_name in _gemini_model_candidates(
-            ["gemini-3.8-flash", "gemini-2.5-flash"]
-        ):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
-                )
-                if resp and resp.text:
-                    audit = json.loads(resp.text)
-                    audit["model_used"] = model_name
-                    break
-            except Exception as e:
-                model_errors.append(f"{model_name}: {e}")
+    report, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="SystemAuditor")
                 print(f"SystemAuditor {model_name} warning: {e}")
 
     if not isinstance(audit, dict):

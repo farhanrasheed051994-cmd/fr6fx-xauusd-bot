@@ -241,23 +241,7 @@ Return ONLY valid JSON:
     analysis = None
     model_used = None
     model_errors = []
-    if client:
-        for model_name in get_gemini_model_candidates(
-            ["gemini-3.8-flash", "gemini-2.5-flash"]
-        ):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.3),
-                )
-                if resp and resp.text:
-                    analysis = json.loads(resp.text)
-                    model_used = model_name
-                    print(f"🧠 GoldBrain analysis complete via {model_name}")
-                    break
-            except Exception as e:
-                model_errors.append(f"{model_name}: {e}")
+    brain, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="GoldBrain")
                 print(f"⚠️ GoldBrain {model_name} warning: {e}")
 
     if not analysis:

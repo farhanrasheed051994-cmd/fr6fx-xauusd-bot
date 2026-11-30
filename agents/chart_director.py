@@ -93,23 +93,7 @@ Return ONLY valid JSON:
     result = None
     model_used = None
     model_errors = []
-    if client:
-        for model_name in get_gemini_model_candidates(
-            ["gemini-3.8-flash", "gemini-2.5-flash"]
-        ):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.45),
-                )
-                if resp and resp.text:
-                    result = json.loads(resp.text)
-                    model_used = model_name
-                    print(f"🎬 ChartDirector script ready via {model_name}")
-                    break
-            except Exception as e:
-                model_errors.append(f"{model_name}: {e}")
+    script_pkg, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="ChartDirector")
                 print(f"⚠️ ChartDirector {model_name} warning: {e}")
 
     if not result:
