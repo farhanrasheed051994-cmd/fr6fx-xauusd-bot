@@ -3,15 +3,14 @@
   "confidence_score": 45,
   "top_catalyst": "Technical liquidity rotation around Asia range & DXY flow",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold is trading at $3640.71 with Swept Asian High ($3666.73) BSL & displaced back inside range. DXY sits at 103.898 (+0.18%) while H1 shows Bullish Trend (HL $3557.56).",
-  "execution_plan": "Wait for M5 CHoCH inside $3642.25-$3651.12 with invalidation beyond $3657.38.",
-  "alert_worthy": true,
-  "private_alert_html": "<b>GoldBrain Co-Pilot (New York Session)</b>\nSpot: <b>$3640.71</b> | RANGE SETUP\nSwept Asian High ($3666.73) BSL & displaced back inside range\nWatch Zone: <code>$3642.25-$3651.12</code>",
+  "market_narrative": "Gold is trading at $3664.84 with Swept Asian High ($3704.77) BSL & displaced back inside range. DXY sits at 104.172 (+0.39%) while H1 shows Bullish Trend (HL $3615.89).",
+  "execution_plan": "Wait for M5 CHoCH inside $3680.59-$3692.92 with invalidation beyond $3698.34.",
+  "alert_worthy": false,
+  "private_alert_html": "<b>GoldBrain Co-Pilot (London Session)</b>\nSpot: <b>$3664.84</b> | RANGE SETUP\nSwept Asian High ($3704.77) BSL & displaced back inside range\nWatch Zone: <code>$3680.59-$3692.92</code>",
   "model_used": "offline-fallback",
   "fallback_reason": "No Gemini response; used deterministic SMC fallback.",
   "model_errors": [
-    "gemini-2.0-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
+    "<function get_gemini_model_candidates at 0x7ab009cfab60>: 1 validation error for _GenerateContentParameters\nmodel\n  Input should be a valid string [type=string_type, input_value=<function get_gemini_mode...dates at 0x7ab009cfab60>, input_type=function]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+    "(None, 'offline-fallback', [\"gemini-key1/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\", \"gemini-key1/gemini-2.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}\", \"gemini-key2/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\", \"gemini-key2/gemini-2.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}\", 'groq-key1/llama-3.3-70b-versatile: HTTP 405 ', 'groq-key1/llama-3.1-8b-instant: HTTP 405 ', 'groq-key2/llama-3.3-70b-versatile: HTTP 405 ', 'groq-key2/llama-3.1-8b-instant: HTTP 405 ']): 1 validation error for _GenerateContentParameters\nmodel\n  Input should be a valid string [type=string_type, input_value=(None, 'offline-fallback'...8b-instant: HTTP 405 ']), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
   ]
 }
