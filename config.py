@@ -83,7 +83,7 @@ def _discover_groq_models(api_key):
         "qwen/qwen3-32b",
     ]
     try:
-        url = "https://" + "://groq.com" + "/openai/v1/models"
+        url = "https://" + "api.groq.com" + "/openai/v1/models"
         r = requests.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=10)
         if r.status_code == 200:
             ids = [
@@ -143,7 +143,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
             errors.append(f"gemini-init: {e}")
 
     groq_keys = get_groq_keys()
-    groq_url = "https://" + "://groq.com" + "/openai/v1/chat/completions"
+    groq_url = "https://" + "api.groq.com" + "/openai/v1/chat/completions"
     for key_idx, api_key in enumerate(groq_keys, start=1):
         models = _discover_groq_models(api_key)
         for model_name in models:
