@@ -1,33 +1,25 @@
 {
-  "yt_title": "XAUUSD New York Session Trap! Gold NEUTRAL Levels #XAUUSD #Gold",
-  "yt_description": "Live XAUUSD New York Session Smart Money Concepts breakdown. Technical liquidity rotation around Asia range & DXY flow\n\nTrending searches: xauusd analysis, xauusd analysis today, xauusd analysis ai, gold price prediction, gold price predictions for next 5 years, gold price prediction 2026, xauusd strategy, xauusd strategy pdf\n\nJoin our free FR6FX Telegram community for daily levels & chart markups: https://t.me/fr6fx_official\n\nDisclaimer: Educational analysis only, not financial advice.",
+  "yt_title": "NY Session GOLD Trap Exposed! \ud83d\ude80 #XAUUSD #Gold",
+  "yt_description": "Massive liquidity sweep during the New York session! In this video, we break down the latest xauusd analysis today as Gold trades around $3666.92 ahead of the ISM Manufacturing PMI data. Whether you're tracking long-term gold price prediction models or looking for an institutional xauusd strategy to trade the daily traps, understanding Smart Money Concepts (SMC) liquidity grabs is key to catching this bullish expansion.\n\nWant real-time trade setups, institutional order flow updates, and daily breakdowns? Join our VIP trading community here: https://t.me/fr6fx_official\n\nDisclaimer: Trading forex and precious metals carries high risk. This content is for educational purposes only and does not constitute financial advice.",
   "yt_tags": [
     "xauusd",
     "gold trading",
-    "xauusd analysis today",
     "smc trading",
-    "forex gold",
-    "ict concepts"
-  ],
-  "yt_pinned_comment": "Where is Gold heading next in New York Session? Drop your bias below & grab full markups in our free Telegram: https://t.me/fr6fx_official \ud83d\udc47",
-  "ig_fb_caption": "Gold New York Session Liquidity Breakdown (NEUTRAL) \u26a1\nTechnical liquidity rotation around Asia range & DXY flow\n\n\ud83d\udcf2 Free Telegram Chart Markups: https://t.me/fr6fx_official\n\n#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx",
-  "top_keyword_used": [
-    "xauusd analysis",
     "xauusd analysis today",
+    "xauusd analysis",
     "xauusd analysis ai",
     "gold price prediction",
-    "gold price predictions for next 5 years",
-    "gold price prediction 2026",
+    "gold price prediction 2027",
     "xauusd strategy",
-    "xauusd strategy pdf"
+    "xauusd strategy pdf",
+    "smart money concepts",
+    "forex trading",
+    "new york session trap",
+    "liquidity grab",
+    "order block trading"
   ],
-  "model_used": "offline-fallback",
-  "fallback_reason": "No Gemini response; used deterministic SEO fallback.",
-  "model_errors": [
-    "gemini-key1/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
-    "gemini-key1/gemini-3.8-flash-lite: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.8-flash-lite is not found for API version v1beta, or is not supported for generateContent. Ca",
-    "gemini-key2/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
-    "gemini-key2/gemini-3.8-flash-lite: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.8-flash-lite is not found for API version v1beta, or is not supported for generateContent. Ca",
-    "groq-key1/llama-3.3-70b-versatile: HTTP 404 {\"error\":{\"message\":\"The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found"
-  ]
+  "yt_pinned_comment": "Did you get caught in that NY session liquidity sweep or did you catch the bullish bounce? \ud83d\udc47 Get live SMC execution signals here: https://t.me/fr6fx_official",
+  "ig_fb_caption": "The New York session trap just triggered on Gold ($3666.92) before PMI! \ud83d\udcc8\nInstitutional buyers swept retail stops to fuel the bullish continuation.\nAccess our exact SMC setups and daily market maps here \ud83d\udc49 https://t.me/fr6fx_official\n\n#XAUUSD #GoldTrading #SMC #ForexSignals #DayTrading #PriceAction #SmartMoneyConcepts #ForexLifestyle #TechnicalAnalysis #GoldStrategy #TradingView #ForexTrader",
+  "top_keyword_used": "['xauusd analysis', 'xauusd analysis today', 'xauusd analysis ai', 'gold price prediction', 'gold price prediction 2027', 'xauusd strategy', 'xauusd strategy pdf']",
+  "model_used": "gemini-3.8-flash (key#1)"
 }

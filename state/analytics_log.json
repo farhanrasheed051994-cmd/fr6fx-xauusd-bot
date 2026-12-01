@@ -432,5 +432,21 @@
       "rr": 2.5
     },
     "platforms": "{'youtube': {'status': 'OK', 'video_id': 'Xap-F5Narp0', 'url': 'https://www.youtube.com/watch?v=Xap-F5Narp0'}, 'instagram': {'status': 'OK', 'media_id': '18387173461232674'}, 'facebook': {'status': 'OK', 'video_id': '1467584972239595', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122137970571400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
+  },
+  {
+    "published_utc": "2026-12-01 12:59:57",
+    "session": "New York Session",
+    "hook_title": "GOLD NEW YORK SESSION TRAP",
+    "yt_title": "NY Session GOLD Trap Exposed! \ud83d\ude80 #XAUUSD #Gold",
+    "live_price": 3666.92,
+    "bias_label": "BULLISH BIAS",
+    "trade_setup": {
+      "direction": "LONG",
+      "entry": 3650.21,
+      "sl": 3641.09,
+      "tp": 3673.01,
+      "rr": 2.5
+    },
+    "platforms": "{'youtube': {'status': 'OK', 'video_id': '3qkjyOJCrsY', 'url': 'https://www.youtube.com/watch?v=3qkjyOJCrsY'}, 'instagram': {'status': 'OK', 'media_id': '18048807926830394'}, 'facebook': {'status': 'OK', 'video_id': '1928215288159725', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122138169345400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
   }
 ]
