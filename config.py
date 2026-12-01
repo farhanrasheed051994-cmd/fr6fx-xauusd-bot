@@ -55,7 +55,7 @@ def _discover_gemini_models(client):
     global _DYNAMIC_GEMINI_CACHE
     if _DYNAMIC_GEMINI_CACHE:
         return _DYNAMIC_GEMINI_CACHE
-    preferred = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    preferred = ["gemini-3.8-flash"]
     try:
         available = []
         for m in client.models.list():
