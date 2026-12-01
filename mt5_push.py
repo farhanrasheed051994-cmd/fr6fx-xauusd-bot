@@ -120,6 +120,13 @@ def notify_local_n8n(payload, status="OK", error_msg=""):
 
 def git_sync_and_push(commit_msg):
     os.chdir(REPO_DIR)
+    lock_file = os.path.join(REPO_DIR, ".git", "index.lock")
+    if os.path.exists(lock_file) and (time.time() - os.path.getmtime(lock_file)) > 120:
+        try:
+            os.remove(lock_file)
+            print("?? Removed stale .git/index.lock")
+        except Exception:
+            pass
     subprocess.run(["git", "add", "data/mt5_data.json"], check=True)
 
     diff = subprocess.run(["git", "diff", "--staged", "--quiet"])

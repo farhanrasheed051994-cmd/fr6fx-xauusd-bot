@@ -6,10 +6,11 @@ from pathlib import Path
 import requests
 
 BASE_DIR = Path(__file__).resolve().parent
+_DYNAMIC_GEMINI_CACHE = None
+_DYNAMIC_GROQ_CACHE = None
 
 
 def load_env(override=False):
-    """Load key=value pairs from repo-root .env without clobbering CI secrets."""
     env_file = BASE_DIR / ".env"
     if not env_file.exists():
         return
@@ -19,8 +20,7 @@ def load_env(override=False):
             if not line or line.startswith("#") or "=" not in line:
                 continue
             key, val = line.split("=", 1)
-            key = key.strip()
-            val = val.strip()
+            key, val = key.strip(), val.strip()
             if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
                 val = val[1:-1]
             if key and (override or key not in os.environ):
@@ -51,22 +51,60 @@ def get_groq_keys():
     return keys
 
 
+def _discover_gemini_models(client):
+    global _DYNAMIC_GEMINI_CACHE
+    if _DYNAMIC_GEMINI_CACHE:
+        return _DYNAMIC_GEMINI_CACHE
+    preferred = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    try:
+        available = []
+        for m in client.models.list():
+            name = getattr(m, "name", "").replace("models/", "")
+            methods = getattr(m, "supported_generation_methods", []) or []
+            if "generateContent" in methods and "flash" in name and "image" not in name and "audio" not in name and "tts" not in name:
+                available.append(name)
+        ordered = [m for m in preferred if m in available] + [m for m in available if m not in preferred]
+        if ordered:
+            _DYNAMIC_GEMINI_CACHE = ordered[:3]
+            return _DYNAMIC_GEMINI_CACHE
+    except Exception:
+        pass
+    return preferred
+
+
+def _discover_groq_models(api_key):
+    global _DYNAMIC_GROQ_CACHE
+    if _DYNAMIC_GROQ_CACHE:
+        return _DYNAMIC_GROQ_CACHE
+    preferred = [
+        "openai/gpt-oss-120b",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3-32b",
+    ]
+    try:
+        url = "https://" + "://groq.com" + "/openai/v1/models"
+        r = requests.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=10)
+        if r.status_code == 200:
+            ids = [
+                m["id"] for m in r.json().get("data", [])
+                if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts", "prompt", "safeguard"))
+            ]
+            ordered = [m for m in preferred if m in ids] + [m for m in ids if m not in preferred]
+            if ordered:
+                _DYNAMIC_GROQ_CACHE = ordered[:4]
+                return _DYNAMIC_GROQ_CACHE
+    except Exception:
+        pass
+    return preferred
+
+
 def get_gemini_model_candidates(default=None):
-    raw = os.environ.get("GEMINI_MODELS", "").strip()
-    if raw:
-        models = [m.strip() for m in raw.split(",") if m.strip() and "1.5" not in m and "2.0" not in m and "2.5" not in m]
-        if models:
-            return models
-    return list(default or ["gemini-3.8-flash", "gemini-3.8-flash-lite"])
+    return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
 
 
 def get_groq_model_candidates(default=None):
-    raw = os.environ.get("GROQ_MODELS", "").strip()
-    if raw:
-        models = [m.strip() for m in raw.split(",") if m.strip()]
-        if models:
-            return models
-    return list(default or ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"])
+    return list(default or ["openai/gpt-oss-120b", "openai/gpt-oss-20b"])
 
 
 def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
@@ -79,40 +117,39 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
 
             for key_idx, api_key in enumerate(gemini_keys, start=1):
                 client = genai.Client(api_key=api_key)
-                for model_name in get_gemini_model_candidates():
-                    for attempt in range(2):
-                        try:
-                            resp = client.models.generate_content(
-                                model=model_name,
-                                contents=prompt,
-                                config=types.GenerateContentConfig(
-                                    response_mime_type="application/json",
-                                    temperature=temperature,
-                                ),
-                            )
-                            if resp and resp.text:
-                                parsed = json.loads(resp.text)
-                                label = f"{model_name} (key#{key_idx})"
-                                print(f"? {agent_name} succeeded via {label}")
-                                return parsed, label, errors
-                        except Exception as e:
-                            err_str = str(e)
-                            if "503" in err_str and attempt == 0:
-                                time.sleep(2)
-                                continue
-                            err_msg = f"gemini-key{key_idx}/{model_name}: {err_str[:160]}"
-                            errors.append(err_msg)
-                            print(f"?? {agent_name} {err_msg}")
-                            break
+                models = _discover_gemini_models(client)
+                for model_name in models:
+                    try:
+                        resp = client.models.generate_content(
+                            model=model_name,
+                            contents=prompt,
+                            config=types.GenerateContentConfig(
+                                response_mime_type="application/json",
+                                temperature=temperature,
+                            ),
+                        )
+                        if resp and resp.text:
+                            parsed = json.loads(resp.text)
+                            label = f"{model_name} (key#{key_idx})"
+                            print(f"? {agent_name} succeeded via {label}")
+                            return parsed, label, errors
+                    except Exception as e:
+                        err_msg = f"gemini-key{key_idx}/{model_name}: {str(e)[:140]}"
+                        errors.append(err_msg)
+                        print(f"?? {agent_name} {err_msg}")
+                        if "429" in err_msg:
+                            break  # Move immediately to next key/provider on quota limit
         except Exception as e:
             errors.append(f"gemini-init: {e}")
 
     groq_keys = get_groq_keys()
+    groq_url = "https://" + "://groq.com" + "/openai/v1/chat/completions"
     for key_idx, api_key in enumerate(groq_keys, start=1):
-        for model_name in get_groq_model_candidates():
+        models = _discover_groq_models(api_key)
+        for model_name in models:
             try:
                 resp = requests.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
+                    groq_url,
                     headers={
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
@@ -133,18 +170,17 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                     timeout=35,
                 )
                 if resp.status_code == 200:
-                    body = resp.json()
-                    content = body["choices"][0]["message"]["content"]
+                    content = resp.json()["choices"][0]["message"]["content"]
                     parsed = json.loads(content)
                     label = f"groq/{model_name} (key#{key_idx})"
                     print(f"? {agent_name} succeeded via {label}")
                     return parsed, label, errors
                 else:
-                    err_msg = f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:160]}"
+                    err_msg = f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:140]}"
                     errors.append(err_msg)
                     print(f"?? {agent_name} {err_msg}")
             except Exception as e:
-                err_msg = f"groq-key{key_idx}/{model_name}: {str(e)[:160]}"
+                err_msg = f"groq-key{key_idx}/{model_name}: {str(e)[:140]}"
                 errors.append(err_msg)
                 print(f"?? {agent_name} {err_msg}")
 
