@@ -337,17 +337,20 @@ jobs:
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
         run: |
           python - << 'PYEOF'
-import os, re, requests
-raw = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-m = re.search(r"\d{6,12}:[A-Za-z0-9_-]{25,60}", raw)
-tok = m.group(0) if m else ""
-chat = (os.environ.get("PRIVATE_TELEGRAM_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
-repo = os.environ.get("GITHUB_REPOSITORY", "")
-run_id = os.environ.get("GITHUB_RUN_ID", "")
-if tok and chat:
-    requests.post(f"https://telegram.org{tok}/sendMessage", data={"chat_id": chat, "text": f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com{repo}/actions/runs/{run_id}"}, timeout=15)
-PYEOF\'' ]|^(?:https?://)?[^/]+/bot|^bot(?=\d+:)", "", os.environ.get("TELEGRAM_BOT_TOKEN", ""))
+          import os, re, requests
+          raw = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+          m = re.search(r"\d{6,12}:[A-Za-z0-9_-]{25,60}", raw)
+          tok = m.group(0) if m else ""
           chat = (os.environ.get("PRIVATE_TELEGRAM_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          run_id = os.environ.get("GITHUB_RUN_ID", "")
           if tok and chat:
-              requests.post(f"https://telegram.org{tok}/sendMessage", data={"chat_id": chat, "text": "🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}"}, timeout=15)
-          fi
+              requests.post(
+                  f"https://telegram.org{tok}/sendMessage",
+                  data={
+                      "chat_id": chat,
+                      "text": f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com{repo}/actions/runs/{run_id}",
+                  },
+                  timeout=15,
+              )
+          PYEOF
