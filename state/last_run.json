@@ -1,39 +1,48 @@
 {
-  "published_utc": "2026-12-02 10:31:34",
-  "session": "London Session",
-  "hook_title": "GOLD LONDON SESSION TRAP",
-  "yt_title": "London Session Gold Trap: Bullish Breakout! #XAUUSD #Gold",
-  "live_price": 3622.47,
+  "published_utc": "2026-12-02 12:34:02",
+  "session": "New York Session",
+  "hook_title": "GOLD LIQUIDITY SWEEP ALERT",
+  "yt_title": "Gold Liquidity Sweep! Bullish @ $3636.66 #XAUUSD #Gold",
+  "live_price": 3636.66,
   "bias_label": "BULLISH BIAS",
   "trade_setup": {
     "direction": "LONG",
-    "entry": 3599.57,
-    "sl": 3592.35,
-    "tp": 3625.6,
-    "rr": 3.6
+    "entry": 3628.56,
+    "sl": 3623.38,
+    "tp": 3641.51,
+    "rr": 2.5
   },
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "CaQ2TQmppi8",
-      "url": "https://www.youtube.com/watch?v=CaQ2TQmppi8"
+      "video_id": "jPNdWH41SEk",
+      "url": "https://www.youtube.com/watch?v=jPNdWH41SEk"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18106437188633443"
+      "media_id": "18121285757002637"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1915067716522767",
+      "video_id": "30612443515012726",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122138347515400356"
+        "post_id": "122138369997400356"
       }
     },
     "telegram": {
       "status": "OK",
-      "detail": ""
+      "actions": {
+        "photo": {
+          "status": "OK",
+          "message_id": 81
+        },
+        "video": {
+          "status": "OK",
+          "message_id": 82
+        }
+      }
     }
   }
 }
