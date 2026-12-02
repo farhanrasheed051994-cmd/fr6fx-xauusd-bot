@@ -1,26 +1,33 @@
 {
-  "yt_title": "STOP Shorting Gold Right Now! \ud83d\udea8 #XAUUSD #Gold",
-  "yt_description": "Stop shorting Gold in this Asian session! In this emergency xauusd analysis today, we break down why live price action holding at $3636.66 signals massive bullish continuation as buyers gear up to smash the $3650 resistance barrier. Discover the institutional SMC order flow and high-probability xauusd strategy that AI algorithms and top liquidity hunters are using right now.\n\nWhether you are mapping out short-term scalps or following macro gold price prediction models heading into 2026 and 2027, smart money footprints reveal liquidity pools waiting above recent highs. Learn how to refine your xauusd analysis without relying on outdated xauusd strategy pdf blueprints. Join our VIP community for live institutional levels, trade breakdowns, and real-time execution: https://t.me/fr6fx_official\n\nDisclaimer: Financial markets carry significant risk. This content is strictly for educational purposes and is not financial advice. Trade based on your own plan and risk parameters.",
+  "yt_title": "XAUUSD Asian Session Trap! Gold BULLISH Levels #XAUUSD #Gold",
+  "yt_description": "Live XAUUSD Asian Session Smart Money Concepts breakdown. Gold continues to defy a hawkish Fed as strong seasonal December tailwinds support weekly gains near the $3650 test.\n\nTrending searches: xauusd analysis, xauusd analysis today, xauusd analysis ai, gold price prediction, gold price prediction 2027, gold price prediction 2026, xauusd strategy, xauusd strategy pdf\n\nJoin our free FR6FX Telegram community for daily levels & chart markups: https://t.me/fr6fx_official\n\nDisclaimer: Educational analysis only, not financial advice.",
   "yt_tags": [
     "xauusd",
     "gold trading",
-    "smc trading",
     "xauusd analysis today",
-    "xauusd analysis",
-    "gold price prediction",
-    "xauusd strategy",
-    "xauusd analysis ai",
-    "gold trading strategy",
-    "smart money concepts",
+    "smc trading",
     "forex gold",
-    "gold price prediction 2026",
-    "gold price prediction 2027",
-    "asian session forex",
-    "xauusd live",
-    "order flow gold"
+    "ict concepts"
   ],
-  "yt_pinned_comment": "Are you caught shorting or riding the $3650 breakout on Gold today? Drop your bias below and get real-time institutional entries here: https://t.me/fr6fx_official",
-  "ig_fb_caption": "STOP shorting Gold right here\u2014Asian session liquidity is fueling a run straight to $3650! \ud83d\ude80\nLive SMC analysis shows buyers defending $3636.66 before the next macro leg.\nGet exact execution zones & daily breakdown alerts: https://t.me/fr6fx_official\n\n#xauusd #goldtrading #smctrading #xauusdanalysis #forextrading #smartmoneyconcepts #goldpriceprediction #tradingstrategy #forexanalysis #daytrading #xauusdtoday #orderflow",
-  "top_keyword_used": "['xauusd analysis', 'xauusd analysis today', 'xauusd analysis ai', 'gold price prediction', 'gold price prediction 2027', 'gold price prediction 2026', 'xauusd strategy', 'xauusd strategy pdf']",
-  "model_used": "gemini-3.8-flash (key#1)"
+  "yt_pinned_comment": "Where is Gold heading next in Asian Session? Drop your bias below & grab full markups in our free Telegram: https://t.me/fr6fx_official \ud83d\udc47",
+  "ig_fb_caption": "Gold Asian Session Liquidity Breakdown (BULLISH) \u26a1\nGold continues to defy a hawkish Fed as strong seasonal December tailwinds support weekly gains near the $3650 test.\n\n\ud83d\udcf2 Free Telegram Chart Markups: https://t.me/fr6fx_official\n\n#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx",
+  "top_keyword_used": [
+    "xauusd analysis",
+    "xauusd analysis today",
+    "xauusd analysis ai",
+    "gold price prediction",
+    "gold price prediction 2027",
+    "gold price prediction 2026",
+    "xauusd strategy",
+    "xauusd strategy pdf"
+  ],
+  "model_used": "offline-fallback",
+  "fallback_reason": "No Gemini response; used deterministic SEO fallback.",
+  "model_errors": [
+    "gemini-key1/gemini-3.8-flash: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For",
+    "gemini-key2/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar",
+    "gemini-key2/gemini-flash-latest: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For",
+    "groq-key1/llama-3.3-70b-versatile: HTTP 405 ",
+    "groq-key1/llama-3.1-8b-instant: HTTP 405 "
+  ]
 }
