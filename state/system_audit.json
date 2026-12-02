@@ -1,36 +1,42 @@
 {
-  "health_score": 92,
-  "overall_status": "HEALTHY",
-  "executive_summary": "The FR6FX multi-agent architecture is operating with high autonomy, successfully orchestrating MT5 data ingestion, LLM-driven SMC/fundamental analysis, Remotion video rendering, and multi-platform publishing across YouTube, Instagram, Facebook, and Telegram. Recent code inspections show robust error handling, fallbacks, and secure secret scrubbing throughout all active agents. Minor improvements can be made regarding static type consistency and workflow telemetry parsing.",
+  "health_score": 75,
+  "overall_status": "WARNING",
+  "executive_summary": "The FR6FX Multi-Agent Automation architecture is robust, leveraging robust 3-Agent SMC analytics, Remotion/FFmpeg motion rendering, and multi-platform publishing. However, recent telemetry reveals critical Telegram bot API parsing failures due to malformed base URLs (e.g., 'telegram.org[REDACTED]' missing the bot token/method path), alongside missing explicit error guards in channel pilot updates. Resolving these string formatting bugs and enhancing retry wrappers will restore full multi-channel autonomous publishing.",
   "detected_bugs": [
     {
-      "severity": "LOW",
-      "file": "agents/gold_brain.py",
-      "issue": "Telegram clean token regex helper duplicates logic already present in channel_pilot.py, introducing slight code drift.",
-      "fix": "Consolidate clean_tg_token into config.py or use the existing scrubber to maintain a single source of truth."
+      "severity": "HIGH",
+      "file": "agents/channel_pilot.py",
+      "issue": "Telegram API URL builder _tg_url() or workflow notification curl commands construct invalid base URLs like 'https://telegram.org{CLEAN_TOKEN}/sendMessage' missing the '/bot' segment or punctuation.",
+      "fix": "Update _tg_url(method) in agents/channel_pilot.py to: return f'https://api.telegram.org/bot[REDACTED]/{method}' and fix GitHub Actions workflow curl commands to use 'https://api.telegram.org/bot[REDACTED]/sendMessage'."
     },
     {
-      "severity": "LOW",
-      "file": "chart_renderer.py",
-      "issue": "The load_mt5_candles function references 'xau_m15' and 'xau_m5' keys without checking if the keys exist in mt5_data.json.",
-      "fix": "Add safe key existence check with fallback to prevent KeyError when loading custom timeframe exports."
+      "severity": "HIGH",
+      "file": ".github/workflows/fr6fx_automation.yml",
+      "issue": "Workflow failure notification steps use invalid URL formatting 'https://telegram.org{CLEAN_TOKEN}/sendMessage' and python inline scripts missing clean token sanitization.",
+      "fix": "Replace workflow curl/python notification blocks with standard api.telegram.org/bot endpoints matching agents/gold_brain.py."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "publish_all.py",
+      "issue": "send_private_summary_notification uses 'https://telegram.org' instead of 'https://api.telegram.org/bot', leading to silent failures or host resolution errors.",
+      "fix": "Change endpoint in publish_all.py to f'https://api.telegram.org/bot[REDACTED]/sendMessage'."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Automated Token Expiry Health Check",
+      "title": "Unified Telegram API Client Utility",
       "impact": "High",
-      "file": "publish_all.py",
-      "description": "Implement a pre-flight token validation step for YouTube refresh tokens and Meta Access Tokens before launching the rendering pipeline, reducing wasted CI compute time on expired credentials."
+      "file": "agents/channel_pilot.py",
+      "description": "Consolidate all Telegram API interactions across publish_all.py, gold_brain.py, and workflow files into a single robust helper in config.py with automatic error logging and retry mechanisms."
     },
     {
-      "title": "Enhanced Supabase Vector Indexing Metrics",
+      "title": "Automated Token & Credential Health Check",
       "impact": "Medium",
-      "file": "agents/train_gold_brain.py",
-      "description": "Add logging for vector distance distribution during RAG retrieval in Supabase to monitor semantic match relevance over time."
+      "file": "agents/system_auditor.py",
+      "description": "Add proactive pre-flight checks in SystemAuditor to validate Telegram Bot Tokens, YouTube Refresh Tokens, and Meta Access Tokens before launching heavy rendering jobs."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#2)",
-  "audited_utc": "2026-12-02 21:41:56",
+  "audited_utc": "2026-12-02 22:00:53",
   "recent_gh_runs": []
 }

@@ -1,46 +1,40 @@
 {
-  "published_utc": "2026-12-02 12:34:02",
-  "session": "New York Session",
-  "hook_title": "GOLD LIQUIDITY SWEEP ALERT",
-  "yt_title": "Gold Liquidity Sweep! Bullish @ $3636.66 #XAUUSD #Gold",
-  "live_price": 3636.66,
-  "bias_label": "BULLISH BIAS",
-  "trade_setup": {
-    "direction": "LONG",
-    "entry": 3628.56,
-    "sl": 3623.38,
-    "tp": 3641.51,
-    "rr": 2.5
-  },
+  "run_key": "Asian Session|False|||",
+  "published_utc": "2026-12-02 22:00:00",
+  "session": "Asian Session",
+  "is_weekend": false,
+  "weekend_slot": null,
+  "hook_title": "",
+  "yt_title": "Gold Price Prediction Today (02 Dec 2026) | XAUUSD Asian Session Levels #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "jPNdWH41SEk",
-      "url": "https://www.youtube.com/watch?v=jPNdWH41SEk"
+      "video_id": "srdHk5MKt9I",
+      "url": "https://youtube.comsrdHk5MKt9I"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18121285757002637"
+      "media_id": "18039499103897292"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "30612443515012726",
+      "video_id": "2229577077916483",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122138369997400356"
+        "post_id": "122138435115400356"
       }
     },
-    "telegram": {
-      "status": "OK",
+    "telegram_channel": {
+      "status": "ERROR",
       "actions": {
         "photo": {
-          "status": "OK",
-          "message_id": 81
+          "status": "ERROR",
+          "detail": "Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port"
         },
         "video": {
-          "status": "OK",
-          "message_id": 82
+          "status": "ERROR",
+          "detail": "Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port"
         }
       }
     }
