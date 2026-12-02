@@ -255,9 +255,9 @@ def upload_facebook_reel(video_url, caption):
     fin_json = safe_json(fin_resp, "Facebook Finish")
     ok = bool(fin_json.get("success"))
     if ok:
-        print("✅ Facebook Reel Live:", fin_json)
+        print("✅ Facebook Reel Live:", scrub_secrets(fin_json))
     else:
-        print("❌ Facebook Finish Error:", fin_json)
+        print("❌ Facebook Finish Error:", scrub_secrets(fin_json))
     return {"status": "OK" if ok else "ERROR", "video_id": video_id, "detail": fin_json}
 
 def alert_on_platform_errors(results):

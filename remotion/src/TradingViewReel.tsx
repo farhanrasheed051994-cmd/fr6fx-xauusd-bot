@@ -70,8 +70,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     chartContainerRef.current.innerHTML = '';
 
     const chart = createChart(chartContainerRef.current, {
-      width: 1064,
-      height: 1000,
+      width: 900,
+      height: 920,
       layout: {
         background: { type: ColorType.Solid, color: '#131722' },
         textColor: '#cbd5e1',
@@ -177,7 +177,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     <AbsoluteFill style={{ backgroundColor: '#0b0e14', fontFamily: 'sans-serif' }}>
       <Audio src={staticFile('voiceover.mp3')} />
 
-      <div style={{ position: 'absolute', top: 136, left: 16, right: 16, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
+      <div style={{ position: 'absolute', top: 136, left: 24, right: 16, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
         <div
           style={{
             backgroundColor: '#181c27',
@@ -199,7 +199,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         style={{
           position: 'absolute',
           top: 228,
-          left: 16,
+          left: 24,
           right: 16,
           display: 'flex',
           justifyContent: 'space-between',
@@ -215,9 +215,9 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         style={{
           position: 'absolute',
           top: 268,
-          left: 8,
-          width: 1064,
-          height: 1054,
+          left: 24,
+          width: 900,
+          height: 970,
           borderRadius: 16,
           border: '2px solid #2a2e39',
           backgroundColor: '#131722',
@@ -244,11 +244,11 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           )}
         </div>
 
-        <div style={{ position: 'relative', width: 1064, height: 1000 }}>
+        <div style={{ position: 'relative', width: 900, height: 920 }}>
           <div ref={chartContainerRef} />
 
           <svg
-            width={960}
+            width={805}
             height={1000}
             style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 6 }}
           >
@@ -275,7 +275,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                 <rect
                   x={0}
                   y={Math.min(zoneCoords.supHigh, zoneCoords.supLow)}
-                  width={950 * wipeProgress}
+                  width={805 * wipeProgress}
                   height={Math.max(Math.abs(zoneCoords.supLow - zoneCoords.supHigh), 24)}
                   fill="rgba(242, 54, 69, 0.22)"
                   stroke="#f23645"
@@ -292,7 +292,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                 <rect
                   x={0}
                   y={Math.min(zoneCoords.demHigh, zoneCoords.demLow)}
-                  width={950 * wipeProgress}
+                  width={805 * wipeProgress}
                   height={Math.max(Math.abs(zoneCoords.demLow - zoneCoords.demHigh), 24)}
                   fill="rgba(8, 153, 129, 0.22)"
                   stroke="#089981"
@@ -348,8 +348,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               </g>
             )}
 
-            <line x1={0} y1={cursorY} x2={960} y2={cursorY} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
-            <line x1={cursorX} y1={0} x2={cursorX} y2={1000} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
+            <line x1={0} y1={cursorY} x2={805} y2={cursorY} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
+            <line x1={cursorX} y1={0} x2={cursorX} y2={920} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
             <polygon
               points={`${cursorX},${cursorY} ${cursorX},${cursorY + 26} ${cursorX + 8},${cursorY + 20} ${cursorX + 18},${cursorY + 18}`}
               fill="#ffffff"
@@ -360,12 +360,12 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </div>
       </div>
 
-      <div style={{ position: 'absolute', top: 1332, left: 8, width: 1064, height: 8, backgroundColor: '#1e222d', borderRadius: 4 }}>
+      <div style={{ position: 'absolute', top: 1226, left: 24, width: 900, height: 8, backgroundColor: '#1e222d', borderRadius: 4 }}>
         <div style={{ width: `${Math.min(100, (t / durationSec) * 100)}%`, height: '100%', backgroundColor: '#facc15', borderRadius: 4 }} />
       </div>
 
       {currentChunk.length > 0 && (
-        <div style={{ position: 'absolute', top: 1354, left: 20, right: 20, display: 'flex', justifyContent: 'center', zIndex: 15 }}>
+        <div style={{ position: 'absolute', top: 1252, left: 24, width: 900, display: 'flex', justifyContent: 'center', zIndex: 15 }}>
           <div
             style={{
               backgroundColor: 'rgba(10, 14, 23, 0.96)',
