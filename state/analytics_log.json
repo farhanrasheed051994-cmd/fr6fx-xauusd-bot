@@ -448,5 +448,21 @@
       "rr": 2.5
     },
     "platforms": "{'youtube': {'status': 'OK', 'video_id': '3qkjyOJCrsY', 'url': 'https://www.youtube.com/watch?v=3qkjyOJCrsY'}, 'instagram': {'status': 'OK', 'media_id': '18048807926830394'}, 'facebook': {'status': 'OK', 'video_id': '1928215288159725', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122138169345400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
+  },
+  {
+    "published_utc": "2026-12-02 10:31:34",
+    "session": "London Session",
+    "hook_title": "GOLD LONDON SESSION TRAP",
+    "yt_title": "London Session Gold Trap: Bullish Breakout! #XAUUSD #Gold",
+    "live_price": 3622.47,
+    "bias_label": "BULLISH BIAS",
+    "trade_setup": {
+      "direction": "LONG",
+      "entry": 3599.57,
+      "sl": 3592.35,
+      "tp": 3625.6,
+      "rr": 3.6
+    },
+    "platforms": "{'youtube': {'status': 'OK', 'video_id': 'CaQ2TQmppi8', 'url': 'https://www.youtube.com/watch?v=CaQ2TQmppi8'}, 'instagram': {'status': 'OK', 'media_id': '18106437188633443'}, 'facebook': {'status': 'OK', 'video_id': '1915067716522767', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122138347515400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
   }
 ]
