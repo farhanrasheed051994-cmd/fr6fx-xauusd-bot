@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BULLISH",
   "confidence_score": 85,
-  "top_catalyst": "Gold holds onto weekly gains for a third straight day amid a bullish technical breakout structure.",
+  "top_catalyst": "Gold holds onto weekly gains for a third straight day as markets test the $3650 resistance level.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold is maintaining a strong bullish structure during the Asian session, supported by an H1 CHoCH and M15 BOS despite a firmer DXY trading up at 104.745. Price is currently trading in the premium zone above the 50% equilibrium of $3635.07, setting up a corrective pullback into our Watch Zone. Institutional order flow points toward the unmitigated bullish FVG and Demand OB between $3626.29 and $3630.83 to find liquidity before the next leg higher.",
-  "execution_plan": "Wait for a corrective pullback into the Watch Zone ($3626.29 - $3630.83) aligning with the unmitigated bullish FVG. Look for an M5 CHoCH confirmation and liquidity sweep of internal lows before executing a LONG entry around $3628.56, with a strict stop loss at $3623.38 and a target at $3641.51 for a 1:2.5 risk-to-reward ratio.",
+  "market_narrative": "Gold is maintaining a strong bullish structure during the Asian session, printing a bullish CHoCH on H1 above $3620.21 and a subsequent M15 BOS above $3634.52. Although trading in a premium above the 50% equilibrium of $3635.07, price is currently pulling back toward an unmitigated bullish FVG and Demand OB overlapping the $3626.29 - $3630.83 watch zone. This structural retracement offers a high-probability continuation setup despite minor DXY strength.",
+  "execution_plan": "Wait for price to retrace into the Watch Zone between $3626.29 and $3630.83. Look for a clean M5 liquidity sweep of internal lows followed by an M5 CHoCH to confirm long entry at $3628.56. Set stop loss strictly below invalidation at $3623.38 and target $3641.51 for a 1:2.5 Risk-to-Reward setup.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: XAUUSD LONG SETUP</b><br>\u2022 <b>Bias:</b> Bullish (Score: 85/100)<br>\u2022 <b>Spot:</b> $3636.66<br>\u2022 <b>Watch Zone:</b> $3626.29 - $3630.83<br>\u2022 <b>Plan:</b> Wait for M5 CHoCH pullback inside Demand OB / FVG.<br>\u2022 <b>Entry:</b> $3628.56 | <b>SL:</b> $3623.38 | <b>TP:</b> $3641.51 (1:2.5 RR)",
-  "model_used": "gemini-flash-lite-latest (key#2)"
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: XAUUSD LONG SETUP</b><br><br><b>Bias:</b> BULLISH (Score: 85/100)<br><b>Watch Zone:</b> $3626.29 - $3630.83<br><b>Setup:</b> Long Entry @ $3628.56 | SL @ $3623.38 | TP @ $3641.51 (R:R 1:2.5)<br><b>Action:</b> Await M5 liquidity sweep & CHoCH confirmation inside the Demand OB.",
+  "model_used": "gemini-flash-lite-latest (key#1)"
 }

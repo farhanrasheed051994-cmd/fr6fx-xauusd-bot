@@ -1,42 +1,42 @@
 {
-  "health_score": 75,
+  "health_score": 65,
   "overall_status": "WARNING",
-  "executive_summary": "The FR6FX Multi-Agent Automation architecture is robust, leveraging robust 3-Agent SMC analytics, Remotion/FFmpeg motion rendering, and multi-platform publishing. However, recent telemetry reveals critical Telegram bot API parsing failures due to malformed base URLs (e.g., 'telegram.org[REDACTED]' missing the bot token/method path), alongside missing explicit error guards in channel pilot updates. Resolving these string formatting bugs and enhancing retry wrappers will restore full multi-channel autonomous publishing.",
+  "executive_summary": "An inspection of the FR6FX codebase and telemetry reveals a critical networking error in the Telegram channel publishing pipeline: calls to sendMessage are attempting to hit invalid host 'telegram.org[REDACTED]' instead of 'api.telegram.org'. Additionally, several workflow alert strings in .github/workflows/fr6fx_automation.yml and publish_all.py contain unescaped curly braces and malformed URL interpolation, and multiple files log analytics as raw stringified python dicts.",
   "detected_bugs": [
     {
       "severity": "HIGH",
-      "file": "agents/channel_pilot.py",
-      "issue": "Telegram API URL builder _tg_url() or workflow notification curl commands construct invalid base URLs like 'https://telegram.org{CLEAN_TOKEN}/sendMessage' missing the '/bot' segment or punctuation.",
-      "fix": "Update _tg_url(method) in agents/channel_pilot.py to: return f'https://api.telegram.org/bot[REDACTED]/{method}' and fix GitHub Actions workflow curl commands to use 'https://api.telegram.org/bot[REDACTED]/sendMessage'."
+      "file": ".github/workflows/fr6fx_automation.yml",
+      "issue": "Workflow curl/Python alert scripts reference malformed Telegram endpoints like 'https://telegram.org{CLEAN_TOKEN}/sendMessage' or python-formatted strings like 'https://telegram.org{tok}/sendMessage', missing the 'api.' subdomain.",
+      "fix": "Replace 'https://telegram.org' with 'https://api.telegram.org/bot' across all GitHub Actions workflow step definitions."
     },
     {
       "severity": "HIGH",
-      "file": ".github/workflows/fr6fx_automation.yml",
-      "issue": "Workflow failure notification steps use invalid URL formatting 'https://telegram.org{CLEAN_TOKEN}/sendMessage' and python inline scripts missing clean token sanitization.",
-      "fix": "Replace workflow curl/python notification blocks with standard api.telegram.org/bot endpoints matching agents/gold_brain.py."
+      "file": "agents/channel_pilot.py",
+      "issue": "telegram_channel status reports ERROR due to incorrect domain parsing or missing api subdomain in request URLs.",
+      "fix": "Ensure _tg_url constructs 'https://api.telegram.org/bot' + clean_tok + '/' + method."
     },
     {
       "severity": "MEDIUM",
-      "file": "publish_all.py",
-      "issue": "send_private_summary_notification uses 'https://telegram.org' instead of 'https://api.telegram.org/bot', leading to silent failures or host resolution errors.",
-      "fix": "Change endpoint in publish_all.py to f'https://api.telegram.org/bot[REDACTED]/sendMessage'."
+      "file": "state/analytics_log.json",
+      "issue": "Platform execution logs occasionally store platforms as stringified Python dictionaries ('platforms': \"{'youtube': ...}\") instead of valid JSON objects, breaking downstream platform status aggregation.",
+      "fix": "Ensure all loggers serialize platform telemetry using json.dumps(..., ensure_ascii=False) or parse strings safely via json.loads."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Unified Telegram API Client Utility",
+      "title": "Automated Token & Endpoint Health Check",
       "impact": "High",
-      "file": "agents/channel_pilot.py",
-      "description": "Consolidate all Telegram API interactions across publish_all.py, gold_brain.py, and workflow files into a single robust helper in config.py with automatic error logging and retry mechanisms."
+      "file": "agents/system_auditor.py",
+      "description": "Add a proactive pre-flight check in publish_all.py and system_auditor.py that pings getMe on Telegram and YouTube/Meta API health endpoints before kicking off media rendering."
     },
     {
-      "title": "Automated Token & Credential Health Check",
+      "title": "Robust Telegram Retry & Fallback Mechanism",
       "impact": "Medium",
-      "file": "agents/system_auditor.py",
-      "description": "Add proactive pre-flight checks in SystemAuditor to validate Telegram Bot Tokens, YouTube Refresh Tokens, and Meta Access Tokens before launching heavy rendering jobs."
+      "file": "agents/channel_pilot.py",
+      "description": "Implement exponential backoff and automatic session retry for Telegram photo/video uploads when HTTP 429 rate limits or DNS resolution blips occur."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#2)",
-  "audited_utc": "2026-12-02 22:00:53",
+  "audited_utc": "2026-12-02 23:16:24",
   "recent_gh_runs": []
 }
