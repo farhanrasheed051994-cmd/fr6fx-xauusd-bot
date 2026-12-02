@@ -65,7 +65,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -108,7 +108,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -173,7 +173,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -345,12 +345,7 @@ jobs:
           repo = os.environ.get("GITHUB_REPOSITORY", "")
           run_id = os.environ.get("GITHUB_RUN_ID", "")
           if tok and chat:
-              requests.post(
-                  f"https://telegram.org{tok}/sendMessage", 
-                  data={
-                      "chat_id": chat, 
-                      "text": f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com{repo}/actions/runs/{run_id}"},
-                  },    
-                  timeout=15,
-              )
+              url = f"https://telegram.org{tok}/sendMessage"
+              msg = f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com/{repo}/actions/runs/{run_id}"
+              requests.post(url, data={"chat_id": chat, "text": msg}, timeout=15)
           PYEOF
