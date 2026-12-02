@@ -2,23 +2,23 @@ name: FR6FX Multi-Agent XAUUSD & Reels Automation
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - 'data/mt5_data.json'
-      - 'knowledge/**'
+      - "data/mt5_data.json"
+      - "knowledge/**"
   schedule:
     # 1. Background GoldBrain Co-Pilot Monitor (Every 30 mins, Mon-Fri)
-    - cron: '*/30 6-16 * * 1-5'
+    - cron: "*/30 6-16 * * 1-5"
     # 2. Saturday Morning TrendRadar + WeekendPen Queue Builder (05:00 UTC = 10:00 AM PKT)
-    - cron: '0 5 * * 6'
+    - cron: "0 5 * * 6"
     # 3. Saturday & Sunday Weekend Reel Publisher (08:00 & 13:00 UTC = 1:00 PM & 6:00 PM PKT)
-    - cron: '0 8,13 * * 6,0'
+    - cron: "0 8,13 * * 6,0"
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (weekday, monitor, weekend_prep, weekend_post, train)'
+        description: "Run mode (auto, weekday, monitor, weekend_prep, weekend_post, train)"
         required: false
-        default: 'weekday'
+        default: "auto"
 
 concurrency:
   group: fr6fx-publish-pipeline
@@ -31,18 +31,21 @@ permissions:
 jobs:
   # JOB A: Sync new PDF/Markdown strategy rules to Supabase pgvector whenever knowledge/ changes
   sync-knowledge-base:
-    if: (github.event_name == 'push' && (contains(join(github.event.head_commit.modified, ','), 'knowledge/') || contains(join(github.event.head_commit.added, ','), 'knowledge/'))) || github.event.inputs.mode == 'train'
+    if: >
+      (github.event_name == 'push' && (contains(join(github.event.head_commit.modified, ','), 'knowledge/') || contains(join(github.event.head_commit.added, ','), 'knowledge/'))) ||
+      github.event.inputs.mode == 'train'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
       - run: pip install -r requirements.txt
       - name: Train GoldBrain Knowledge Base in Supabase
         env:
+          PYTHONPATH: ${{ github.workspace }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -62,7 +65,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -76,12 +79,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
       - run: pip install -r requirements.txt
       - name: Run GoldBrain Background Analyst
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -104,7 +108,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -118,12 +122,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
       - run: pip install -r requirements.txt
       - name: Run TrendRadar & WeekendPen (Draft 4 Sat/Sun Reels)
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -168,7 +173,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi
@@ -189,13 +194,17 @@ jobs:
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
 
-      - name: Install FFmpeg & System Fonts
+      - name: Install FFmpeg, Fonts & Chromium Dependencies for Remotion
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg fonts-dejavu-core \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2 libpango-1.0-0 libcairo2
 
       - name: Install Python Packages
         run: pip install -r requirements.txt
@@ -203,29 +212,34 @@ jobs:
       - name: Set up Node.js 22 for Remotion
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
-      - name: Cache Whisper models
+      - name: Cache Faster-Whisper / HuggingFace Models
         uses: actions/cache@v4
         with:
-          path: ~/.cache/whisper
-          key: whisper-base-en-${{ runner.os }}
+          path: ~/.cache/huggingface/hub
+          key: hf-whisper-base-en-${{ runner.os }}
 
-      - name: Cache Remotion node_modules
+      - name: Cache Remotion node_modules & Headless Browser
+        id: remotion-cache
         uses: actions/cache@v4
         with:
-          path: remotion/node_modules
-          key: remotion-${{ hashFiles('remotion/package.json') }}
+          path: |
+            remotion/node_modules
+            ~/.cache/remotion
+          key: remotion-${{ runner.os }}-${{ hashFiles('remotion/package.json') }}
 
-      - name: Install Remotion & TradingView Lightweight Charts
+      - name: Install Remotion & Headless Chrome
+        if: steps.remotion-cache.outputs.cache-hit != 'true'
         run: |
           if [ -f "remotion/package.json" ]; then
-            cd remotion && npm install --no-audit --no-fund
+            cd remotion && npm install --no-audit --no-fund && npx remotion browser ensure
           fi
 
       - name: Phase 1 - Run Multi-Agent SMC, Fundamental & SEO Analysis
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -238,6 +252,8 @@ jobs:
         run: |
           if [ "${{ github.event.schedule }}" == "0 8,13 * * 6,0" ] || [ "${{ github.event.inputs.mode }}" == "weekend_post" ]; then
             python analyze_session.py --weekend
+          elif [ "${{ github.event.inputs.mode }}" == "weekday" ]; then
+            python analyze_session.py --weekday
           else
             python analyze_session.py
           fi
@@ -245,10 +261,13 @@ jobs:
       - name: Phase 2 - Render Animated Reel & Institutional Telegram Chart
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           TELEGRAM_LINK: ${{ secrets.TELEGRAM_LINK }}
         run: |
           if [ "${{ github.event.schedule }}" == "0 8,13 * * 6,0" ] || [ "${{ github.event.inputs.mode }}" == "weekend_post" ]; then
             python video_editor.py --weekend
+          elif [ "${{ github.event.inputs.mode }}" == "weekday" ]; then
+            python video_editor.py --weekday
           else
             python video_editor.py
           fi
@@ -256,6 +275,7 @@ jobs:
       - name: Phase 3 - Publish to YouTube, Instagram, Facebook & ChannelPilot Telegram
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -274,6 +294,7 @@ jobs:
         if: always()
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -318,7 +339,7 @@ jobs:
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
           TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
+            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
               --data-urlencode "text=🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
           fi

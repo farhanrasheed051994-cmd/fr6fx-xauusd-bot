@@ -1,14 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import {
+  ColorType,
+  createChart,
+  CrosshairMode,
+  IChartApi,
+  ISeriesApi,
+} from "lightweight-charts";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
+  interpolate,
+  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
-  spring,
-  interpolate,
-} from 'remotion';
-import { createChart, ColorType, CrosshairMode, IChartApi, ISeriesApi } from 'lightweight-charts';
+} from "remotion";
 
 export interface CandleItem {
   time: number;
@@ -41,6 +47,14 @@ export interface ReelProps {
   captions: CaptionItem[];
 }
 
+// Mobile-safe horizontal geometry (1080px canvas):
+// Left margin = 55px (prevents iOS/Android edge zoom clipping)
+// Right margin = 165px (clears Instagram/YouTube Like, Comment, Share icons)
+const SAFE_LEFT = 55;
+const SAFE_WIDTH = 860;
+const CHART_HEIGHT = 890;
+const PLOT_WIDTH = 765;
+
 export const TradingViewReel: React.FC<ReelProps> = ({
   session,
   hookTitle,
@@ -57,50 +71,53 @@ export const TradingViewReel: React.FC<ReelProps> = ({
   const t = frame / fps;
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
-  const [zoneCoords, setZoneCoords] = useState<Record<string, number | null>>({});
+  const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const [zoneCoords, setZoneCoords] = useState<Record<string, number | null>>(
+    {},
+  );
 
   const [t2 = 6, t3 = 13, t4 = 20, t5 = 25] = stageTimes;
   const stage = t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
 
   const tickPulse = Math.sin(frame * 0.22) * 0.32;
-  const activeCandles = stage >= 5 && candles5m.length > 0 ? candles5m : candles15m;
+  const activeCandles =
+    stage >= 5 && candles5m.length > 0 ? candles5m : candles15m;
+
   useEffect(() => {
     if (!chartContainerRef.current) return;
-    chartContainerRef.current.innerHTML = '';
+    chartContainerRef.current.innerHTML = "";
 
     const chart = createChart(chartContainerRef.current, {
-      width: 900,
-      height: 920,
+      width: SAFE_WIDTH,
+      height: CHART_HEIGHT,
       layout: {
-        background: { type: ColorType.Solid, color: '#131722' },
-        textColor: '#cbd5e1',
-        fontSize: 21,
+        background: { type: ColorType.Solid, color: "#131722" },
+        textColor: "#cbd5e1",
+        fontSize: 19,
       },
       grid: {
-        vertLines: { color: '#1e222d' },
-        horzLines: { color: '#1e222d' },
+        vertLines: { color: "#1e222d" },
+        horzLines: { color: "#1e222d" },
       },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: {
-        borderColor: '#2a2e39',
+        borderColor: "#2a2e39",
         scaleMargins: { top: 0.14, bottom: 0.14 },
       },
       timeScale: {
-        borderColor: '#2a2e39',
+        borderColor: "#2a2e39",
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 12,
-        barSpacing: 22,
+        rightOffset: 10,
+        barSpacing: 20,
       },
     });
-
     const series = chart.addCandlestickSeries({
-      upColor: '#089981',
-      downColor: '#f23645',
+      upColor: "#089981",
+      downColor: "#f23645",
       borderVisible: false,
-      wickUpColor: '#089981',
-      wickDownColor: '#f23645',
+      wickUpColor: "#089981",
+      wickDownColor: "#f23645",
     });
 
     chartRef.current = chart;
@@ -119,7 +136,12 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
     const visibleCount =
       stage === 1
-        ? Math.max(activeCandles.length - 6 + Math.min(6, Math.floor((t / Math.max(t2, 1)) * 7)), 14)
+        ? Math.max(
+            activeCandles.length -
+              6 +
+              Math.min(6, Math.floor((t / Math.max(t2, 1)) * 7)),
+            14,
+          )
         : activeCandles.length;
 
     const sliced = activeCandles.slice(0, visibleCount).map((c, idx, arr) => {
@@ -137,7 +159,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
     series.setData(sliced as any);
 
-    const toY = (price: any) => (price != null ? series.priceToCoordinate(Number(price)) : null);
+    const toY = (price: any) =>
+      price != null ? series.priceToCoordinate(Number(price)) : null;
     setZoneCoords({
       asiaHigh: toY(smc.asia_high),
       asiaLow: toY(smc.asia_low),
@@ -152,204 +175,344 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       tp: toY(smc.trade_setup?.tp),
     });
   }, [stage, Math.floor(frame / 2)]);
-  const stageStartFrame =
-    stage === 5 ? t5 * fps : stage === 4 ? t4 * fps : stage === 3 ? t3 * fps : stage === 2 ? t2 * fps : 0;
-  const wipeProgress = spring({ frame: frame - stageStartFrame, fps, config: { damping: 16, stiffness: 110 } });
 
-  const cursorX = interpolate(wipeProgress, [0, 1], [180, 760]);
+  const stageStartFrame =
+    stage === 5
+      ? t5 * fps
+      : stage === 4
+        ? t4 * fps
+        : stage === 3
+          ? t3 * fps
+          : stage === 2
+            ? t2 * fps
+            : 0;
+  const wipeProgress = spring({
+    frame: frame - stageStartFrame,
+    fps,
+    config: { damping: 16, stiffness: 110 },
+  });
+
+  const cursorX = interpolate(wipeProgress, [0, 1], [150, 710]);
   const cursorY =
     stage >= 5 && zoneCoords.entry != null
       ? zoneCoords.entry
       : stage >= 4 && zoneCoords.watchHigh != null
-      ? zoneCoords.watchHigh
-      : stage === 3 && zoneCoords.demLow != null
-      ? zoneCoords.demLow
-      : zoneCoords.supHigh ?? 360;
+        ? zoneCoords.watchHigh
+        : stage === 3 && zoneCoords.demLow != null
+          ? zoneCoords.demLow
+          : (zoneCoords.supHigh ?? 340);
 
   const sortedCaptions = [...captions].sort((a, b) => a.start - b.start);
-  const foundIdx = sortedCaptions.findIndex((c) => t >= c.start && t <= c.end + 0.12);
+  const foundIdx = sortedCaptions.findIndex(
+    (c) => t >= c.start && t <= c.end + 0.14,
+  );
   const activeChunkIdx = foundIdx >= 0 ? Math.floor(foundIdx / 3) : -1;
-  const currentChunk = activeChunkIdx >= 0 ? sortedCaptions.slice(activeChunkIdx * 3, activeChunkIdx * 3 + 3) : [];
+  const currentChunk =
+    activeChunkIdx >= 0
+      ? sortedCaptions.slice(activeChunkIdx * 3, activeChunkIdx * 3 + 3)
+      : [];
   const lastCandle = activeCandles[activeCandles.length - 1];
-  const calloutBadge = chartFocus?.callout_label || 'LIQUIDITY MAP';
+  const calloutBadge = chartFocus?.callout_label || "LIQUIDITY MAP";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0b0e14', fontFamily: 'sans-serif' }}>
-      <Audio src={staticFile('voiceover.mp3')} />
+    <AbsoluteFill
+      style={{ backgroundColor: "#0b0e14", fontFamily: "sans-serif" }}
+    >
+      <Audio src={staticFile("voiceover.mp3")} />
 
-      <div style={{ position: 'absolute', top: 136, left: 24, right: 16, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
+      {/* Top Hook Banner (centered inside mobile-safe column) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 145,
+          left: SAFE_LEFT,
+          width: SAFE_WIDTH,
+          display: "flex",
+          justifyContent: "center",
+          zIndex: 10,
+        }}
+      >
         <div
           style={{
-            backgroundColor: '#181c27',
-            border: '3px solid #facc15',
+            backgroundColor: "#181c27",
+            border: "3px solid #facc15",
             borderRadius: 18,
-            padding: '12px 34px',
-            color: '#facc15',
-            fontSize: 42,
+            padding: "12px 26px",
+            color: "#facc15",
+            fontSize: 38,
             fontWeight: 900,
-            letterSpacing: 0.8,
-            textAlign: 'center',
+            letterSpacing: 0.6,
+            textAlign: "center",
+            maxWidth: SAFE_WIDTH,
           }}
         >
           {hookTitle}
         </div>
       </div>
 
+      {/* Session & Live Spot Price Bar */}
       <div
         style={{
-          position: 'absolute',
-          top: 228,
-          left: 24,
-          right: 16,
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: 24,
+          position: "absolute",
+          top: 234,
+          left: SAFE_LEFT,
+          width: SAFE_WIDTH,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          fontSize: 22,
           fontWeight: 800,
         }}
       >
-        <span style={{ color: '#94a3b8' }}>{session} • {smc.bias_label}</span>
-        <span style={{ color: '#38bdf8' }}>XAUUSD ${(Number(smc.live_price) + tickPulse).toFixed(2)}</span>
+        <span style={{ color: "#94a3b8" }}>
+          {session.toUpperCase()} • {smc.bias_label}
+        </span>
+        <span style={{ color: "#38bdf8" }}>
+          XAUUSD ${(Number(smc.live_price) + tickPulse).toFixed(2)}
+        </span>
       </div>
-
+      {/* Main TradingView Chart Card */}
       <div
         style={{
-          position: 'absolute',
-          top: 268,
-          left: 24,
-          width: 900,
-          height: 970,
+          position: "absolute",
+          top: 274,
+          left: SAFE_LEFT,
+          width: SAFE_WIDTH,
+          height: CHART_HEIGHT + 48,
           borderRadius: 16,
-          border: '2px solid #2a2e39',
-          backgroundColor: '#131722',
-          overflow: 'hidden',
+          border: "2px solid #2a2e39",
+          backgroundColor: "#131722",
+          overflow: "hidden",
         }}
       >
         <div
           style={{
-            height: 52,
-            padding: '0 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid #2a2e39',
-            fontSize: 21,
+            height: 48,
+            padding: "0 16px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "1px solid #2a2e39",
+            fontSize: 19,
             fontWeight: 800,
           }}
         >
-          <span style={{ color: '#d1d4dc' }}>🟡 XAUUSD · {stage >= 5 ? '5m' : '15m'} · EXNESS</span>
+          <span style={{ color: "#d1d4dc" }}>
+            🟡 XAUUSD · {stage >= 5 ? "5m" : "15m"} · EXNESS
+          </span>
           {lastCandle && (
-            <span style={{ color: lastCandle.close >= lastCandle.open ? '#089981' : '#f23645' }}>
-              O{lastCandle.open.toFixed(1)} H{lastCandle.high.toFixed(1)} L{lastCandle.low.toFixed(1)} C{(lastCandle.close + tickPulse).toFixed(1)}
+            <span
+              style={{
+                color:
+                  lastCandle.close >= lastCandle.open ? "#089981" : "#f23645",
+              }}
+            >
+              O{lastCandle.open.toFixed(1)} H{lastCandle.high.toFixed(1)} L
+              {lastCandle.low.toFixed(1)} C
+              {(lastCandle.close + tickPulse).toFixed(1)}
             </span>
           )}
         </div>
 
-        <div style={{ position: 'relative', width: 900, height: 920 }}>
+        <div
+          style={{
+            position: "relative",
+            width: SAFE_WIDTH,
+            height: CHART_HEIGHT,
+          }}
+        >
           <div ref={chartContainerRef} />
 
           <svg
-            width={805}
-            height={1000}
-            style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 6 }}
+            width={PLOT_WIDTH}
+            height={CHART_HEIGHT}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              pointerEvents: "none",
+              zIndex: 6,
+            }}
           >
             {zoneCoords.asiaHigh != null && zoneCoords.asiaLow != null && (
               <g>
                 <rect
-                  x={40}
+                  x={32}
                   y={Math.min(zoneCoords.asiaHigh, zoneCoords.asiaLow)}
-                  width={380}
-                  height={Math.max(Math.abs(zoneCoords.asiaLow - zoneCoords.asiaHigh), 18)}
+                  width={340}
+                  height={Math.max(
+                    Math.abs(zoneCoords.asiaLow - zoneCoords.asiaHigh),
+                    18,
+                  )}
                   fill="rgba(99, 102, 241, 0.14)"
                   stroke="#818cf8"
                   strokeWidth={2}
                   strokeDasharray="6 4"
                 />
-                <text x={50} y={Math.min(zoneCoords.asiaHigh, zoneCoords.asiaLow) - 8} fill="#818cf8" fontSize={18} fontWeight="bold">
+                <text
+                  x={42}
+                  y={Math.min(zoneCoords.asiaHigh, zoneCoords.asiaLow) - 8}
+                  fill="#818cf8"
+                  fontSize={17}
+                  fontWeight="bold"
+                >
                   ASIA RANGE (${smc.asia_low}–${smc.asia_high})
                 </text>
               </g>
             )}
 
-            {stage >= 2 && zoneCoords.supHigh != null && zoneCoords.supLow != null && (
-              <g>
-                <rect
-                  x={0}
-                  y={Math.min(zoneCoords.supHigh, zoneCoords.supLow)}
-                  width={805 * wipeProgress}
-                  height={Math.max(Math.abs(zoneCoords.supLow - zoneCoords.supHigh), 24)}
-                  fill="rgba(242, 54, 69, 0.22)"
-                  stroke="#f23645"
-                  strokeWidth={2}
-                />
-                <text x={20} y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 8} fill="#f87171" fontSize={19} fontWeight="bold">
-                  SUPPLY / BSL (${smc.supply_low}–${smc.supply_high})
-                </text>
-              </g>
-            )}
+            {stage >= 2 &&
+              zoneCoords.supHigh != null &&
+              zoneCoords.supLow != null && (
+                <g>
+                  <rect
+                    x={0}
+                    y={Math.min(zoneCoords.supHigh, zoneCoords.supLow)}
+                    width={PLOT_WIDTH * wipeProgress}
+                    height={Math.max(
+                      Math.abs(zoneCoords.supLow - zoneCoords.supHigh),
+                      24,
+                    )}
+                    fill="rgba(242, 54, 69, 0.22)"
+                    stroke="#f23645"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x={16}
+                    y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 8}
+                    fill="#f87171"
+                    fontSize={18}
+                    fontWeight="bold"
+                  >
+                    SUPPLY / BSL (${smc.supply_low}–${smc.supply_high})
+                  </text>
+                </g>
+              )}
 
-            {stage >= 3 && zoneCoords.demHigh != null && zoneCoords.demLow != null && (
-              <g>
-                <rect
-                  x={0}
-                  y={Math.min(zoneCoords.demHigh, zoneCoords.demLow)}
-                  width={805 * wipeProgress}
-                  height={Math.max(Math.abs(zoneCoords.demLow - zoneCoords.demHigh), 24)}
-                  fill="rgba(8, 153, 129, 0.22)"
-                  stroke="#089981"
-                  strokeWidth={2}
-                />
-                <text x={20} y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 22} fill="#34d399" fontSize={19} fontWeight="bold">
-                  DEMAND / SSL (${smc.demand_low}–${smc.demand_high})
-                </text>
-              </g>
-            )}
+            {stage >= 3 &&
+              zoneCoords.demHigh != null &&
+              zoneCoords.demLow != null && (
+                <g>
+                  <rect
+                    x={0}
+                    y={Math.min(zoneCoords.demHigh, zoneCoords.demLow)}
+                    width={PLOT_WIDTH * wipeProgress}
+                    height={Math.max(
+                      Math.abs(zoneCoords.demLow - zoneCoords.demHigh),
+                      24,
+                    )}
+                    fill="rgba(8, 153, 129, 0.22)"
+                    stroke="#089981"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x={16}
+                    y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 22}
+                    fill="#34d399"
+                    fontSize={18}
+                    fontWeight="bold"
+                  >
+                    DEMAND / SSL (${smc.demand_low}–${smc.demand_high})
+                  </text>
+                </g>
+              )}
 
-            {stage >= 4 && zoneCoords.watchHigh != null && zoneCoords.watchLow != null && (
-              <g>
-                <rect
-                  x={440}
-                  y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow)}
-                  width={510 * wipeProgress}
-                  height={Math.max(Math.abs(zoneCoords.watchLow - zoneCoords.watchHigh), 28)}
-                  fill="rgba(250, 204, 21, 0.24)"
-                  stroke="#facc15"
-                  strokeWidth={2.5}
-                />
-                <text x={455} y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow) - 8} fill="#facc15" fontSize={20} fontWeight="bold">
-                  🎯 {calloutBadge} (${smc.watch_low}–${smc.watch_high})
-                </text>
-              </g>
-            )}
+            {stage >= 4 &&
+              zoneCoords.watchHigh != null &&
+              zoneCoords.watchLow != null && (
+                <g>
+                  <rect
+                    x={340}
+                    y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow)}
+                    width={425 * wipeProgress}
+                    height={Math.max(
+                      Math.abs(zoneCoords.watchLow - zoneCoords.watchHigh),
+                      28,
+                    )}
+                    fill="rgba(250, 204, 21, 0.24)"
+                    stroke="#facc15"
+                    strokeWidth={2.5}
+                  />
+                  <text
+                    x={352}
+                    y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow) - 8}
+                    fill="#facc15"
+                    fontSize={18}
+                    fontWeight="bold"
+                  >
+                    🎯 {calloutBadge} (${smc.watch_low}–${smc.watch_high})
+                  </text>
+                </g>
+              )}
 
-            {stage >= 5 && zoneCoords.entry != null && zoneCoords.sl != null && zoneCoords.tp != null && (
-              <g>
-                <rect
-                  x={690}
-                  y={Math.min(zoneCoords.entry, zoneCoords.tp)}
-                  width={230 * wipeProgress}
-                  height={Math.max(Math.abs(zoneCoords.tp - zoneCoords.entry), 24)}
-                  fill="rgba(8, 153, 129, 0.30)"
-                  stroke="#089981"
-                  strokeWidth={2}
-                />
-                <rect
-                  x={690}
-                  y={Math.min(zoneCoords.entry, zoneCoords.sl)}
-                  width={230 * wipeProgress}
-                  height={Math.max(Math.abs(zoneCoords.sl - zoneCoords.entry), 18)}
-                  fill="rgba(242, 54, 69, 0.30)"
-                  stroke="#f23645"
-                  strokeWidth={2}
-                />
-                <rect x={695} y={zoneCoords.entry - 18} width={220} height={36} rx={8} fill="#1e293b" stroke="#38bdf8" strokeWidth={2} />
-                <text x={805} y={zoneCoords.entry + 6} textAnchor="middle" fill="#ffffff" fontSize={18} fontWeight="bold">
-                  {smc.trade_setup?.direction} • 1:{smc.trade_setup?.rr} R:R
-                </text>
-              </g>
-            )}
+            {stage >= 5 &&
+              zoneCoords.entry != null &&
+              zoneCoords.sl != null &&
+              zoneCoords.tp != null && (
+                <g>
+                  <rect
+                    x={555}
+                    y={Math.min(zoneCoords.entry, zoneCoords.tp)}
+                    width={205 * wipeProgress}
+                    height={Math.max(
+                      Math.abs(zoneCoords.tp - zoneCoords.entry),
+                      24,
+                    )}
+                    fill="rgba(8, 153, 129, 0.30)"
+                    stroke="#089981"
+                    strokeWidth={2}
+                  />
+                  <rect
+                    x={555}
+                    y={Math.min(zoneCoords.entry, zoneCoords.sl)}
+                    width={205 * wipeProgress}
+                    height={Math.max(
+                      Math.abs(zoneCoords.sl - zoneCoords.entry),
+                      18,
+                    )}
+                    fill="rgba(242, 54, 69, 0.30)"
+                    stroke="#f23645"
+                    strokeWidth={2}
+                  />
+                  <rect
+                    x={560}
+                    y={zoneCoords.entry - 17}
+                    width={195}
+                    height={34}
+                    rx={8}
+                    fill="#1e293b"
+                    stroke="#38bdf8"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x={657}
+                    y={zoneCoords.entry + 6}
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    fontSize={17}
+                    fontWeight="bold"
+                  >
+                    {smc.trade_setup?.direction} • 1:{smc.trade_setup?.rr} R:R
+                  </text>
+                </g>
+              )}
 
-            <line x1={0} y1={cursorY} x2={805} y2={cursorY} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
-            <line x1={cursorX} y1={0} x2={cursorX} y2={920} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
+            <line
+              x1={0}
+              y1={cursorY}
+              x2={PLOT_WIDTH}
+              y2={cursorY}
+              stroke="rgba(255,255,255,0.22)"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1={cursorX}
+              y1={0}
+              x2={cursorX}
+              y2={CHART_HEIGHT}
+              stroke="rgba(255,255,255,0.22)"
+              strokeDasharray="4 4"
+            />
             <polygon
               points={`${cursorX},${cursorY} ${cursorX},${cursorY + 26} ${cursorX + 8},${cursorY + 20} ${cursorX + 18},${cursorY + 18}`}
               fill="#ffffff"
@@ -360,35 +523,69 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </div>
       </div>
 
-      <div style={{ position: 'absolute', top: 1226, left: 24, width: 900, height: 8, backgroundColor: '#1e222d', borderRadius: 4 }}>
-        <div style={{ width: `${Math.min(100, (t / durationSec) * 100)}%`, height: '100%', backgroundColor: '#facc15', borderRadius: 4 }} />
+      {/* Progress Bar */}
+      <div
+        style={{
+          position: "absolute",
+          top: 1226,
+          left: SAFE_LEFT,
+          width: SAFE_WIDTH,
+          height: 8,
+          backgroundColor: "#1e222d",
+          borderRadius: 4,
+        }}
+      >
+        <div
+          style={{
+            width: `${Math.min(100, (t / durationSec) * 100)}%`,
+            height: "100%",
+            backgroundColor: "#facc15",
+            borderRadius: 4,
+          }}
+        />
       </div>
 
+      {/* Bold High-Contrast Subtitles (Centered inside Mobile Safe Zone) */}
       {currentChunk.length > 0 && (
-        <div style={{ position: 'absolute', top: 1252, left: 24, width: 900, display: 'flex', justifyContent: 'center', zIndex: 15 }}>
+        <div
+          style={{
+            position: "absolute",
+            top: 1258,
+            left: SAFE_LEFT,
+            width: SAFE_WIDTH,
+            display: "flex",
+            justifyContent: "center",
+            zIndex: 15,
+          }}
+        >
           <div
             style={{
-              backgroundColor: 'rgba(10, 14, 23, 0.96)',
-              border: '3px solid #facc15',
-              borderRadius: 18,
-              padding: '14px 30px',
-              display: 'flex',
-              gap: 16,
-              flexWrap: 'wrap',
-              justifyContent: 'center',
+              backgroundColor: "rgba(10, 14, 23, 0.97)",
+              border: "3px solid #facc15",
+              borderRadius: 20,
+              padding: "16px 32px",
+              display: "flex",
+              gap: 18,
+              flexWrap: "wrap",
+              justifyContent: "center",
+              boxShadow: "0 10px 28px rgba(0, 0, 0, 0.65)",
             }}
           >
             {currentChunk.map((w, idx) => {
-              const active = t >= w.start && t <= w.end + 0.1;
-              const pop = spring({ frame: frame - w.start * fps, fps, config: { damping: 14 } });
+              const active = t >= w.start && t <= w.end + 0.12;
+              const pop = spring({
+                frame: frame - w.start * fps,
+                fps,
+                config: { damping: 14 },
+              });
               return (
                 <span
                   key={idx}
                   style={{
-                    fontSize: 46,
+                    fontSize: 52,
                     fontWeight: 900,
-                    color: active ? '#facc15' : '#ffffff',
-                    transform: active ? `scale(${1 + pop * 0.06})` : 'scale(1)',
+                    color: active ? "#facc15" : "#ffffff",
+                    transform: active ? `scale(${1 + pop * 0.06})` : "scale(1)",
                   }}
                 >
                   {w.word.toUpperCase()}

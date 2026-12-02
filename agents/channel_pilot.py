@@ -1,7 +1,9 @@
+import html
+import json
 import os
 import re
 import sys
-import json
+
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -17,12 +19,33 @@ def _tg_url(method):
     clean_tok = re.sub(r"[\r\n\t\"']", "", TELEGRAM_BOT_TOKEN).strip()
     clean_tok = re.sub(r"^(?:https?://)?[^/]+/bot", "", clean_tok)
     clean_tok = re.sub(r"^bot(?=\d+:)", "", clean_tok)
-    return f"https://api.telegram.org/bot{clean_tok}/{method}"
+    return f"https://telegram.org{clean_tok}/{method}"
+
+
+def _sanitize_telegram_html(text):
+    """Escape raw <, >, & while keeping safe Telegram HTML tags intact."""
+    text = str(text or "")
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
+    placeholders = []
+
+    def _stash(match):
+        placeholders.append(match.group(0))
+        return f"__TG_TAG_{len(placeholders) - 1}__"
+
+    tag_pattern = re.compile(
+        r"</?(?:b|strong|i|em|u|ins|s|strike|del|code|pre)\b[^>]*>|<a\s+href=['\"][^'\"]+['\"]>|</a>",
+        re.IGNORECASE,
+    )
+    stashed = tag_pattern.sub(_stash, text)
+    escaped = html.escape(stashed, quote=False)
+    for idx, tag in enumerate(placeholders):
+        escaped = escaped.replace(f"__TG_TAG_{idx}__", tag)
+    return escaped
 
 
 def _clip_html(text, limit=1020):
-    """Trim HTML captions without cutting a tag in half (Telegram returns 400 otherwise)."""
-    text = str(text or "")
+    """Sanitize and trim HTML captions without cutting a tag in half."""
+    text = _sanitize_telegram_html(text)
     if len(text) <= limit:
         return text
     cut = text[:limit]
@@ -41,24 +64,34 @@ def _send_telegram(method, data, files=None, timeout=30):
     response.raise_for_status()
     payload = response.json()
     if not payload.get("ok"):
-        raise RuntimeError(f"Telegram {method} failed: {payload.get('description', 'unknown API error')}")
+        raise RuntimeError(
+            f"Telegram {method} failed: {payload.get('description', 'unknown API error')}"
+        )
     return payload
 
 
-def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previous_results=None):
+def post_channel_update(
+    video_path, chart_path, analysis_data, yt_url="", previous_results=None
+):
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print("⚠️ Telegram credentials missing; skipping ChannelPilot.")
         return None
 
     smc = analysis_data.get("smc", {})
     brain = analysis_data.get("gold_brain", {})
-    session = analysis_data.get("session", "XAUUSD Update")
+    session = html.escape(str(analysis_data.get("session", "XAUUSD Update")))
     is_weekend = analysis_data.get("is_weekend", False)
 
-    yt_line = f"\n🎬 <b>Watch HD Breakdown:</b> <a href='{yt_url}'>YouTube Shorts</a>" if yt_url else ""
+    safe_yt_url = html.escape(yt_url, quote=True) if yt_url else ""
+    yt_line = (
+        f"\n🎬 <b>Watch HD Breakdown:</b> <a href='{safe_yt_url}'>YouTube Shorts</a>"
+        if safe_yt_url
+        else ""
+    )
+    news_warn = str(brain.get("news_risk_warning") or "")
     news_line = (
-        f"\n⚠️ <i>{brain['news_risk_warning']}</i>"
-        if brain.get("news_risk_warning") and brain["news_risk_warning"] != "Clear macro window"
+        f"\n⚠️ <i>{html.escape(news_warn)}</i>"
+        if news_warn and news_warn != "Clear macro window"
         else ""
     )
 
@@ -70,11 +103,17 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
             f"📌 <i>Prepare your charts before Monday's Asian session open.</i>"
         )
     else:
+        bias_txt = html.escape(
+            str(brain.get("institutional_bias", smc.get("bias_label", "")))
+        )
+        catalyst_txt = html.escape(
+            str(brain.get("top_catalyst", "Technical liquidity rotation"))
+        )
         caption = (
             f"🟡 <b>FR6FX {session.upper()} — XAUUSD DESK</b>\n\n"
             f"💰 <b>Spot Gold:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)\n"
-            f"🧭 <b>Institutional Bias:</b> {brain.get('institutional_bias', smc.get('bias_label'))}\n"
-            f"📰 <b>Macro Catalyst:</b> {brain.get('top_catalyst', 'Technical liquidity rotation')}\n\n"
+            f"🧭 <b>Institutional Bias:</b> {bias_txt}\n"
+            f"📰 <b>Macro Catalyst:</b> {catalyst_txt}\n\n"
             f"{analysis_data.get('telegram_caption', '')}\n"
             f"{news_line}"
             f"{yt_line}"
@@ -82,7 +121,8 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
 
     previous_actions = (
         previous_results.get("actions", {})
-        if isinstance(previous_results, dict) and isinstance(previous_results.get("actions"), dict)
+        if isinstance(previous_results, dict)
+        and isinstance(previous_results.get("actions"), dict)
         else {}
     )
     actions = {}
@@ -96,11 +136,18 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
                 with open(chart_path, "rb") as img:
                     response = _send_telegram(
                         "sendPhoto",
-                        {"chat_id": TELEGRAM_CHAT_ID, "caption": _clip_html(caption), "parse_mode": "HTML"},
+                        {
+                            "chat_id": TELEGRAM_CHAT_ID,
+                            "caption": _clip_html(caption),
+                            "parse_mode": "HTML",
+                        },
                         files={"photo": img},
                         timeout=30,
                     )
-                actions["photo"] = {"status": "OK", "message_id": response.get("result", {}).get("message_id")}
+                actions["photo"] = {
+                    "status": "OK",
+                    "message_id": response.get("result", {}).get("message_id"),
+                }
                 print("✅ ChannelPilot posted annotated chart photo.")
             except Exception as e:
                 actions["photo"] = {"status": "ERROR", "detail": scrub_secrets(str(e))}
@@ -115,19 +162,25 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
             actions["video"] = previous
         else:
             try:
+                hook_txt = html.escape(
+                    str(analysis_data.get("hook_headline", "XAUUSD Reel"))
+                )
                 with open(video_path, "rb") as vid:
                     response = _send_telegram(
                         "sendVideo",
                         {
                             "chat_id": TELEGRAM_CHAT_ID,
-                            "caption": _clip_html(f"🎥 <b>{analysis_data.get('hook_headline', 'XAUUSD Reel')}</b>{yt_line}"),
+                            "caption": _clip_html(f"🎥 <b>{hook_txt}</b>{yt_line}"),
                             "parse_mode": "HTML",
                             "supports_streaming": True,
                         },
                         files={"video": vid},
                         timeout=60,
                     )
-                actions["video"] = {"status": "OK", "message_id": response.get("result", {}).get("message_id")}
+                actions["video"] = {
+                    "status": "OK",
+                    "message_id": response.get("result", {}).get("message_id"),
+                }
                 print("✅ ChannelPilot posted Reel video.")
             except Exception as e:
                 actions["video"] = {"status": "ERROR", "detail": scrub_secrets(str(e))}
@@ -147,16 +200,21 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
                     {
                         "chat_id": TELEGRAM_CHAT_ID,
                         "question": f"📊 FR6FX Community Poll: What is your XAUUSD bias for Monday's Open (Gold @ ${smc.get('live_price')})?",
-                        "options": json.dumps([
-                            "🟢 Bullish (Sweep Lows & Rally)",
-                            "🔴 Bearish (Reject Supply & Drop)",
-                            "⏳ Waiting for London Killzone",
-                        ]),
+                        "options": json.dumps(
+                            [
+                                "🟢 Bullish (Sweep Lows & Rally)",
+                                "🔴 Bearish (Reject Supply & Drop)",
+                                "⏳ Waiting for London Killzone",
+                            ]
+                        ),
                         "is_anonymous": True,
                     },
                     timeout=15,
                 )
-                actions["poll"] = {"status": "OK", "message_id": response.get("result", {}).get("message_id")}
+                actions["poll"] = {
+                    "status": "OK",
+                    "message_id": response.get("result", {}).get("message_id"),
+                }
                 print("📊 ChannelPilot posted weekend community poll!")
             except Exception as e:
                 actions["poll"] = {"status": "ERROR", "detail": scrub_secrets(str(e))}
@@ -164,4 +222,7 @@ def post_channel_update(video_path, chart_path, analysis_data, yt_url="", previo
 
     failed = any(action.get("status") == "ERROR" for action in actions.values())
     succeeded = any(action.get("status") == "OK" for action in actions.values())
-    return {"status": "ERROR" if failed else ("OK" if succeeded else "SKIPPED"), "actions": actions}
+    return {
+        "status": "ERROR" if failed else ("OK" if succeeded else "SKIPPED"),
+        "actions": actions,
+    }

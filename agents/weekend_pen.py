@@ -1,13 +1,16 @@
+import json
 import os
 import re
-import json
-from datetime import datetime, timezone
+import sys
+from datetime import UTC, datetime
+
 from google import genai
 
-from config import load_env, generate_ai_json
-from smc_engine import get_smc_market_data
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from agents.gold_brain import retrieve_trained_rules
 from agents.reach_boost import run_reach_boost
+from config import generate_ai_json, load_env
+from smc_engine import get_smc_market_data
 
 load_env()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -87,7 +90,11 @@ def run_weekend_pen():
     if os.path.exists("data/weekend_trends.json"):
         try:
             with open("data/weekend_trends.json", "r", encoding="utf-8") as f:
-                trends = json.load(f)
+                raw_trends = json.load(f)
+            if isinstance(raw_trends, dict):
+                trends = raw_trends.get("topics") or []
+            elif isinstance(raw_trends, list):
+                trends = raw_trends
         except Exception as e:
             print(f"⚠️ Weekend trend data could not be read: {type(e).__name__}")
             trends = []
@@ -99,18 +106,24 @@ def run_weekend_pen():
     sup_high = round(float(smc.get("supply_high", gold_int + 11)))
     dem_low = round(float(smc.get("demand_low", gold_int - 12)))
     dem_high = round(float(smc.get("demand_high", gold_int - 3)))
-    dxy_bid = smc.get("dxy_bid", "N/A")
+    dxy_bid = smc.get("dxy_now", "N/A")
     bias = smc.get("bias_label", "NEUTRAL")
 
     queue = []
     for idx, bp in enumerate(SLOT_BLUEPRINTS):
-        trend_topic = trends[idx]["topic"] if idx < len(trends) and isinstance(trends[idx], dict) else bp["theme"]
+        trend_topic = (
+            trends[idx]["topic"]
+            if idx < len(trends)
+            and isinstance(trends[idx], dict)
+            and trends[idx].get("topic")
+            else bp["theme"]
+        )
 
         prompt = f"""You are WeekendPen, Senior Institutional XAUUSD Educator & Quantitative Analyst at FR6FX.
-This is NOT a normal daily signal video?it is a deep, high-retention Weekend Masterclass Reel ({bp['session_label']}).
+This is NOT a normal daily signal video—it is a deep, high-retention Weekend Masterclass Reel ({bp["session_label"]}).
 
-Blueprint Theme: {bp['theme']}
-Editorial Angle: {bp['angle']}
+Blueprint Theme: {bp["theme"]}
+Editorial Angle: {bp["angle"]}
 Trending Topic Hook: {trend_topic}
 
 Current XAUUSD & Macro Context (use whole numbers ONLY, NO dollar signs or decimals in voiceover_script):
@@ -120,7 +133,7 @@ Current XAUUSD & Macro Context (use whole numbers ONLY, NO dollar signs or decim
 - Asia Liquidity Range: {asia_low} to {asia_high}
 - Key Supply / Bearish OB: {sup_low} to {sup_high}
 - Key Demand / Bullish OB: {dem_low} to {dem_high}
-- FR6FX Knowledge Playbook Rules: {rules or 'Wait for M15/M5 liquidity sweep + displacement + FVG retest before execution.'}
+- FR6FX Knowledge Playbook Rules: {rules or "Wait for M15/M5 liquidity sweep + displacement + FVG retest before execution."}
 
 Write a thorough, authoritative 40-second educational Reel script following this 4-step teaching arc:
 1. Hook (0-5s): Pattern-interrupt opening exposing a specific institutional concept or trap.
@@ -135,7 +148,9 @@ Return ONLY valid JSON with exact keys:
   "telegram_caption": "Rich educational Telegram HTML summary with <b> headings, bullet points, key levels, and risk disclaimer"
 }}"""
 
-        ai_pkg, model_used, _ = generate_ai_json(prompt, temperature=0.45, agent_name=f"WeekendPen-Slot{bp['slot']}")
+        ai_pkg, model_used, _ = generate_ai_json(
+            prompt, temperature=0.45, agent_name=f"WeekendPen-Slot{bp['slot']}"
+        )
 
         if not isinstance(ai_pkg, dict) or not ai_pkg.get("voiceover_script"):
             ai_pkg = {
@@ -149,12 +164,12 @@ Return ONLY valid JSON with exact keys:
                     f"with strict invalidation. Save this masterclass for Monday's session and join our free Telegram desk in bio."
                 ),
                 "telegram_caption": (
-                    f"?? <b>FR6FX WEEKEND MASTERCLASS ? {bp['theme']}</b>\n\n"
-                    f"? <b>Gold Reference:</b> ${gold_int} | <b>DXY:</b> {dxy_bid}\n"
-                    f"? <b>Asia Liquidity Pool:</b> ${asia_low} ? ${asia_high}\n"
-                    f"? <b>Institutional Supply:</b> ${sup_low} ? ${sup_high}\n"
-                    f"? <b>Institutional Demand:</b> ${dem_low} ? ${dem_high}\n\n"
-                    f"?? <i>Save this playbook before Monday's London open. Educational analysis only.</i>"
+                    f"📚 <b>FR6FX WEEKEND MASTERCLASS — {bp['theme']}</b>\n\n"
+                    f"• <b>Gold Reference:</b> ${gold_int} | <b>DXY:</b> {dxy_bid}\n"
+                    f"• <b>Asia Liquidity Pool:</b> ${asia_low} – ${asia_high}\n"
+                    f"• <b>Institutional Supply:</b> ${sup_low} – ${sup_high}\n"
+                    f"• <b>Institutional Demand:</b> ${dem_low} – ${dem_high}\n\n"
+                    f"📌 <i>Save this playbook before Monday's London open. Educational analysis only.</i>"
                 ),
             }
 
@@ -166,25 +181,31 @@ Return ONLY valid JSON with exact keys:
             live_price=f"${gold_int}",
         )
 
-        queue.append({
-            "slot": bp["slot"],
-            "session_label": bp["session_label"],
-            "theme": bp["theme"],
-            "hook_headline": str(ai_pkg.get("hook_headline", bp["theme"])).upper()[:42],
-            "voiceover_script": _clean_tts_prices(ai_pkg.get("voiceover_script", "")),
-            "telegram_caption": ai_pkg.get("telegram_caption", ""),
-            "chart_focus": bp["chart_focus"],
-            "seo": seo,
-            "used": False,
-            "status": "queued",
-            "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
-        })
+        queue.append(
+            {
+                "slot": bp["slot"],
+                "session_label": bp["session_label"],
+                "theme": bp["theme"],
+                "hook_headline": str(ai_pkg.get("hook_headline", bp["theme"])).upper()[
+                    :42
+                ],
+                "voiceover_script": _clean_tts_prices(
+                    ai_pkg.get("voiceover_script", "")
+                ),
+                "telegram_caption": ai_pkg.get("telegram_caption", ""),
+                "chart_focus": bp["chart_focus"],
+                "seo": seo,
+                "used": False,
+                "status": "queued",
+                "generated_utc": datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S"),
+            }
+        )
 
     os.makedirs("queue", exist_ok=True)
     with open("queue/weekend_reels.json", "w", encoding="utf-8") as f:
         json.dump(queue, f, indent=2)
 
-    print(f"? WeekendPen generated {len(queue)} distinct weekend masterclass Reels!")
+    print(f"✅ WeekendPen generated {len(queue)} distinct weekend masterclass Reels!")
     return queue
 
 
