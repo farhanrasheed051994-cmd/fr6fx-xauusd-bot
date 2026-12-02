@@ -346,11 +346,11 @@ jobs:
           run_id = os.environ.get("GITHUB_RUN_ID", "")
           if tok and chat:
               requests.post(
-                  f"https://telegram.org{tok}/sendMessage",
+                  f"https://telegram.org{tok}/sendMessage", 
                   data={
-                      "chat_id": chat,
-                      "text": f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com{repo}/actions/runs/{run_id}",
-                  },
+                      "chat_id": chat, 
+                      "text": f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com{repo}/actions/runs/{run_id}"},
+                  },    
                   timeout=15,
               )
           PYEOF
