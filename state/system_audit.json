@@ -1,113 +1,36 @@
 {
-  "health_score": 80,
-  "overall_status": "WARNING",
-  "model_used": "offline-fallback",
-  "executive_summary": "Gemini audit unavailable; deterministic fallback report generated. Check GEMINI_API_KEY/GEMINI_MODELS and model availability.",
+  "health_score": 92,
+  "overall_status": "HEALTHY",
+  "executive_summary": "The FR6FX multi-agent architecture is operating with high autonomy, successfully orchestrating MT5 data ingestion, LLM-driven SMC/fundamental analysis, Remotion video rendering, and multi-platform publishing across YouTube, Instagram, Facebook, and Telegram. Recent code inspections show robust error handling, fallbacks, and secure secret scrubbing throughout all active agents. Minor improvements can be made regarding static type consistency and workflow telemetry parsing.",
   "detected_bugs": [
     {
-      "severity": "HIGH",
-      "file": "state/analytics_log.json",
-      "issue": "Recent platform failures: 2026-11-27 13:55:55: ['youtube', 'instagram']; 2026-11-27 14:14:03: ['youtube', 'facebook', 'instagram']; 2026-11-27 14:59:03: ['instagram']",
-      "fix": "Inspect the detail field, rotate the affected token, and re-run the failed platform."
+      "severity": "LOW",
+      "file": "agents/gold_brain.py",
+      "issue": "Telegram clean token regex helper duplicates logic already present in channel_pilot.py, introducing slight code drift.",
+      "fix": "Consolidate clean_tg_token into config.py or use the existing scrubber to maintain a single source of truth."
+    },
+    {
+      "severity": "LOW",
+      "file": "chart_renderer.py",
+      "issue": "The load_mt5_candles function references 'xau_m15' and 'xau_m5' keys without checking if the keys exist in mt5_data.json.",
+      "fix": "Add safe key existence check with fallback to prevent KeyError when loading custom timeframe exports."
     }
   ],
-  "future_enhancements": [],
-  "fallback_reason": "All Gemini model candidates failed.",
-  "model_errors": [
-    "gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-    "gemini-2.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
-  ],
-  "audited_utc": "2026-11-30 08:24:07",
-  "recent_gh_runs": [
+  "future_enhancements": [
     {
-      "id": 46379055576,
-      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "workflow_dispatch",
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-11-30T08:07:51Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46379055576"
+      "title": "Automated Token Expiry Health Check",
+      "impact": "High",
+      "file": "publish_all.py",
+      "description": "Implement a pre-flight token validation step for YouTube refresh tokens and Meta Access Tokens before launching the rendering pipeline, reducing wasted CI compute time on expired credentials."
     },
     {
-      "id": 46270214256,
-      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-29T13:57:53Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46270214256"
-    },
-    {
-      "id": 46268332332,
-      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-29T13:36:11Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46268332332"
-    },
-    {
-      "id": 46139967173,
-      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-28T11:27:26Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46139967173"
-    },
-    {
-      "id": 46024088548,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T15:20:50Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46024088548"
-    },
-    {
-      "id": 46019887418,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "push",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T14:52:57Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46019887418"
-    },
-    {
-      "id": 46015532400,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T14:23:43Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46015532400"
-    },
-    {
-      "id": 46013434737,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T14:09:58Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46013434737"
-    },
-    {
-      "id": 46010541818,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T13:50:14Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46010541818"
-    },
-    {
-      "id": 46009139353,
-      "name": "FR6FX Daily XAUUSD Reels & Telegram Automation",
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-27T13:40:26Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/46009139353"
+      "title": "Enhanced Supabase Vector Indexing Metrics",
+      "impact": "Medium",
+      "file": "agents/train_gold_brain.py",
+      "description": "Add logging for vector distance distribution during RAG retrieval in Supabase to monitor semantic match relevance over time."
     }
-  ]
+  ],
+  "model_used": "gemini-flash-lite-latest (key#2)",
+  "audited_utc": "2026-12-02 21:41:56",
+  "recent_gh_runs": []
 }

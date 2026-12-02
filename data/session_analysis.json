@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BULLISH",
-  "confidence_score": 78,
-  "top_catalyst": "No high\u2011impact USD news and a bullish liquidity sweep in the premium zone above $3635",
+  "confidence_score": 85,
+  "top_catalyst": "Gold holds weekly gains for the third straight day supported by strong technical continuation and persistent safe-haven demand.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "The market is currently in a premium liquidity sweep with a bullish CHoCH on H1 and a BOS on M15 confirming institutional buying pressure. Demand order blocks at $3626.29\u2011$3630.83 align with the watch zone, while supply OB sits above $3639, creating a clear upside corridor. A strong DXY (+0.59%) adds a slight bearish drag, but the absence of major USD releases leaves the bullish bias intact. The unmitigated bullish FVG (3625.91\u20113628.37) offers an additional entry catalyst as price retraces.",
-  "execution_plan": "Enter long on M5 only if price retests the watch zone $3626.29\u2011$3630.83 and forms a bullish M5 CHoCH or breaks above the previous BOS level, with a candle closing above $3628.56. Keep SL at $3623.38; invalidate the setup if price closes below $3623.38 before entry confirmation.",
+  "market_narrative": "XAUUSD is displaying strong bullish momentum during the Asian session, holding well above the 50% equilibrium level at $3635.07 despite a slightly firmer DXY at 104.745. The M15 structure shows a clean bullish BOS above $3634.52 following an H1 CHoCH, with price currently trading in a premium. Institutional attention shifts toward the unmitigated bullish FVG and Demand OB watch zone between $3626.29 and $3630.83 for a potential retracement entry.",
+  "execution_plan": "Wait for a corrective pullback into the Watch Zone ($3626.29-$3630.83). Look for a standard FR6FX M5 liquidity sweep of the Asian session low or internal lows, followed by an M5 CHoCH confirmation. Enter LONG around $3628.56, placing a strict Stop Loss at $3623.38 (below invalidation), targeting a primary Take Profit at $3641.51 near the Supply OB for a 1:2.5 risk-to-reward ratio.",
   "alert_worthy": true,
-  "private_alert_html": "<b>Gold LONG Setup</b><br>Watch Zone: $3626.29\u2011$3630.83<br>Entry: $3628.56 (M5 bullish CHoCH/BOS)<br>SL: $3623.38<br>TP: $3641.51 (R:R 1:2.5)<br>Bias: BULLISH \u2013 No high\u2011impact news",
-  "model_used": "groq/openai/gpt-oss-120b (key#1)"
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: BULLISH SETUP</b><br><b>Asset:</b> XAUUSD | $3636.66<br><b>Bias:</b> BULLISH (Score: 85/100)<br><b>Watch Zone:</b> $3626.29 - $3630.83<br><b>Setup:</b> LONG Entry $3628.56 | SL $3623.38 | TP $3641.51 (1:2.5)<br><b>Plan:</b> Await M5 liquidity sweep & CHoCH inside demand zone.",
+  "model_used": "gemini-flash-lite-latest (key#1)"
 }
