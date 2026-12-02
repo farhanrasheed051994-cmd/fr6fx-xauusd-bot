@@ -16,7 +16,7 @@ except Exception:
         raw = os.environ.get("GEMINI_MODELS", "").strip()
         if raw:
             return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+        return list(default or ["gemini-3.8-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -36,8 +36,8 @@ def fetch_reddit_trading_hot():
                     title = c.get("data", {}).get("title", "").strip()
                     if title:
                         posts.append(f"[r/{sub}] {title}")
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️ Reddit fetch failed for r/{sub}: {type(e).__name__}")
     return posts
 
 
@@ -61,8 +61,8 @@ def fetch_weekly_gold_news():
                         items.append(title)
                         if len(items) >= 6:
                             return items
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️ Weekly gold news fetch failed: {type(e).__name__}")
     return items
 
 def run_trend_radar():

@@ -16,7 +16,7 @@ except Exception:
         raw = os.environ.get("GEMINI_MODELS", "").strip()
         if raw:
             return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+        return list(default or ["gemini-3.8-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -33,8 +33,8 @@ def fetch_google_trending_gold_queries():
                 data = resp.json()
                 if isinstance(data, list) and len(data) > 1:
                     queries.extend(data.pop(1)[:3])
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️ Google Autocomplete fetch failed for seed {seed!r}: {type(e).__name__}")
     return list(dict.fromkeys(queries))[:8]
 
 def run_reach_boost(topic_title, session_name, bias_label, catalyst, live_price=""):

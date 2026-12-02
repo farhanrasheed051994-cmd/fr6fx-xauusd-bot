@@ -9,16 +9,9 @@ from google import genai
 from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-try:
-    from config import load_env, get_gemini_model_candidates, generate_ai_json
+from config import load_env, get_gemini_model_candidates, generate_ai_json, scrub_secrets
 
-    load_env()
-except Exception:
-    def get_gemini_model_candidates(default=None):
-        raw = os.environ.get("GEMINI_MODELS", "").strip()
-        if raw:
-            return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+load_env()
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/").removesuffix("/rest/v1")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
@@ -67,7 +60,7 @@ def fetch_usd_economic_calendar():
                     f"(Forecast: {forecast}, Prev: {previous})"
                 )
     except Exception as e:
-        pass
+        print("⚠️ Economic calendar fetch failed:", scrub_secrets(str(e)))
     return events[:6]
 
 
@@ -86,7 +79,7 @@ def fetch_gold_macro_headlines():
                 if title:
                     headlines.append(title)
     except Exception as e:
-        pass
+        print("⚠️ Macro headline fetch failed:", scrub_secrets(str(e)))
     return headlines
 
 
@@ -116,8 +109,9 @@ def retrieve_trained_rules(client, query_text, top_k=4):
         if resp.status_code == 200:
             rows = resp.json()
             return [f"[{r.get('title', 'Rule')}]: {r.get('content', '')}" for r in rows]
+        print(f"⚠️ Supabase RAG lookup returned HTTP {resp.status_code}: {resp.text[:180]}")
     except Exception as e:
-        pass
+        print("⚠️ Supabase RAG lookup failed:", scrub_secrets(str(e)))
     return []
 def check_duplicate_alert(bias, key_level):
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -130,8 +124,8 @@ def check_duplicate_alert(bias, key_level):
             last = resp.json()[0]
             if last.get("bias") == bias and last.get("key_level") == key_level:
                 return True
-    except Exception:
-        pass
+    except Exception as e:
+        print("⚠️ Duplicate-alert lookup failed:", scrub_secrets(str(e)))
     return False
 
 
@@ -152,8 +146,8 @@ def log_alert_to_supabase(session, bias, key_level, summary):
             json={"session": session, "bias": bias, "key_level": key_level, "summary": summary},
             timeout=10,
         )
-    except Exception:
-        pass
+    except Exception as e:
+        print("⚠️ Supabase alert logging failed:", scrub_secrets(str(e)))
 
 
 def _telegram_safe_html(text):
@@ -180,7 +174,7 @@ def send_private_copilot_alert(text):
             timeout=15,
         )
     except Exception as e:
-        pass
+        print("⚠️ Private Telegram alert failed:", scrub_secrets(str(e)))
 
 
 def run_gold_brain(smc, session_name, monitor_only=False):
@@ -238,12 +232,11 @@ Return ONLY valid JSON:
 }}
 """
 
-    analysis = None
     model_used = None
     model_errors = []
-    brain, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="GoldBrain")
+    analysis, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="GoldBrain")
 
-    if not analysis:
+    if not isinstance(analysis, dict) or not analysis:
         first_event = calendar_events[0] if calendar_events else "Technical liquidity rotation around Asia range & DXY flow"
         first_warn = calendar_events[0] if calendar_events else "Clear macro window"
         analysis = {

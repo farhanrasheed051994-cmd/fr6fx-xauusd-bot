@@ -15,7 +15,7 @@ except Exception:
         raw = os.environ.get("GEMINI_MODELS", "").strip()
         if raw:
             return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+        return list(default or ["gemini-3.8-flash"])
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
@@ -25,8 +25,8 @@ def load_winning_hook():
         try:
             with open("state/winning_hooks.json", "r", encoding="utf-8") as f:
                 return json.load(f).get("best_hook_formula", "Question Hook + Live Liquidity Level")
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️ Winning hook data could not be read: {type(e).__name__}")
     return "Question Hook + Live Liquidity Level"
 
 
@@ -90,12 +90,11 @@ Return ONLY valid JSON:
 }}
 """
 
-    result = None
     model_used = None
     model_errors = []
-    script_pkg, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="ChartDirector")
+    result, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="ChartDirector")
 
-    if not result:
+    if not isinstance(result, dict) or not result:
         result = {
             "hook_headline": f"GOLD {session_name.upper()} TRAP",
             "voiceover_script": (

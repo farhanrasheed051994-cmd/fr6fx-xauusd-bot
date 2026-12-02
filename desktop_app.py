@@ -24,9 +24,17 @@ def load_json(path, default):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Could not load {path}: {type(e).__name__}")
     return default
+
+
+def _as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _dict_items(value):
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
 # Sidebar: Admin Controls & Local API Keys
@@ -125,10 +133,10 @@ with st.sidebar.expander("🔑 Local Admin Keys (.env)"):
 # Header: Operational Health Metrics Only
 st.title("🛡️ FR6FX Operations & Assistant Developer Console")
 
-audit = load_json("state/system_audit.json", {})
-last_run = load_json("state/last_run.json", {})
-weekend_q = load_json("queue/weekend_reels.json", [])
-platforms = last_run.get("platforms", {})
+audit = _as_dict(load_json("state/system_audit.json", {}))
+last_run = _as_dict(load_json("state/last_run.json", {}))
+weekend_q = _dict_items(load_json("queue/weekend_reels.json", []))
+platforms = _as_dict(last_run.get("platforms"))
 ok_count = sum(1 for v in platforms.values() if isinstance(v, dict) and v.get("status") == "OK")
 
 c1, c2, c3, c4 = st.columns(4)
@@ -197,7 +205,7 @@ with tab_ops:
 
     st.divider()
     st.subheader("3. Recent GitHub Actions Execution Log")
-    gh_runs = audit.get("recent_gh_runs", [])
+    gh_runs = _dict_items(audit.get("recent_gh_runs"))
     if gh_runs:
         st.dataframe(pd.DataFrame(gh_runs), use_container_width=True)
     else:
@@ -208,7 +216,7 @@ with tab_audit:
     st.info(audit.get("executive_summary", "No audit report yet."))
 
     st.markdown("### 🚨 Detected Bugs & Misconfigurations")
-    bugs = audit.get("detected_bugs", [])
+    bugs = _dict_items(audit.get("detected_bugs"))
     if not bugs:
         st.success("Zero bugs detected across your codebase and workflow logs!")
     for b in bugs:
@@ -216,7 +224,7 @@ with tab_audit:
             st.markdown(f"**Recommended Fix:**\n```text\n{b.get('fix')}\n```")
 
     st.markdown("### 🚀 Recommended Future Enhancements")
-    for enh in audit.get("future_enhancements", []):
+    for enh in _dict_items(audit.get("future_enhancements")):
         with st.expander(f"[{enh.get('impact')} Impact] {enh.get('title')} ({enh.get('file', 'System')})"):
             st.write(enh.get("description"))
 

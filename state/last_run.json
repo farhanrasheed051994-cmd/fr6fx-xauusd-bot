@@ -12,5 +12,28 @@
     "tp": 3625.6,
     "rr": 3.6
   },
-  "platforms": "{'youtube': {'status': 'OK', 'video_id': 'CaQ2TQmppi8', 'url': 'https://www.youtube.com/watch?v=CaQ2TQmppi8'}, 'instagram': {'status': 'OK', 'media_id': '18106437188633443'}, 'facebook': {'status': 'OK', 'video_id': '1915067716522767', 'detail': {'success': True, 'message': 'Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.', 'post_id': '122138347515400356'}}, 'telegram': {'status': 'OK', 'detail': ''}}"
+  "platforms": {
+    "youtube": {
+      "status": "OK",
+      "video_id": "CaQ2TQmppi8",
+      "url": "https://www.youtube.com/watch?v=CaQ2TQmppi8"
+    },
+    "instagram": {
+      "status": "OK",
+      "media_id": "18106437188633443"
+    },
+    "facebook": {
+      "status": "OK",
+      "video_id": "1915067716522767",
+      "detail": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122138347515400356"
+      }
+    },
+    "telegram": {
+      "status": "OK",
+      "detail": ""
+    }
+  }
 }

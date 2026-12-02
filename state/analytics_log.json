@@ -16,7 +16,7 @@
     "platforms": {
       "telegram": {
         "status": "ERROR",
-        "detail": "Failed to parse: 'telegram.org8809027889:AAEHkMykPsjAznIFr5g7HMUWbPe8DkVFsUg' is not a valid host or port"
+        "detail": "Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port"
       },
       "youtube": {
         "status": "ERROR",
@@ -49,7 +49,7 @@
     "platforms": {
       "telegram": {
         "status": "ERROR",
-        "detail": "Failed to parse: 'telegram.org8809027889:AAEHkMykPsjAznIFr5g7HMUWbPe8DkVFsUg' is not a valid host or port"
+        "detail": "Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port"
       },
       "youtube": {
         "status": "ERROR",

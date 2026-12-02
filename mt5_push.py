@@ -113,20 +113,13 @@ def notify_local_n8n(payload, status="OK", error_msg=""):
             "m5_1h_delta": h1_move,
         }
         requests.post(N8N_WEBHOOK_URL, json=event, timeout=2)
-    except Exception:
-        # Never block Git push if local n8n is offline
-        pass
+    except Exception as e:
+        # Never block Git push if local n8n is offline.
+        print(f"⚠️ Local n8n notification failed: {type(e).__name__}")
 
 
 def git_sync_and_push(commit_msg):
     os.chdir(REPO_DIR)
-    lock_file = os.path.join(REPO_DIR, ".git", "index.lock")
-    if os.path.exists(lock_file) and (time.time() - os.path.getmtime(lock_file)) > 120:
-        try:
-            os.remove(lock_file)
-            print("?? Removed stale .git/index.lock")
-        except Exception:
-            pass
     subprocess.run(["git", "add", "data/mt5_data.json"], check=True)
 
     diff = subprocess.run(["git", "diff", "--staged", "--quiet"])
@@ -218,8 +211,8 @@ def main():
     finally:
         try:
             _load_mt5().shutdown()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"⚠️ MT5 shutdown failed: {type(e).__name__}")
 
 
 if __name__ == "__main__":

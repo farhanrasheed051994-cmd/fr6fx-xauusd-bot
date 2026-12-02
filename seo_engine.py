@@ -5,12 +5,9 @@ import random
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-try:
-    from config import load_env
+from config import load_env
 
-    load_env()
-except Exception:
-    pass
+load_env()
 
 
 def load_optional_json(path, default):
@@ -18,8 +15,8 @@ def load_optional_json(path, default):
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"⚠️ Optional SEO data could not be loaded from {path}: {type(e).__name__}")
     return default
 
 

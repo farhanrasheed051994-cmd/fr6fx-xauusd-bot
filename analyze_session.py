@@ -35,9 +35,13 @@ def run_weekend_from_queue():
         try:
             with open(queue_path, "r", encoding="utf-8") as f:
                 existing_queue = json.load(f)
-            if not isinstance(existing_queue, list) or not any(not item.get("used") for item in existing_queue):
+            if not isinstance(existing_queue, list) or not any(
+                isinstance(item, dict) and not item.get("used")
+                for item in existing_queue
+            ):
                 needs_prep = True
-        except Exception:
+        except Exception as e:
+            print(f"⚠️ Weekend queue could not be read ({type(e).__name__}); regenerating it.")
             needs_prep = True
 
     if needs_prep:
@@ -53,7 +57,10 @@ def run_weekend_from_queue():
     if not isinstance(queue, list):
         raise ValueError("queue/weekend_reels.json must contain a JSON list")
 
-    next_item = next((item for item in queue if not item.get("used")), None)
+    next_item = next(
+        (item for item in queue if isinstance(item, dict) and not item.get("used")),
+        None,
+    )
     if not next_item:
         raise SystemExit(
             "No unused weekend reels in queue/weekend_reels.json. "
@@ -75,6 +82,7 @@ def run_weekend_from_queue():
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         "smc": smc,
         "weekend_slot": next_item.get("slot"),
+        "previous_platform_results": next_item.get("publish_results", {}),
         "hook_headline": next_item.get("hook_headline", "WEEKEND GOLD RECAP"),
         "voiceover_script": next_item.get("voiceover_script", ""),
         "telegram_caption": next_item.get("telegram_caption", ""),

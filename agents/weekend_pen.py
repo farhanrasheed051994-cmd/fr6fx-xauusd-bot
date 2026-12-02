@@ -2,6 +2,7 @@ import os
 import re
 import json
 from datetime import datetime, timezone
+from google import genai
 
 from config import load_env, generate_ai_json
 from smc_engine import get_smc_market_data
@@ -9,6 +10,7 @@ from agents.gold_brain import retrieve_trained_rules
 from agents.reach_boost import run_reach_boost
 
 load_env()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 SLOT_BLUEPRINTS = [
     {
@@ -74,14 +76,20 @@ def _clean_tts_prices(text):
 
 def run_weekend_pen():
     smc = get_smc_market_data()
-    rules = retrieve_trained_rules("XAUUSD SMC liquidity sweep fair value gap weekly outlook", top_k=4)
+    client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+    rules = retrieve_trained_rules(
+        client,
+        "XAUUSD SMC liquidity sweep fair value gap weekly outlook",
+        top_k=4,
+    )
 
     trends = []
     if os.path.exists("data/weekend_trends.json"):
         try:
             with open("data/weekend_trends.json", "r", encoding="utf-8") as f:
                 trends = json.load(f)
-        except Exception:
+        except Exception as e:
+            print(f"⚠️ Weekend trend data could not be read: {type(e).__name__}")
             trends = []
 
     gold_int = round(float(smc.get("live_price", 3640)))

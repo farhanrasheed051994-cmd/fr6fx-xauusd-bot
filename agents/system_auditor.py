@@ -1,4 +1,4 @@
-from config import generate_ai_json
+from config import generate_ai_json, scrub_secrets
 import os
 import re
 import glob
@@ -40,8 +40,8 @@ def _clean_repo(raw):
         m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?$", url)
         if m:
             return m.group(1)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"Git remote could not be resolved: {type(e).__name__}")
     return ""
 
 def _get_keys():
@@ -59,7 +59,7 @@ def _gemini_model_candidates(default=None):
         candidates = [m.strip() for m in raw.split(",") if m.strip()]
         if candidates:
             return candidates
-    return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+    return list(default or ["gemini-3.8-flash"])
 
 
 def get_project_codebase_digest(max_chars_per_file=12000):
@@ -120,7 +120,7 @@ def fetch_recent_gh_runs(limit=10):
         else:
             print(f"GitHub API returned HTTP {resp.status_code}: {resp.text[:160]}")
     except Exception as e:
-        pass
+        print(f"GitHub Actions lookup failed: {scrub_secrets(str(e))}")
     return []
 
 
@@ -219,12 +219,10 @@ Return ONLY valid JSON:
 }}
 """
 
-    audit = None
     model_errors = []
     report, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="SystemAuditor")
+    audit = report if isinstance(report, dict) else None
 
-    if not isinstance(audit, dict):
-        audit = None
     if not audit:
         audit = {
             "health_score": 80,
@@ -237,6 +235,8 @@ Return ONLY valid JSON:
         if model_errors:
             audit["fallback_reason"] = "All Gemini model candidates failed."
             audit["model_errors"] = model_errors[:5]
+    else:
+        audit.setdefault("model_used", model_used or "offline-fallback")
 
     # Append fallback diagnostics instead of overwriting the model's findings.
     if not audit.get("detected_bugs"):
@@ -267,7 +267,7 @@ Return ONLY valid JSON:
 
     os.makedirs("state", exist_ok=True)
     with open("state/system_audit.json", "w", encoding="utf-8") as f:
-        json.dump(audit, f, indent=2)
+        json.dump(scrub_secrets(audit), f, indent=2)
 
     return audit
 
@@ -308,7 +308,7 @@ USER REQUEST:
 
     last_err = "Unknown error"
     for model_name in _gemini_model_candidates(
-        ["gemini-3.8-flash", "gemini-2.5-flash"]
+        ["gemini-3.8-flash"]
     ):
         try:
             resp = client.models.generate_content(model=model_name, contents=prompt)

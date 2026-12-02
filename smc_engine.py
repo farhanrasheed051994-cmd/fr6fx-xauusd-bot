@@ -6,12 +6,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-try:
-    from config import load_env
+from config import load_env
 
-    load_env()
-except Exception:
-    pass
+load_env()
 
 MT5_DATA_PATH = os.path.join("data", "mt5_data.json")
 

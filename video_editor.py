@@ -11,12 +11,9 @@ from faster_whisper import WhisperModel
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-try:
-    from config import load_env
+from config import load_env
 
-    load_env()
-except Exception:
-    pass
+load_env()
 
 from chart_renderer import build_progressive_chart_stages
 

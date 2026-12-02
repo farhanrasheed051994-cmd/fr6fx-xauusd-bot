@@ -4,6 +4,7 @@ import json
 import time
 import shutil
 import subprocess
+import html
 from datetime import datetime, timezone
 import requests
 from google.oauth2.credentials import Credentials
@@ -34,7 +35,7 @@ def safe_json(resp, label):
     try:
         return resp.json()
     except Exception:
-        print(f"❌ {label} Non-JSON Response (HTTP {resp.status_code}): {resp.text[:300]}")
+        print(f"❌ {label} Non-JSON Response (HTTP {resp.status_code}): {scrub_secrets(resp.text[:300])}")
         return {}
 
 
@@ -152,8 +153,8 @@ def create_temp_public_url(video_path, release_tag):
                     url = str(asset.get("url", ""))
                     if url.startswith("https://"):
                         return url
-        except Exception:
-            pass
+        except Exception as e:
+            print("⚠️ GitHub release asset lookup failed:", scrub_secrets(str(e)))
         time.sleep(5)
 
     # Fallback to conventional release download URL.
@@ -178,10 +179,11 @@ def upload_instagram_reel(video_url, caption):
         },
         timeout=30
     )
+    resp.raise_for_status()
     r = safe_json(resp, "Instagram Container")
     creation_id = r.get("id")
     if not creation_id:
-        print("❌ Instagram Container Error:", r)
+        print("❌ Instagram Container Error:", scrub_secrets(r))
         return {"status": "ERROR", "detail": r}
 
     finished = False
@@ -192,14 +194,17 @@ def upload_instagram_reel(video_url, caption):
             params={"fields": "status_code,status", "access_token": token},
             timeout=20
         )
+        st_resp.raise_for_status()
         st_data = safe_json(st_resp, "Instagram Status")
         st = st_data.get("status_code")
         if st == "FINISHED":
             finished = True
             break
-        if st == "ERROR":
-            print("❌ Instagram Processing Failed:", st_data)
+        if st == "ERROR" or st_data.get("error"):
+            print("❌ Instagram Processing Failed:", scrub_secrets(st_data))
             return {"status": "ERROR", "detail": st_data}
+        if st != "IN_PROGRESS":
+            return {"status": "ERROR", "detail": {"message": "Unexpected Instagram status response", "response": st_data}}
 
     if not finished:
         print("❌ Instagram processing timed out before FINISHED.")
@@ -210,9 +215,13 @@ def upload_instagram_reel(video_url, caption):
         data={"creation_id": creation_id, "access_token": token},
         timeout=30
     )
+    pub_resp.raise_for_status()
     pub_json = safe_json(pub_resp, "Instagram Publish")
-    print("✅ Instagram Reel Live:", pub_json)
-    return {"status": "OK" if pub_json.get("id") else "ERROR", "media_id": pub_json.get("id")}
+    if pub_json.get("id"):
+        print("✅ Instagram Reel Live:", scrub_secrets(pub_json))
+        return {"status": "OK", "media_id": pub_json["id"]}
+    print("❌ Instagram Publish Error:", scrub_secrets(pub_json))
+    return {"status": "ERROR", "detail": scrub_secrets(pub_json)}
 
 
 def upload_facebook_reel(video_url, caption):
@@ -227,10 +236,12 @@ def upload_facebook_reel(video_url, caption):
         data={"upload_phase": "start", "access_token": page_token},
         timeout=30
     )
-    video_id = safe_json(start_resp, "Facebook Start").get("video_id")
+    start_resp.raise_for_status()
+    start_data = safe_json(start_resp, "Facebook Start")
+    video_id = start_data.get("video_id")
     if not video_id:
         print("❌ Facebook Start Error")
-        return {"status": "ERROR", "detail": "FB_START_ERROR"}
+        return {"status": "ERROR", "detail": scrub_secrets(start_data)}
 
     up_resp = requests.post(
         f"{FB_RUPLOAD_BASE}/{video_id}",
@@ -238,7 +249,7 @@ def upload_facebook_reel(video_url, caption):
         timeout=30
     )
     if up_resp.status_code >= 400:
-        print("❌ Facebook Upload Error:", up_resp.text[:300])
+        print("❌ Facebook Upload Error:", scrub_secrets(up_resp.text[:300]))
         return {"status": "ERROR", "video_id": video_id, "detail": "FB_UPLOAD_ERROR"}
 
     fin_resp = requests.post(
@@ -252,6 +263,7 @@ def upload_facebook_reel(video_url, caption):
         },
         timeout=30
     )
+    fin_resp.raise_for_status()
     fin_json = safe_json(fin_resp, "Facebook Finish")
     ok = bool(fin_json.get("success"))
     if ok:
@@ -276,7 +288,7 @@ def alert_on_platform_errors(results):
     for plat, info in results.items():
         if isinstance(info, dict) and info.get("status") == "ERROR":
             detail = scrub_secrets(str(info.get("detail", "Unknown error")), max_length=180)
-            failures.append(f"• <b>{plat.upper()}</b>: <code>{detail}</code>")
+            failures.append(f"• <b>{plat.upper()}</b>: <code>{html.escape(detail)}</code>")
 
     if failures:
         msg = (
@@ -286,14 +298,17 @@ def alert_on_platform_errors(results):
         )
         try:
             tg_api = "https://" + ".".join(["api", "telegram", "org"]) + f"/bot{bot_tok}/sendMessage"
-            requests.post(
+            response = requests.post(
                 tg_api,
                 data={"chat_id": admin_chat, "text": msg, "parse_mode": "HTML"},
                 timeout=15,
-                )
-
-        except Exception:
-            pass
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not payload.get("ok"):
+                print("⚠️ Telegram admin alert rejected:", scrub_secrets(payload))
+        except Exception as e:
+            print("⚠️ Telegram admin alert failed:", scrub_secrets(str(e)))
 
 def save_run_state(data, seo, results):
     os.makedirs("state", exist_ok=True)
@@ -322,50 +337,82 @@ def save_run_state(data, seo, results):
             try:
                 os.replace(log_path, backup)
                 print(f"⚠️ Corrupt analytics log backed up to {backup}")
-            except OSError:
-                pass
+            except OSError as e:
+                print(f"⚠️ Could not back up corrupt analytics log: {e}")
             history = []
     if not isinstance(history, list):
         history = []
     history.append(record)
     with open(log_path, "w", encoding="utf-8") as f:
-        json.dump(history[-60:], f, indent=2)
+        json.dump(scrub_secrets(history[-60:]), f, indent=2)
 
 
-def broadcast_reel(video_path, yt_title, yt_desc, yt_tags, yt_comment, ig_caption, fb_caption, tag_name):
+def broadcast_reel(
+    video_path,
+    yt_title,
+    yt_desc,
+    yt_tags,
+    yt_comment,
+    ig_caption,
+    fb_caption,
+    tag_name,
+    previous_results=None,
+):
     outcomes = {}
-    try:
-        outcomes["youtube"] = upload_youtube_short(video_path, yt_title, yt_desc, yt_tags, yt_comment)
-    except Exception as e:
-        print("❌ YouTube Upload Error:", e)
-        outcomes["youtube"] = {"status": "ERROR", "detail": str(e)}
+    previous_results = previous_results if isinstance(previous_results, dict) else {}
+    previous_youtube = previous_results.get("youtube")
+    if isinstance(previous_youtube, dict) and previous_youtube.get("status") == "OK":
+        outcomes["youtube"] = previous_youtube
+    else:
+        try:
+            outcomes["youtube"] = upload_youtube_short(video_path, yt_title, yt_desc, yt_tags, yt_comment)
+        except Exception as e:
+            safe_error = scrub_secrets(str(e))
+            print("❌ YouTube Upload Error:", safe_error)
+            outcomes["youtube"] = {"status": "ERROR", "detail": safe_error}
 
-    need_public = bool(get_secret("IG_USER_ID") and get_secret("META_ACCESS_TOKEN")) or bool(
-        get_secret("FB_PAGE_ID") and get_secret("FB_PAGE_TOKEN")
+    pending_instagram = not (
+        isinstance(previous_results.get("instagram"), dict)
+        and previous_results["instagram"].get("status") == "OK"
+    )
+    pending_facebook = not (
+        isinstance(previous_results.get("facebook"), dict)
+        and previous_results["facebook"].get("status") == "OK"
+    )
+    need_public = (
+        pending_instagram and bool(get_secret("IG_USER_ID") and get_secret("META_ACCESS_TOKEN"))
+    ) or (
+        pending_facebook and bool(get_secret("FB_PAGE_ID") and get_secret("FB_PAGE_TOKEN"))
     )
     public_mp4_url = ""
     if need_public:
         public_mp4_url = create_temp_public_url(video_path, tag_name)
 
     try:
-        if not need_public:
-            outcomes["instagram"] = {"status": "SKIPPED"}
-            outcomes["facebook"] = {"status": "SKIPPED"}
-        elif not public_mp4_url:
-            outcomes["instagram"] = {"status": "ERROR", "detail": "No public MP4 URL (gh release failed)"}
-            outcomes["facebook"] = {"status": "ERROR", "detail": "No public MP4 URL (gh release failed)"}
-        else:
+        for platform, pending in (("instagram", pending_instagram), ("facebook", pending_facebook)):
+            previous = previous_results.get(platform)
+            if isinstance(previous, dict) and previous.get("status") == "OK":
+                outcomes[platform] = previous
+                continue
+            configured = (
+                bool(get_secret("IG_USER_ID") and get_secret("META_ACCESS_TOKEN"))
+                if platform == "instagram"
+                else bool(get_secret("FB_PAGE_ID") and get_secret("FB_PAGE_TOKEN"))
+            )
+            if not pending or not configured:
+                outcomes[platform] = {"status": "SKIPPED"}
+                continue
+            if not public_mp4_url:
+                outcomes[platform] = {"status": "ERROR", "detail": "No public MP4 URL (gh release failed)"}
+                continue
             try:
-                outcomes["instagram"] = upload_instagram_reel(public_mp4_url, ig_caption)
+                if platform == "instagram":
+                    outcomes[platform] = upload_instagram_reel(public_mp4_url, ig_caption)
+                else:
+                    outcomes[platform] = upload_facebook_reel(public_mp4_url, fb_caption)
             except Exception as e:
-                print("❌ Instagram Upload Error:", e)
-                outcomes["instagram"] = {"status": "ERROR", "detail": str(e)}
-
-            try:
-                outcomes["facebook"] = upload_facebook_reel(public_mp4_url, fb_caption)
-            except Exception as e:
-                print("❌ Facebook Upload Error:", e)
-                outcomes["facebook"] = {"status": "ERROR", "detail": str(e)}
+                print(f"❌ {platform.title()} Upload Error:", scrub_secrets(str(e)))
+                outcomes[platform] = {"status": "ERROR", "detail": scrub_secrets(str(e))}
     finally:
         if public_mp4_url:
             gh_bin = shutil.which("gh")
@@ -376,24 +423,39 @@ def broadcast_reel(video_path, yt_title, yt_desc, yt_tags, yt_comment, ig_captio
 
 
 def _finalize_weekend_queue(data, results):
-    """Mark the weekend queue slot as used only after publishing succeeds."""
+    """Persist channel outcomes and mark the slot used only when no channel failed."""
     slot = data.get("weekend_slot")
     queue_path = "queue/weekend_reels.json"
-    if not slot or not os.path.exists(queue_path):
+    if not slot:
         return
-    try:
-        with open(queue_path, "r", encoding="utf-8") as f:
-            queue = json.load(f)
-    except Exception:
-        return
+    if not os.path.exists(queue_path):
+        raise FileNotFoundError(f"Weekend slot {slot!r} exists in analysis output, but {queue_path} is missing")
+    with open(queue_path, "r", encoding="utf-8") as f:
+        queue = json.load(f)
     if not isinstance(queue, list):
-        return
+        raise ValueError(f"{queue_path} must contain a JSON list")
+    matched = False
     for item in queue:
-        if item.get("slot") == slot:
-            item["used"] = True
-            item["status"] = "published"
-    with open(queue_path, "w", encoding="utf-8") as f:
+        if not isinstance(item, dict) or item.get("slot") != slot:
+            continue
+        matched = True
+        item["publish_results"] = scrub_secrets(results)
+        failed = any(
+            isinstance(info, dict) and info.get("status") == "ERROR"
+            for info in results.values()
+        )
+        published = any(
+            isinstance(info, dict) and info.get("status") == "OK"
+            for info in results.values()
+        )
+        item["used"] = published and not failed
+        item["status"] = "published" if item["used"] else ("partial_failure" if failed else "pending_delivery")
+    if not matched:
+        raise ValueError(f"Weekend queue slot {slot!r} was not found")
+    temp_path = queue_path + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(queue, f, indent=2)
+    os.replace(temp_path, queue_path)
 
 
 def main():
@@ -439,7 +501,8 @@ def main():
             seo.get("yt_pinned_comment"),
             seo.get("ig_caption", ""),
             seo.get("fb_caption", ""),
-            "fr6fx-temp-main"
+            "fr6fx-temp-main",
+            previous_results=data.get("previous_platform_results"),
         )
         results.update(reel_res)
         yt_url = reel_res.get("youtube", {}).get("url", "")
@@ -453,18 +516,34 @@ def main():
         results["facebook"] = {"status": "SKIPPED", "detail": detail}
 
     # 3. Hand off to Agent 6 (ChannelPilot) to publish chart, reel & weekend poll to Telegram
-    try:
-        tg_ok = post_channel_update("assets/final_reel.mp4", "assets/telegram_chart.png", data, yt_url=yt_url)
-        if tg_ok is None:
-            results["telegram"] = {"status": "SKIPPED"}
-        else:
-            results["telegram"] = {
-                "status": "OK" if tg_ok else "ERROR",
-                "detail": "" if tg_ok else "All Telegram sends failed",
-            }
-    except Exception as e:
-        print("❌ ChannelPilot Error:", e)
-        results["telegram"] = {"status": "ERROR", "detail": str(e)}
+    previous_platform_results = data.get("previous_platform_results")
+    if not isinstance(previous_platform_results, dict):
+        previous_platform_results = {}
+    previous_telegram = previous_platform_results.get("telegram")
+    if isinstance(previous_telegram, dict) and previous_telegram.get("status") == "OK":
+        results["telegram"] = previous_telegram
+    else:
+        try:
+            tg_result = post_channel_update(
+                "assets/final_reel.mp4",
+                "assets/telegram_chart.png",
+                data,
+                yt_url=yt_url,
+                previous_results=previous_telegram,
+            )
+            if tg_result is None:
+                results["telegram"] = {"status": "SKIPPED"}
+            elif isinstance(tg_result, dict):
+                results["telegram"] = tg_result
+            else:
+                results["telegram"] = {
+                    "status": "OK" if tg_result else "ERROR",
+                    "detail": "" if tg_result else "One or more Telegram sends failed",
+                }
+        except Exception as e:
+            safe_error = scrub_secrets(str(e))
+            print("❌ ChannelPilot Error:", safe_error)
+            results["telegram"] = {"status": "ERROR", "detail": safe_error}
 
     save_run_state(data, seo, results)
     alert_on_platform_errors(results)
@@ -476,9 +555,8 @@ def main():
     ]
     if failed:
         print(f"❌ Platform failures: {', '.join(failed)}")
-    else:
-        _finalize_weekend_queue(data, results)
-        print("📊 Run state saved to state/last_run.json")
+    _finalize_weekend_queue(data, results)
+    print("📊 Run state saved to state/last_run.json")
 
     if failed:
         raise SystemExit(f"Platform failures: {', '.join(failed)}")

@@ -8,7 +8,7 @@ on:
       - 'knowledge/**'
   schedule:
     # 1. Background GoldBrain Co-Pilot Monitor (Every 30 mins, Mon-Fri)
-    - cron: '0 6,8,10,12,14,16 * * 1-5'
+    - cron: '*/30 6-16 * * 1-5'
     # 2. Saturday Morning TrendRadar + WeekendPen Queue Builder (05:00 UTC = 10:00 AM PKT)
     - cron: '0 5 * * 6'
     # 3. Saturday & Sunday Weekend Reel Publisher (08:00 & 13:00 UTC = 1:00 PM & 6:00 PM PKT)
@@ -69,7 +69,7 @@ jobs:
 
   # JOB B: Background 30-Min GoldBrain Co-Pilot Monitor (Mon-Fri)
   goldbrain-monitor:
-    if: (github.event_name == 'schedule' && github.event.schedule == '0 6,8,10,12,14,16 * * 1-5') || github.event.inputs.mode == 'monitor'
+    if: (github.event_name == 'schedule' && github.event.schedule == '*/30 6-16 * * 1-5') || github.event.inputs.mode == 'monitor'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -2,12 +2,13 @@ import os
 import re
 import time
 import json
+import hashlib
 from pathlib import Path
 import requests
 
 BASE_DIR = Path(__file__).resolve().parent
-_DYNAMIC_GEMINI_CACHE = None
-_DYNAMIC_GROQ_CACHE = None
+_DYNAMIC_GEMINI_CACHE = {}
+_DYNAMIC_GROQ_CACHE = {}
 
 
 def load_env(override=False):
@@ -27,10 +28,7 @@ def load_env(override=False):
                 os.environ[key] = val
 
 
-try:
-    os.chdir(BASE_DIR)
-except Exception:
-    pass
+os.chdir(BASE_DIR)
 
 
 def get_gemini_keys():
@@ -51,10 +49,10 @@ def get_groq_keys():
     return keys
 
 
-def _discover_gemini_models(client):
-    global _DYNAMIC_GEMINI_CACHE
-    if _DYNAMIC_GEMINI_CACHE:
-        return _DYNAMIC_GEMINI_CACHE
+def _discover_gemini_models(client, api_key):
+    cache_key = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+    if cache_key in _DYNAMIC_GEMINI_CACHE:
+        return _DYNAMIC_GEMINI_CACHE[cache_key]
     preferred = ["gemini-3.8-flash"]
     try:
         available = []
@@ -65,17 +63,17 @@ def _discover_gemini_models(client):
                 available.append(name)
         ordered = [m for m in preferred if m in available] + [m for m in available if m not in preferred]
         if ordered:
-            _DYNAMIC_GEMINI_CACHE = ordered[:3]
-            return _DYNAMIC_GEMINI_CACHE
-    except Exception:
-        pass
+            _DYNAMIC_GEMINI_CACHE[cache_key] = ordered[:3]
+            return _DYNAMIC_GEMINI_CACHE[cache_key]
+    except Exception as e:
+        print(f"⚠️ Gemini model discovery failed: {type(e).__name__}")
     return preferred
 
 
 def _discover_groq_models(api_key):
-    global _DYNAMIC_GROQ_CACHE
-    if _DYNAMIC_GROQ_CACHE:
-        return _DYNAMIC_GROQ_CACHE
+    cache_key = hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+    if cache_key in _DYNAMIC_GROQ_CACHE:
+        return _DYNAMIC_GROQ_CACHE[cache_key]
     preferred = [
         "openai/gpt-oss-120b",
         "meta-llama/llama-4-scout-17b-16e-instruct",
@@ -92,15 +90,17 @@ def _discover_groq_models(api_key):
             ]
             ordered = [m for m in preferred if m in ids] + [m for m in ids if m not in preferred]
             if ordered:
-                _DYNAMIC_GROQ_CACHE = ordered[:4]
-                return _DYNAMIC_GROQ_CACHE
-    except Exception:
-        pass
+                _DYNAMIC_GROQ_CACHE[cache_key] = ordered[:4]
+                return _DYNAMIC_GROQ_CACHE[cache_key]
+        else:
+            print(f"⚠️ Groq model discovery returned HTTP {r.status_code}")
+    except Exception as e:
+        print(f"⚠️ Groq model discovery failed: {type(e).__name__}")
     return preferred
 
 
 def get_gemini_model_candidates(default=None):
-    return list(default or ["gemini-3.8-flash", "gemini-2.5-flash"])
+    return list(default or ["gemini-3.8-flash"])
 
 
 def get_groq_model_candidates(default=None):
@@ -117,7 +117,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
 
             for key_idx, api_key in enumerate(gemini_keys, start=1):
                 client = genai.Client(api_key=api_key)
-                models = _discover_gemini_models(client)
+                models = _discover_gemini_models(client, api_key)
                 for model_name in models:
                     try:
                         resp = client.models.generate_content(
@@ -189,7 +189,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
 
 _SECRET_PATTERNS = (
     re.compile(r"(https?://api\.telegram\.org/bot)[^/\s\"\x27]+", re.I),
-    re.compile(r"\b\d{8,11}:[A-Za-z0-9_-]{30,50}\b"),
+    re.compile(r"(?<!\d)\d{8,11}:[A-Za-z0-9_-]{30,50}\b"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"),
     re.compile(r"\bgsk_[0-9A-Za-z_-]{20,}\b"),
     re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z_]{20,}\b"),
@@ -202,8 +202,23 @@ _SECRET_PATTERNS = (
 )
 
 
-def scrub_secrets(text):
-    out = str(text or "")
+def scrub_secrets(text, max_length=None):
+    if isinstance(text, dict):
+        scrubbed = {
+            scrub_secrets(key): scrub_secrets(value)
+            for key, value in text.items()
+        }
+        return scrubbed
+    if isinstance(text, list):
+        return [scrub_secrets(item) for item in text]
+    if isinstance(text, tuple):
+        return tuple(scrub_secrets(item) for item in text)
+    if not isinstance(text, str):
+        return text
+
+    out = text
     for pat in _SECRET_PATTERNS:
         out = pat.sub(r"\1[REDACTED]" if pat.groups else "[REDACTED]", out)
+    if max_length is not None:
+        out = out[:max(0, max_length)]
     return out
