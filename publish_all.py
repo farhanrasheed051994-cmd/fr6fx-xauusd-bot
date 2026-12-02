@@ -30,8 +30,9 @@ def get_secret(name):
     val = os.environ.get(name, "")
     val = re.sub(r"[\r\n\t\"']", "", val).strip()
     if name == "TELEGRAM_BOT_TOKEN":
-        val = re.sub(r"^https?://[^/]+/bot", "", val)
-        val = re.sub(r"^bot(?=\d+:)", "", val)
+        m = re.search(r"\d{6,12}:[A-Za-z0-9_-]{25,60}", val)
+        if m:
+            val = m.group(0)
     return val
 
 
