@@ -336,10 +336,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
         run: |
-          CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
-          TARGET_CHAT=$(printf '%s' "${PRIVATE_TELEGRAM_ID:-$TELEGRAM_CHAT_ID}" | tr -d '[:space:]')
-          if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
-            curl -sS -f -X POST "https://telegram.org{CLEAN_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
+          python -c '
+          import os, re, requests
+          tok = re.sub(r"[\r\n\t\"'\'' ]|^(?:https?://)?[^/]+/bot|^bot(?=\d+:)", "", os.environ.get("TELEGRAM_BOT_TOKEN", ""))
+          chat = (os.environ.get("PRIVATE_TELEGRAM_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+          if tok and chat:
+              requests.post(f"https://telegram.org{tok}/sendMessage", data={"chat_id": chat, "text": "🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}"}, timeout=15)
           fi
