@@ -1,28 +1,28 @@
 {
-  "run_key": "London Session|False|||",
-  "published_utc": "2026-12-03 09:32:24",
-  "session": "London Session",
+  "run_key": "New York Session|False|||",
+  "published_utc": "2026-12-03 12:26:27",
+  "session": "New York Session",
   "is_weekend": false,
   "weekend_slot": null,
   "hook_title": "",
-  "yt_title": "Gold Price Prediction Today (03 Dec 2026) | XAUUSD London Session Levels #Shorts",
+  "yt_title": "XAUUSD New York Session Setup: Bullish Gold Levels (3638-3766) #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "ONA6ksS3HM0",
-      "url": "https://youtube.comONA6ksS3HM0"
+      "video_id": "gjN81fHL4jg",
+      "url": "https://youtube.comgjN81fHL4jg"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "17957926410321561"
+      "media_id": "18117942802858849"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1212608527786904",
+      "video_id": "4622731001207022",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122138518371400356"
+        "post_id": "122138535003400356"
       }
     },
     "telegram_channel": {
@@ -30,11 +30,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 85
+          "message_id": 87
         },
         "video": {
           "status": "OK",
-          "message_id": 86
+          "message_id": 88
         }
       }
     }
