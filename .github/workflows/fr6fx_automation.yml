@@ -180,7 +180,7 @@ jobs:
   # JOB D: Main Reels & Telegram Publishing Pipeline (Weekday MT5 Push + Weekend Queue)
   run-fr6fx-pipeline:
     if: >
-      (github.event_name == 'push' && (contains(join(github.event.head_commit.modified, ','), 'data/mt5_data.json') || contains(join(github.event.head_commit.added, ','), 'data/mt5_data.json'))) ||
+      (github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'WeekendPen:') && !startsWith(github.event.head_commit.message, 'Update FR6FX')) ||
       (github.event_name == 'schedule' && github.event.schedule == '0 8,13 * * 6,0') ||
       github.event.inputs.mode == 'weekday' ||
       github.event.inputs.mode == 'weekend_post' ||
