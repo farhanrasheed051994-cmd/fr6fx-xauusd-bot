@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BULLISH",
-  "confidence_score": 85,
-  "top_catalyst": "December seasonal strength and persistent safe-haven accumulation drive Gold past multi-month highs despite dollar resilience.",
-  "news_risk_warning": "Clear macro window for the Asian session; medium-impact ISM Services PMI scheduled later in the US session.",
-  "market_narrative": "XAUUSD is displaying aggressive institutional demand, confirmed by an H1 Change of Character above $3620.21 and an M15 Break of Structure above $3634.52. Although DXY trades firm at 104.745, Gold is completely decoupling via structural premium expansion. Current price action resides above the 50% equilibrium ($3635.07), demanding patience for price to discount back into the unmitigated M15 bullish FVG ($3625.91\u2013$3628.37) and Demand OB ($3626.29\u2013$3630.83) to collect sell-side liquidity before attacking the overhead Supply OB near $3640.00.",
-  "execution_plan": "Wait for a corrective pullback into the Demand Order Block / Bullish FVG zone ($3626.29\u2013$3630.83). Require an M5 liquidity sweep of internal swing lows followed by an M5 bullish CHoCH with strong displacement candle closes. Enter LONG on the retest around $3628.56, placing Stop Loss strictly below structural invalidation at $3623.38 with Target 1 at $3639.36 and final TP at $3641.51.",
+  "confidence_score": 75,
+  "top_catalyst": "Gold defends key retracement levels amid strong seasonal window despite a firmer DXY.",
+  "news_risk_warning": "Clear macro window ahead of upcoming ISM Services PMI later today.",
+  "market_narrative": "Gold swept the Asian High liquidity pool at $3690.48, triggering an internal displacement back inside the M15 consolidation range. Price is currently retracing toward the Demand OB and unmitigated Bullish FVG spanning $3656.17 to $3665.27. Confluent DXY strength at 104.984 is capping immediate upside, but structural higher lows support a bullish continuation model once the discount zone is tested.",
+  "execution_plan": "Look for a clear M5 Change of Character (CHoCH) and bullish market structure shift inside the $3656.17 - $3665.27 Watch Zone. Enter LONG upon retest of the mitigation block with a stop loss tightly placed below the invalidation level at $3649.75, targeting the $3688.14 liquidity pool for an optimized 1:2.5 R:R.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udfe1 GOLDBRAIN INSTITUTIONAL SETUP: XAUUSD</b><br/><b>Bias:</b> BULLISH (Score: 85/100)<br/><b>Current Price:</b> $3636.66 | <b>Session:</b> Asia<br/><br/><b>\ud83d\udccd Watch Zone:</b> $3626.29 \u2013 $3630.83 (Demand OB + Bullish FVG)<br/><b>\u26a1 Execution Rule:</b> Wait for M5 sweep into demand + M5 CHoCH confirmation.<br/>\u2022 <b>Entry:</b> $3628.56<br/>\u2022 <b>Stop Loss:</b> $3623.38 (Invalidation)<br/>\u2022 <b>Take Profit:</b> $3641.51 (R:R 1:2.5)<br/><br/><b>\u26a0\ufe0f Note:</b> Price currently in premium; do not chase highs before discount re-test.",
-  "model_used": "gemini-3.8-flash (key#1)"
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION</b><br><br><b>Bias:</b> BULLISH (Score: 75/100)<br><b>Setup:</b> LONG near Demand OB ($3656.17 - $3665.27)<br><b>Entry:</b> $3660.72<br><b>SL:</b> $3649.75 | <b>TP:</b> $3688.14 (1:2.5)<br><b>Action:</b> Monitor M5 for CHoCH confirmation inside watch zone after BSL sweep at $3690.48.",
+  "model_used": "gemini-flash-lite-latest (key#1)"
 }
