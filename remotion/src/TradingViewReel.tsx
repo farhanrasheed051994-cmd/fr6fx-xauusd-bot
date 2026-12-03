@@ -48,10 +48,10 @@ export interface ReelProps {
 }
 
 // Full-width mobile layout matching reference screenshot (1080x1920):
-const SAFE_LEFT = 24;
-const SAFE_WIDTH = 1032;
-const CHART_HEIGHT = 760;
-const PLOT_WIDTH = 945;
+const SAFE_LEFT = 56;
+const SAFE_WIDTH = 968;
+const CHART_HEIGHT = 810;
+const PLOT_WIDTH = 882;
 
 export const TradingViewReel: React.FC<ReelProps> = ({
   session,
@@ -100,7 +100,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: {
         borderColor: "#2a2e39",
-        scaleMargins: { top: 0.14, bottom: 0.14 },
+        scaleMargins: { top: 0.08, bottom: 0.05 },
       },
       timeScale: {
         borderColor: "#2a2e39",
@@ -515,7 +515,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 1156,
+          top: 1206,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           display: "grid",
@@ -596,7 +596,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         <div
           style={{
             position: "absolute",
-            top: 1272,
+            top: 1322,
             left: SAFE_LEFT,
             width: SAFE_WIDTH,
             display: "flex",
