@@ -638,5 +638,47 @@
         }
       }
     }
+  },
+  {
+    "run_key": "Asian Session|False|||",
+    "published_utc": "2026-12-03 00:26:18",
+    "session": "Asian Session",
+    "is_weekend": false,
+    "weekend_slot": null,
+    "hook_title": "",
+    "yt_title": "XAUUSD Analysis Today (03 Dec 2026) | Gold Asian Session Setup #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "srdHk5MKt9I",
+        "url": "https://youtube.comsrdHk5MKt9I"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18039499103897292"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "2229577077916483",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138435115400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 83
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 84
+          }
+        }
+      }
+    }
   }
 ]
