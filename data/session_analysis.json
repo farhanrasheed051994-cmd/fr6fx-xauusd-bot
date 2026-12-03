@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BULLISH",
-  "confidence_score": 75,
-  "top_catalyst": "Gold defends key retracement levels amid strong seasonal window despite a firmer DXY.",
-  "news_risk_warning": "Clear macro window ahead of upcoming ISM Services PMI later today.",
-  "market_narrative": "Gold swept the Asian High liquidity pool at $3690.48, triggering an internal displacement back inside the M15 consolidation range. Price is currently retracing toward the Demand OB and unmitigated Bullish FVG spanning $3656.17 to $3665.27. Confluent DXY strength at 104.984 is capping immediate upside, but structural higher lows support a bullish continuation model once the discount zone is tested.",
-  "execution_plan": "Look for a clear M5 Change of Character (CHoCH) and bullish market structure shift inside the $3656.17 - $3665.27 Watch Zone. Enter LONG upon retest of the mitigation block with a stop loss tightly placed below the invalidation level at $3649.75, targeting the $3688.14 liquidity pool for an optimized 1:2.5 R:R.",
+  "confidence_score": 85,
+  "top_catalyst": "Gold surges 2.81% as soft jobs data and declining higher-for-longer rate expectations fuel aggressive buying.",
+  "news_risk_warning": "Medium impact ISM Services PMI ahead; manage intraday risk accordingly.",
+  "market_narrative": "Gold is trading strongly in a bullish structure with a clear H1 BOS and M15 higher lows, currently operating in the premium zone above the $3702.1 equilibrium. DXY is mildly up at 104.95, but underlying precious metals momentum remains intensely bid following soft jobs data. The ideal institutional approach looks for a corrective pullback into the lower unmitigated demand and watch zones before resuming the macro uptrend.",
+  "execution_plan": "Wait for price to retrace into the Watch Zone ($3638.15 - $3651.46) and look for an M5 CHoCH liquidity sweep confirmation. Enter long with a stop-loss at $3628.76 and target the upper supply OB at $3752.74.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION</b><br><br><b>Bias:</b> BULLISH (Score: 75/100)<br><b>Setup:</b> LONG near Demand OB ($3656.17 - $3665.27)<br><b>Entry:</b> $3660.72<br><b>SL:</b> $3649.75 | <b>TP:</b> $3688.14 (1:2.5)<br><b>Action:</b> Monitor M5 for CHoCH confirmation inside watch zone after BSL sweep at $3690.48.",
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: NEW YORK SESSION</b><br><b>Bias:</b> BULLISH (Score: 85/100)<br><b>Spot:</b> $3744.75 (+2.81%)<br><b>Setup:</b> Monitoring pullback to Demand Zone ($3638.15 - $3651.46) for M5 CHoCH confirmation.<br><b>SL:</b> $3628.76 | <b>TP:</b> $3752.74 (1:6.7 R:R)",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }

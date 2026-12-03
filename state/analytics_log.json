@@ -722,5 +722,47 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False|||",
+    "published_utc": "2026-12-03 12:26:27",
+    "session": "New York Session",
+    "is_weekend": false,
+    "weekend_slot": null,
+    "hook_title": "",
+    "yt_title": "XAUUSD New York Session Setup: Bullish Gold Levels (3638-3766) #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "gjN81fHL4jg",
+        "url": "https://youtube.comgjN81fHL4jg"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18117942802858849"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "4622731001207022",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138535003400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 87
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 88
+          }
+        }
+      }
+    }
   }
 ]
