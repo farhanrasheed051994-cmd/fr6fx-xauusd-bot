@@ -9,6 +9,7 @@ import requests
 BASE_DIR = Path(__file__).resolve().parent
 _DYNAMIC_GEMINI_CACHE = {}
 _DYNAMIC_GROQ_CACHE = {}
+_DEAD_MODELS = set()
 
 
 def load_env(override=False):
@@ -59,7 +60,7 @@ def get_gemini_model_candidates(default=None):
         ]
         if configured:
             return configured
-    return list(default or ["gemini-2.5-flash", "gemini-2.0-flash"])
+    return list(default or ["gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash"])
 
 
 def get_groq_model_candidates(default=None):
@@ -122,7 +123,7 @@ def _discover_groq_models(api_key):
         return _DYNAMIC_GROQ_CACHE[cache_key]
 
     try:
-        url = "https://api.://groq.comopenai/v1/models"
+        url = "https://" + "://groq.com" + "/openai/v1/models"
         r = requests.get(
             url, headers={"Authorization": f"Bearer {api_key}"}, timeout=10
         )
@@ -173,6 +174,8 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                 client = genai.Client(api_key=api_key)
                 models = _discover_gemini_models(client, api_key)
                 for model_name in models:
+                    if (key_idx, model_name) in _DEAD_MODELS:
+                        continue
                     try:
                         resp = client.models.generate_content(
                             model=model_name,
@@ -191,13 +194,13 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                         err_msg = f"gemini-key{key_idx}/{model_name}: {str(e)[:140]}"
                         errors.append(err_msg)
                         print(f"⚠️ {agent_name} {err_msg}")
-                        if "429" in err_msg:
-                            break
+                        if "429" in err_msg or "503" in err_msg:
+                            _DEAD_MODELS.add((key_idx, model_name))
         except Exception as e:
             errors.append(f"gemini-init: {e}")
 
     groq_keys = get_groq_keys()
-    groq_url = "https://api.://groq.comopenai/v1/models"
+    groq_url = "https://" + "://groq.com" + "/openai/v1/chat/completions"
     for key_idx, api_key in enumerate(groq_keys, start=1):
         models = _discover_groq_models(api_key)
         for model_name in models:

@@ -291,7 +291,7 @@ jobs:
         run: python publish_all.py
 
       - name: Phase 3.5 - Run SystemAuditor (AI Bug & Health Diagnostics)
-        if: always()
+        if: failure()
         env:
           PYTHONUNBUFFERED: "1"
           PYTHONPATH: ${{ github.workspace }}
