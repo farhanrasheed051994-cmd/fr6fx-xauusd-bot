@@ -1,129 +1,114 @@
 import os
-import re
-import json
+import random
 import sys
-import requests
-from google import genai
-from google.genai import types
+from datetime import UTC, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-try:
-    from config import load_env, get_gemini_model_candidates, generate_ai_json
+from config import generate_ai_json, load_env
 
-    load_env()
-except Exception:
-    def get_gemini_model_candidates(default=None):
-        raw = os.environ.get("GEMINI_MODELS", "").strip()
-        if raw:
-            return [m.strip() for m in raw.split(",") if m.strip()]
-        return list(default or ["gemini-3.8-flash"])
+load_env()
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+TELEGRAM_LINK = os.environ.get("TELEGRAM_LINK", "https://huggingface.co").strip()
 
+HOOK_ARCHETYPES = [
+    "LIQUIDITY TRAP ALERT (expose where retail stop-losses are resting before reversal)",
+    "INSTITUTIONAL FOOTPRINT (highlight Smart Money displacement, FVG, or Order Block)",
+    "MACRO & DXY DIVERGENCE (connect real-time macro catalyst & DXY pressure to Gold)",
+    "CONTRARIAN EXECUTION RULE (challenge emotional FOMO entries with strict invalidation)",
+    "SESSION KILLZONE GAMEPLAN (frame exact London/NY open sweep & target levels)",
+]
 
-def fetch_google_trending_gold_queries():
-    queries = []
-    seeds = ["xauusd analysis", "gold price prediction", "xauusd strategy"]
-    ac_host = ".".join(["suggestqueries", "google", "com"])
-    for seed in seeds:
-        try:
-            url = f"https://{ac_host}/complete/search?client=firefox&q={requests.utils.quote(seed)}"
-            resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
-            if resp.status_code == 200:
-                data = resp.json()
-                if isinstance(data, list) and len(data) > 1:
-                    queries.extend(data.pop(1)[:3])
-        except Exception as e:
-            print(f"⚠️ Google Autocomplete fetch failed for seed {seed!r}: {type(e).__name__}")
-    return list(dict.fromkeys(queries))[:8]
 
 def run_reach_boost(topic_title, session_name, bias_label, catalyst, live_price=""):
-    client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
-    live_queries = fetch_google_trending_gold_queries()
-    trending_str = ", ".join(live_queries) if live_queries else "xauusd analysis today, gold price forecast, smc trading"
+    date_str = datetime.now(UTC).strftime("%d %b %Y")
+    chosen_angle = random.choice(HOOK_ARCHETYPES)
 
-    tg_link = (
-        (os.environ.get("TELEGRAM_LINK") or "t.me/fr6fx_official")
-        .replace("https://", "")
-        .replace("http://", "")
-        .strip()
-    )
-    full_tg_url = f"https://{tg_link}"
+    prompt = f"""You are ReachBoost, Growth & Algorithm Strategist for FR6FX (XAUUSD Smart Money Concepts channel).
+Generate DISTINCT, platform-native metadata so YouTube Shorts, Instagram Reels, and Facebook Reels each perform natively without duplicate text.
 
-    prompt = f"""
-You are ReachBoost, an elite short-form video SEO specialist for YouTube Shorts, Instagram Reels, and Facebook Reels in the XAUUSD / Smart Money Concepts niche.
+Session: {session_name} ({date_str})
+Spot Gold: {live_price}
+Institutional Bias: {bias_label}
+Catalyst: {catalyst}
+Draft Topic: {topic_title}
+Creative Hook Angle to Use: {chosen_angle}
+Bio / Free Desk Link: {TELEGRAM_LINK}
 
-VIDEO CONTEXT:
-- Topic / Session: {topic_title} ({session_name})
-- Bias: {bias_label} | Live Price: {live_price}
-- Macro Catalyst: {catalyst}
-- Official Telegram Link: {full_tg_url}
-- Live Google Trending Queries Right Now: {trending_str}
+Strict Rules:
+1. varied_hook_headline: Max 6 words, ALL CAPS, punchy. Do NOT start with "STOP BUYING" or "STOP SHORTING" unless strictly warranted—use the Creative Hook Angle above.
+2. yt_title: Under 75 chars, search-optimized (include "XAUUSD" or "Gold", price/session context, and #Shorts).
+3. yt_description: 4-5 lines structured for YouTube search indexing + key levels + educational disclaimer + link ({TELEGRAM_LINK}).
+4. yt_tags: 12 high-volume comma-free keyword strings.
+5. yt_pinned_comment: Engaging question + CTA to join free FR6FX desk ({TELEGRAM_LINK}).
+6. ig_caption: Instagram Reels native style — 2-line curiosity hook + 3 concise bullet takeaways + "Full chart & levels in bio 🔗" + 6 targeted hashtags (#xauusd #goldtrading #smartmoneyconcepts #icttrading #forexanalysis #priceaction). Keep under 420 chars.
+7. fb_caption: Facebook Reels native style — conversational trader debate question in line 1 to drive comments + short 2-line institutional insight + link ({TELEGRAM_LINK}) + 3 hashtags. Must be completely different wording from ig_caption.
 
-Generate high-CTR, search-optimized metadata designed to maximize Shorts/Reels discovery.
-CRITICAL RULE: Whenever including a Telegram link in descriptions, captions, or pinned comments, use ONLY the exact URL {full_tg_url} (never use placeholders like t.me/yourchannel).
-
-Return ONLY valid JSON:
+Return ONLY valid JSON with exact keys:
 {{
-  "yt_title": "Curiosity-driven YouTube Shorts title under 62 chars with #XAUUSD #Gold",
-  "yt_description": "3-paragraph SEO description naturally weaving in live search terms + {full_tg_url} CTA + disclaimer",
-  "yt_tags": ["xauusd", "gold trading", "smc trading", "xauusd analysis today", "12 more targeted tags"],
-  "yt_pinned_comment": "Engaging question + CTA linking to {full_tg_url}",
-  "ig_fb_caption": "Punchy 3-line Instagram/Facebook Reels caption with {full_tg_url} + 12 high-reach hashtags",
-  "top_keyword_used": "{live_queries if live_queries else 'xauusd analysis today'}"
-}}
-"""
+  "varied_hook_headline": "...",
+  "yt_title": "...",
+  "yt_description": "...",
+  "yt_tags": ["...", "..."],
+  "yt_pinned_comment": "...",
+  "ig_caption": "...",
+  "fb_caption": "..."
+}}"""
 
-    seo = None
-    model_used = None
-    model_errors = []
-    seo, model_used, model_errors = generate_ai_json(prompt, temperature=0.35, agent_name="ReachBoost")
+    fallback = {
+        "varied_hook_headline": str(topic_title or f"GOLD {session_name} MAP").upper()[
+            :42
+        ],
+        "yt_title": f"XAUUSD {session_name} Liquidity Map ({date_str}) | Gold {live_price} #Shorts"[
+            :95
+        ],
+        "yt_description": (
+            f"Institutional XAUUSD {session_name} breakdown for {date_str}.\n"
+            f"Bias: {bias_label} | Catalyst: {catalyst}\n"
+            f"Live Spot Gold Levels & Free Telegram Desk: {TELEGRAM_LINK}\n"
+            f"Educational Smart Money Concepts analysis only."
+        ),
+        "yt_tags": [
+            "XAUUSD",
+            "Gold Trading",
+            "XAUUSD Analysis Today",
+            "Smart Money Concepts",
+            "ICT Trading",
+            "Gold Price Prediction",
+            "London Session Gold",
+            "New York Session Gold",
+            "Order Block",
+            "Fair Value Gap",
+            "FR6FX",
+            "Shorts",
+        ],
+        "yt_pinned_comment": f"Are you bullish or bearish on Gold ({live_price}) this session? Drop your bias below 👇 Free chart & levels: {TELEGRAM_LINK}",
+        "ig_caption": (
+            f"Institutions just mapped the next move on Gold ({live_price}) 👀\n\n"
+            f"• Session: {session_name}\n"
+            f"• Bias: {bias_label}\n"
+            f"• Catalyst: {catalyst}\n\n"
+            f"Full annotated chart & levels in bio 🔗\n"
+            f"#xauusd #goldtrading #smartmoneyconcepts #icttrading #priceaction #forexanalysis"
+        ),
+        "fb_caption": (
+            f"Traders: is Gold ({live_price}) sweeping liquidity before a reversal, or continuing {bias_label.lower()}? Drop your chart view below 👇\n\n"
+            f"Full {session_name} institutional levels & free Telegram desk: {TELEGRAM_LINK}\n"
+            f"#XAUUSD #GoldTrading #SmartMoneyConcepts"
+        ),
+    }
 
-    if not seo:
-        seo = {
-            "yt_title": f"XAUUSD {session_name} Trap! Gold {bias_label} Levels #XAUUSD #Gold",
-            "yt_description": (
-                f"Live XAUUSD {session_name} Smart Money Concepts breakdown. {catalyst}\n\n"
-                f"Trending searches: {trending_str}\n\n"
-                f"Join our free FR6FX Telegram community for daily levels & chart markups: {full_tg_url}\n\n"
-                f"Disclaimer: Educational analysis only, not financial advice."
-            ),
-            "yt_tags": ["xauusd", "gold trading", "xauusd analysis today", "smc trading", "forex gold", "ict concepts"],
-            "yt_pinned_comment": f"Where is Gold heading next in {session_name}? Drop your bias below & grab full markups in our free Telegram: {full_tg_url} 👇",
-            "ig_fb_caption": (
-                f"Gold {session_name} Liquidity Breakdown ({bias_label}) ⚡\n"
-                f"{catalyst}\n\n"
-                f"📲 Free Telegram Chart Markups: {full_tg_url}\n\n"
-                f"#xauusd #goldtrading #smartmoneyconcepts #forexsignals #priceaction #tradingview #fr6fx"
-            ),
-            "top_keyword_used": live_queries if live_queries else "xauusd analysis today",
-            "model_used": "offline-fallback",
-            "fallback_reason": "No Gemini response; used deterministic SEO fallback.",
-        }
+    parsed, model_used, _ = generate_ai_json(
+        prompt, temperature=0.55, agent_name="ReachBoost"
+    )
+    if isinstance(parsed, dict) and parsed.get("yt_title") and parsed.get("ig_caption"):
+        if not parsed.get("fb_caption") or parsed.get("fb_caption") == parsed.get(
+            "ig_caption"
+        ):
+            parsed["fb_caption"] = fallback["fb_caption"]
+        parsed["ig_fb_caption"] = parsed["ig_caption"]
+        parsed["model_used"] = model_used
+        return parsed
 
-    if not isinstance(seo, dict):
-        seo = {}
-    seo.setdefault("yt_title", f"XAUUSD {session_name} Trap! Gold {bias_label} Levels #XAUUSD #Gold")
-    seo.setdefault("yt_description", "")
-    seo.setdefault("yt_tags", [])
-    seo.setdefault("yt_pinned_comment", "")
-    seo.setdefault("ig_fb_caption", "")
-    seo.setdefault("model_used", model_used or "offline-fallback")
-    if model_errors and seo.get("model_used") == "offline-fallback":
-        seo.setdefault("fallback_reason", "All Gemini model candidates failed.")
-        seo.setdefault("model_errors", model_errors[:5])
-
-    # The model sometimes ignores the "exact URL" rule; force real links and
-    # reject placeholders before they are published.
-    placeholder = re.compile(r"(?:https?://)?t\.me/(yourchannel|your_channel|link_in_bio|channel)", re.I)
-    for key in ("yt_description", "yt_pinned_comment", "ig_fb_caption"):
-        if isinstance(seo.get(key), str):
-            seo[key] = placeholder.sub(full_tg_url, seo[key])
-            if "t.me/" not in seo[key] and full_tg_url not in seo[key]:
-                seo[key] = f"{seo[key].rstrip()}\n\n📲 Free Telegram: {full_tg_url}"
-
-    os.makedirs("data", exist_ok=True)
-    with open("data/seo_package.json", "w", encoding="utf-8") as f:
-        json.dump(seo, f, indent=2)
-
-    return seo
+    fallback["ig_fb_caption"] = fallback["ig_caption"]
+    fallback["model_used"] = "offline-fallback"
+    return fallback

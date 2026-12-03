@@ -428,8 +428,13 @@ def main():
         seo["yt_pinned_comment"] = pre_seo.get(
             "yt_pinned_comment", seo["yt_pinned_comment"]
         )
-        if pre_seo.get("ig_fb_caption"):
+        if pre_seo.get("ig_caption"):
+            seo["ig_caption"] = pre_seo["ig_caption"]
+        elif pre_seo.get("ig_fb_caption"):
             seo["ig_caption"] = pre_seo["ig_fb_caption"]
+        if pre_seo.get("fb_caption"):
+            seo["fb_caption"] = pre_seo["fb_caption"]
+        elif pre_seo.get("ig_fb_caption"):
             seo["fb_caption"] = pre_seo["ig_fb_caption"]
 
     run_key = "|".join(
