@@ -122,7 +122,7 @@ def _discover_groq_models(api_key):
         return _DYNAMIC_GROQ_CACHE[cache_key]
 
     try:
-        url = "https://groq.com"
+        url = "https://api.://groq.comopenai/v1/models"
         r = requests.get(
             url, headers={"Authorization": f"Bearer {api_key}"}, timeout=10
         )
@@ -197,7 +197,7 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
             errors.append(f"gemini-init: {e}")
 
     groq_keys = get_groq_keys()
-    groq_url = "https://groq.com"
+    groq_url = "https://api.://groq.comopenai/v1/models"
     for key_idx, api_key in enumerate(groq_keys, start=1):
         models = _discover_groq_models(api_key)
         for model_name in models:

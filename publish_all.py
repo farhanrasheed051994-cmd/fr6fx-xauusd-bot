@@ -345,7 +345,7 @@ def send_private_summary_notification(
     )
     try:
         resp = requests.post(
-            f"https://telegram.org{bot_token}/sendMessage",
+            f"https://api.telegram.org/bot{bot_token}/sendMessage",
             data={
                 "chat_id": chat_id,
                 "text": msg,
