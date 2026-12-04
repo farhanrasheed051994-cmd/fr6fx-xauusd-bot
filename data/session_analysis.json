@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 85,
-  "top_catalyst": "Gold drops over 2% as a resilient DXY (+0.45%) weighs heavily ahead of US Non-Farm Payrolls.",
-  "news_risk_warning": "High-impact USD employment data (NFP, Unemployment Rate) approaching later today.",
-  "market_narrative": "Spot Gold is exhibiting strong bearish momentum during the London session, trading down 2.37% below the 50% equilibrium ($3639.16) in a clear Premium environment. H1 and M15 structures show continuous bearish BOS with price respecting the M15/H1 Supply OB zone ($3642.99 - $3650.70). Confluent with a surging DXY and macro caution ahead of US payrolls, institutions are favoring shorts towards the unmitigated Demand OB and lower liquidity pools.",
-  "execution_plan": "Wait for a retracement into the Watch Zone ($3642.99 - $3650.70) and look for standard FR6FX SMC liquidity sweep followed by an M5 CHoCH confirmation. SHORT entry around $3646.84, with a hard Stop Loss above invalidation at $3656.14, targeting TP at $3623.59 (1:2.5 R:R).",
+  "confidence_score": 82,
+  "top_catalyst": "Sturdy DXY (+0.12%) and cautious sentiment ahead of critical US Non-Farm Employment data weighing heavily on Gold.",
+  "news_risk_warning": "HIGH RISK: US Non-Farm Employment Change, Average Hourly Earnings, and Unemployment Rate releasing imminently.",
+  "market_narrative": "Gold is experiencing sharp intraday pressure, down over 2.1% to trade around $3649.5 as strong dollar momentum crushes recent safe-haven bids. Although price swept the Asian Low SSL and reclaimed internal structure, the dominant H1 structure remains heavily bearish with a Lower High at $3754.34. Institutional liquidity flows favor shorting the premium zone following the sweep, aligning with the broader fundamental macro narrative ahead of the NFP report.",
+  "execution_plan": "Wait for a retracement into the H1 Supply OB Watch Zone between $3686.55 and $3691.58. Look for M5 CHoCH confirmation (market structure shift bearish) with sweep of internal liquidity before entering short. Target the Daily Demand OB at $3640.72 with strict invalidation above $3695.13.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION BEARISH SETUP</b><br>\u2022 <b>Bias:</b> Bearish (0/100 Tech Score, DXY +0.45%)<br>\u2022 <b>Setup:</b> SHORT Entry @ $3646.84<br>\u2022 <b>Zone:</b> Supply OB $3642.99 - $3650.70<br>\u2022 <b>SL:</b> $3656.14 | <b>TP:</b> $3623.59 (1:2.5 R:R)<br>\u2022 <b>Catalyst:</b> NFP Prep & Resilient Dollar Dragging Gold Down",
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: NEW YORK SESSION</b><br><br><b>Setup:</b> SHORT XAUUSD<br><b>Zone:</b> $3686.55 - $3691.58<br><b>Entry:</b> $3689.07<br><b>SL:</b> $3695.13 | <b>TP:</b> $3640.72 (R:R 1:8.0)<br><b>Bias:</b> BEARISH (H1 Trend Down / DXY Strong)<br><b>Warning:</b> High-Impact NFP Data Imminent!",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }

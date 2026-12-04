@@ -805,5 +805,47 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False|||",
+    "published_utc": "2026-12-04 12:26:07",
+    "session": "New York Session",
+    "is_weekend": false,
+    "weekend_slot": null,
+    "hook_title": "",
+    "yt_title": "Gold Price Prediction Today (04 Dec 2026) | XAUUSD New York Session Levels #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "bAP3SVwIHp4",
+        "url": "https://youtube.combAP3SVwIHp4"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18199144891395323"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1714283273644341",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138717277400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 91
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 92
+          }
+        }
+      }
+    }
   }
 ]

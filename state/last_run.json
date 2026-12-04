@@ -1,27 +1,28 @@
 {
-  "run_key": "London Session|False|||",
-  "published_utc": "2026-12-04 07:26:37",
-  "session": "London Session",
+  "run_key": "New York Session|False|||",
+  "published_utc": "2026-12-04 12:26:07",
+  "session": "New York Session",
   "is_weekend": false,
   "weekend_slot": null,
   "hook_title": "",
-  "yt_title": "XAUUSD London Session Setup: Bearish Gold Levels (3628-3651) #Shorts",
+  "yt_title": "Gold Price Prediction Today (04 Dec 2026) | XAUUSD New York Session Levels #Shorts",
   "platforms": {
     "youtube": {
-      "status": "ERROR",
-      "detail": "('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+      "status": "OK",
+      "video_id": "bAP3SVwIHp4",
+      "url": "https://youtube.combAP3SVwIHp4"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18120201758519055"
+      "media_id": "18199144891395323"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1709811287385315",
+      "video_id": "1714283273644341",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122138673207400356"
+        "post_id": "122138717277400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +30,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 89
+          "message_id": 91
         },
         "video": {
           "status": "OK",
-          "message_id": 90
+          "message_id": 92
         }
       }
     }
