@@ -1,11 +1,11 @@
 {
-  "institutional_bias": "BULLISH",
+  "institutional_bias": "BEARISH",
   "confidence_score": 85,
-  "top_catalyst": "Gold surges 2.81% as soft jobs data and declining higher-for-longer rate expectations fuel aggressive buying.",
-  "news_risk_warning": "Medium impact ISM Services PMI ahead; manage intraday risk accordingly.",
-  "market_narrative": "Gold is trading strongly in a bullish structure with a clear H1 BOS and M15 higher lows, currently operating in the premium zone above the $3702.1 equilibrium. DXY is mildly up at 104.95, but underlying precious metals momentum remains intensely bid following soft jobs data. The ideal institutional approach looks for a corrective pullback into the lower unmitigated demand and watch zones before resuming the macro uptrend.",
-  "execution_plan": "Wait for price to retrace into the Watch Zone ($3638.15 - $3651.46) and look for an M5 CHoCH liquidity sweep confirmation. Enter long with a stop-loss at $3628.76 and target the upper supply OB at $3752.74.",
+  "top_catalyst": "Gold drops over 2% as a resilient DXY (+0.45%) weighs heavily ahead of US Non-Farm Payrolls.",
+  "news_risk_warning": "High-impact USD employment data (NFP, Unemployment Rate) approaching later today.",
+  "market_narrative": "Spot Gold is exhibiting strong bearish momentum during the London session, trading down 2.37% below the 50% equilibrium ($3639.16) in a clear Premium environment. H1 and M15 structures show continuous bearish BOS with price respecting the M15/H1 Supply OB zone ($3642.99 - $3650.70). Confluent with a surging DXY and macro caution ahead of US payrolls, institutions are favoring shorts towards the unmitigated Demand OB and lower liquidity pools.",
+  "execution_plan": "Wait for a retracement into the Watch Zone ($3642.99 - $3650.70) and look for standard FR6FX SMC liquidity sweep followed by an M5 CHoCH confirmation. SHORT entry around $3646.84, with a hard Stop Loss above invalidation at $3656.14, targeting TP at $3623.59 (1:2.5 R:R).",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: NEW YORK SESSION</b><br><b>Bias:</b> BULLISH (Score: 85/100)<br><b>Spot:</b> $3744.75 (+2.81%)<br><b>Setup:</b> Monitoring pullback to Demand Zone ($3638.15 - $3651.46) for M5 CHoCH confirmation.<br><b>SL:</b> $3628.76 | <b>TP:</b> $3752.74 (1:6.7 R:R)",
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION BEARISH SETUP</b><br>\u2022 <b>Bias:</b> Bearish (0/100 Tech Score, DXY +0.45%)<br>\u2022 <b>Setup:</b> SHORT Entry @ $3646.84<br>\u2022 <b>Zone:</b> Supply OB $3642.99 - $3650.70<br>\u2022 <b>SL:</b> $3656.14 | <b>TP:</b> $3623.59 (1:2.5 R:R)<br>\u2022 <b>Catalyst:</b> NFP Prep & Resilient Dollar Dragging Gold Down",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }

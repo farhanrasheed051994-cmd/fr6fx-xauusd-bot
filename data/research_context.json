@@ -1,8 +1,12 @@
 {
-  "updated_utc": "2026-12-03 12:22:06",
-  "top_catalyst": "Gold surges 2.81% as soft jobs data and declining higher-for-longer rate expectations fuel aggressive buying.",
-  "news_risk_warning": "Medium impact ISM Services PMI ahead; manage intraday risk accordingly.",
+  "updated_utc": "2026-12-04 07:21:11",
+  "top_catalyst": "Gold drops over 2% as a resilient DXY (+0.45%) weighs heavily ahead of US Non-Farm Payrolls.",
+  "news_risk_warning": "High-impact USD employment data (NFP, Unemployment Rate) approaching later today.",
   "calendar_events": [
-    "[Medium] : ISM Services PMI (Forecast: 54.6, Prev: 54.5)"
+    "[High] : Average Hourly Earnings m/m (Forecast: 0.3%, Prev: 0.4%)",
+    "[High] : Non-Farm Employment Change (Forecast: 92K, Prev: 165K)",
+    "[High] : Unemployment Rate (Forecast: 4.1%, Prev: 4.1%)",
+    "[Medium] : Prelim UoM Consumer Sentiment (Forecast: 53.4, Prev: 51.0)",
+    "[Medium] : Prelim UoM Inflation Expectations (Forecast: N/A, Prev: 4.3%)"
   ]
 }
