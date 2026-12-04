@@ -60,7 +60,7 @@ def get_gemini_model_candidates(default=None):
         ]
         if configured:
             return configured
-    return list(default or ["gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash"])
+    return list(default or ["gemini-flash-lite-latest", "gemini-flash-latest"])
 
 
 def get_groq_model_candidates(default=None):
@@ -123,7 +123,7 @@ def _discover_groq_models(api_key):
         return _DYNAMIC_GROQ_CACHE[cache_key]
 
     try:
-        url = "https://" + "://groq.com" + "/openai/v1/models"
+        url = "https://api.groq.com/openai/v1/models"
         r = requests.get(
             url, headers={"Authorization": f"Bearer {api_key}"}, timeout=10
         )
@@ -194,13 +194,13 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                         err_msg = f"gemini-key{key_idx}/{model_name}: {str(e)[:140]}"
                         errors.append(err_msg)
                         print(f"⚠️ {agent_name} {err_msg}")
-                        if "429" in err_msg or "503" in err_msg:
+                        if any(code in err_msg for code in ("404", "429", "503")):
                             _DEAD_MODELS.add((key_idx, model_name))
         except Exception as e:
             errors.append(f"gemini-init: {e}")
 
     groq_keys = get_groq_keys()
-    groq_url = "https://" + "://groq.com" + "/openai/v1/chat/completions"
+    groq_url = "https://api.groq.com/openai/v1/chat/completions"
     for key_idx, api_key in enumerate(groq_keys, start=1):
         models = _discover_groq_models(api_key)
         for model_name in models:
