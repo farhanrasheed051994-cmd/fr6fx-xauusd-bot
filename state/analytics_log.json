@@ -764,5 +764,46 @@
         }
       }
     }
+  },
+  {
+    "run_key": "London Session|False|||",
+    "published_utc": "2026-12-04 07:26:37",
+    "session": "London Session",
+    "is_weekend": false,
+    "weekend_slot": null,
+    "hook_title": "",
+    "yt_title": "XAUUSD London Session Setup: Bearish Gold Levels (3628-3651) #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "ERROR",
+        "detail": "('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18120201758519055"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1709811287385315",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138673207400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 89
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 90
+          }
+        }
+      }
+    }
   }
 ]

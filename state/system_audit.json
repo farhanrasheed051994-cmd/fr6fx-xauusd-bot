@@ -1,25 +1,42 @@
 {
-  "health_score": 80,
+  "health_score": 68,
   "overall_status": "WARNING",
-  "model_used": "offline-fallback",
-  "executive_summary": "AI audit unavailable; deterministic fallback report generated. Check GEMINI_API_KEY/GROQ_API_KEY and model availability.",
+  "executive_summary": "The FR6FX multi-agent automation project demonstrates a robust, institutional-grade architecture across SMC analysis, Remotion/FFmpeg rendering, and Telegram publishing. However, critical runtime gaps were identified in recent executions: YouTube encountered an 'invalid_grant' token expiration error, and Telegram publishing experienced host parsing issues due to malformed regex matching. Resolving OAuth token persistence and strengthening API error resilience will significantly elevate overall pipeline autonomy.",
   "detected_bugs": [
     {
       "severity": "HIGH",
-      "file": "state/analytics_log.json",
-      "issue": "Recent platform failures: 2026-12-02 22:00:00: ['telegram_channel']; 2026-12-02 23:16:16: ['telegram_channel']; 2026-12-02 23:58:02: ['telegram_channel']",
-      "fix": "Inspect the detail field, rotate the affected token, and re-run the failed platform."
+      "file": "publish_all.py",
+      "issue": "YouTube upload failed due to an expired or revoked OAuth refresh token ('invalid_grant: Token has been expired or revoked').",
+      "fix": "Re-authenticate the Google OAuth client locally to generate a fresh YT_REFRESH_TOKEN and update the GitHub Actions secret."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": ".github/workflows/fr6fx_automation.yml",
+      "issue": "Telegram error notifications in workflow steps fail to parse clean API hosts ('Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port') due to incorrect sed/regex token sanitization.",
+      "fix": "Refactor the inline shell token sanitization in workflow failure steps to cleanly extract only the numeric bot token without prepended API base URLs."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "agents/channel_pilot.py",
+      "issue": "ChannelPilot HTML sanitization strips unknown tags but does not handle unescaped ampersands or entities correctly in dynamic broker payload strings.",
+      "fix": "Ensure all text payloads passed to Telegram messages are strictly run through html.escape() before applying custom tag stashing."
     }
   ],
-  "future_enhancements": [],
-  "fallback_reason": "All AI model candidates failed.",
-  "model_errors": [
-    "gemini-key1/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar",
-    "gemini-key1/gemini-flash-latest: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar",
-    "gemini-key1/gemini-flash-lite-latest: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar",
-    "gemini-key2/gemini-3.8-flash: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar",
-    "gemini-key2/gemini-flash-latest: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporar"
+  "future_enhancements": [
+    {
+      "title": "Automated OAuth Token Refresher",
+      "impact": "High",
+      "file": "publish_all.py",
+      "description": "Implement an automated proactive refresh check for YouTube OAuth credentials before starting batch rendering, triggering an immediate private Telegram alert if the grant requires manual re-authorization."
+    },
+    {
+      "title": "Supabase State Backup for Weekend Queues",
+      "impact": "Medium",
+      "file": "agents/weekend_pen.py",
+      "description": "Store generated weekend reel queues directly in Supabase alongside local JSON files to prevent git merge conflicts or stale queue states across distributed runner nodes."
+    }
   ],
-  "audited_utc": "2026-12-03 09:32:41",
+  "model_used": "gemini-flash-lite-latest (key#1)",
+  "audited_utc": "2026-12-04 07:26:42",
   "recent_gh_runs": []
 }
