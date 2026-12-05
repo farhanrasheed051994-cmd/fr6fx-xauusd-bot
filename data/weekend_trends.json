@@ -1,36 +1,30 @@
 {
-  "best_hook_formula": "Contrarian Mistake Hook + Exact Price Level",
+  "best_hook_formula": "The exact trap that wiped 90% of Gold retail traders this week (and how Smart Money profited from it)",
   "topics": [
     {
       "slot": "Saturday_1",
       "session_label": "Weekly Gold Recap",
-      "topic": "How Smart Money Trapped Breakout Buyers on Gold This Week",
-      "angle": "Show the exact liquidity sweep before reversal"
+      "topic": "The Fake ATH Breakout: How Gold Trapped Both Bulls and Bears This Week",
+      "angle": "Exposes how the US jobs data caused a massive liquidity sweep that caught breakout traders on the wrong side before the true reversal."
     },
     {
       "slot": "Saturday_2",
-      "session_label": "SMC Masterclass",
-      "topic": "Why Your Fair Value Gaps Fail on XAUUSD",
-      "angle": "Explain liquidity sweep requirement before FVG entry"
+      "session_label": "ICT Concept Breakdown",
+      "topic": "Mastering the London Killzone on XAUUSD: Reading Order Blocks After Macro Shocks",
+      "angle": "Breaks down how geopolitical headlines involving Iran and US employment data created textbook Institutional Order Flow on Gold charts."
     },
     {
       "slot": "Sunday_1",
-      "session_label": "Trader Psychology",
-      "topic": "The 15-Minute News Rule That Saves Gold Accounts",
-      "angle": "Why trading right into NFP/CPI destroys R:R"
+      "session_label": "Trading Psychology",
+      "topic": "Why Reversing Your Bias Too Late Blew Accounts During This Week's Gold Volatility",
+      "angle": "Addresses the psychological pain of holding losing positions during macro-driven reversals and how to fix risk management."
     },
     {
       "slot": "Sunday_2",
-      "session_label": "Monday Open Prep",
-      "topic": "XAUUSD Key Liquidity Pools to Watch on Monday Open",
-      "angle": "Highlight unmitigated Friday highs/lows and DXY"
+      "session_label": "Monday Market Open",
+      "topic": "Monday XAUUSD Playbook: Key Liquidity Pools & Imbalances to Watch at the Open",
+      "angle": "Sets up the exact price action map and key levels traders need before the New York session opens."
     }
   ],
-  "model_used": "offline-fallback",
-  "fallback_reason": "No Gemini response; used deterministic topic fallback.",
-  "model_errors": [
-    "gemini-2.0-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-flash: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
-    "gemini-1.5-pro: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}"
-  ]
+  "model_used": "gemini-flash-lite-latest (key#1)"
 }
