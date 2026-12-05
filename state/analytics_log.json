@@ -847,5 +847,51 @@
         }
       }
     }
+  },
+  {
+    "run_key": "Saturday Weekly Post-Mortem|True|1||",
+    "published_utc": "2026-12-05 08:49:17",
+    "session": "Saturday Weekly Post-Mortem",
+    "is_weekend": true,
+    "weekend_slot": 1,
+    "hook_title": "",
+    "yt_title": "Gold Price Prediction Today (05 Dec 2026) | XAUUSD Saturday Weekly Post-Mortem Levels #Short",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "yTJn33BP5W8",
+        "url": "https://youtube.comyTJn33BP5W8"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18113298242522715"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "29250684374623934",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138877303400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "ERROR",
+        "actions": {
+          "photo": {
+            "status": "ERROR",
+            "detail": "400 Client Error: Bad Request for url: https://api.telegram.org/bot[REDACTED]/sendPhoto"
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 93
+          },
+          "poll": {
+            "status": "OK",
+            "message_id": 94
+          }
+        }
+      }
+    }
   }
 ]

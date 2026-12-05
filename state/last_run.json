@@ -1,40 +1,44 @@
 {
-  "run_key": "New York Session|False|||",
-  "published_utc": "2026-12-04 12:26:07",
-  "session": "New York Session",
-  "is_weekend": false,
-  "weekend_slot": null,
+  "run_key": "Saturday Weekly Post-Mortem|True|1||",
+  "published_utc": "2026-12-05 08:49:17",
+  "session": "Saturday Weekly Post-Mortem",
+  "is_weekend": true,
+  "weekend_slot": 1,
   "hook_title": "",
-  "yt_title": "Gold Price Prediction Today (04 Dec 2026) | XAUUSD New York Session Levels #Shorts",
+  "yt_title": "Gold Price Prediction Today (05 Dec 2026) | XAUUSD Saturday Weekly Post-Mortem Levels #Short",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "bAP3SVwIHp4",
-      "url": "https://youtube.combAP3SVwIHp4"
+      "video_id": "yTJn33BP5W8",
+      "url": "https://youtube.comyTJn33BP5W8"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18199144891395323"
+      "media_id": "18113298242522715"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1714283273644341",
+      "video_id": "29250684374623934",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122138717277400356"
+        "post_id": "122138877303400356"
       }
     },
     "telegram_channel": {
-      "status": "OK",
+      "status": "ERROR",
       "actions": {
         "photo": {
-          "status": "OK",
-          "message_id": 91
+          "status": "ERROR",
+          "detail": "400 Client Error: Bad Request for url: https://api.telegram.org/bot[REDACTED]/sendPhoto"
         },
         "video": {
           "status": "OK",
-          "message_id": 92
+          "message_id": 93
+        },
+        "poll": {
+          "status": "OK",
+          "message_id": 94
         }
       }
     }

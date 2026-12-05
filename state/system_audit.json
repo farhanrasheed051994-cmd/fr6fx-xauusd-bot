@@ -1,42 +1,24 @@
 {
-  "health_score": 68,
-  "overall_status": "WARNING",
-  "executive_summary": "The FR6FX multi-agent automation project demonstrates a robust, institutional-grade architecture across SMC analysis, Remotion/FFmpeg rendering, and Telegram publishing. However, critical runtime gaps were identified in recent executions: YouTube encountered an 'invalid_grant' token expiration error, and Telegram publishing experienced host parsing issues due to malformed regex matching. Resolving OAuth token persistence and strengthening API error resilience will significantly elevate overall pipeline autonomy.",
+  "health_score": 88,
+  "overall_status": "HEALTHY",
+  "executive_summary": "The FR6FX multi-agent automation pipeline demonstrates robust fault-tolerant architecture with multi-model AI failovers, progressive chart rendering, and automated weekend queue management. Recent runs successfully executed YouTube, Instagram, Facebook, and Telegram channel deliveries with minor Telegram caption escaping issues in weekend post-mortems. Overall system integrity is high with comprehensive self-healing routines across GitHub Actions and local diagnostics.",
   "detected_bugs": [
-    {
-      "severity": "HIGH",
-      "file": "publish_all.py",
-      "issue": "YouTube upload failed due to an expired or revoked OAuth refresh token ('invalid_grant: Token has been expired or revoked').",
-      "fix": "Re-authenticate the Google OAuth client locally to generate a fresh YT_REFRESH_TOKEN and update the GitHub Actions secret."
-    },
-    {
-      "severity": "MEDIUM",
-      "file": ".github/workflows/fr6fx_automation.yml",
-      "issue": "Telegram error notifications in workflow steps fail to parse clean API hosts ('Failed to parse: 'telegram.org[REDACTED]' is not a valid host or port') due to incorrect sed/regex token sanitization.",
-      "fix": "Refactor the inline shell token sanitization in workflow failure steps to cleanly extract only the numeric bot token without prepended API base URLs."
-    },
     {
       "severity": "MEDIUM",
       "file": "agents/channel_pilot.py",
-      "issue": "ChannelPilot HTML sanitization strips unknown tags but does not handle unescaped ampersands or entities correctly in dynamic broker payload strings.",
-      "fix": "Ensure all text payloads passed to Telegram messages are strictly run through html.escape() before applying custom tag stashing."
+      "issue": "Telegram HTML formatting can throw 400 Bad Request errors when unescaped special characters or raw tags are present in dynamic weekend captions.",
+      "fix": "Ensure all dynamic caption snippets pass through _sanitize_telegram_html or html.escape before transmission in post_channel_update."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Automated OAuth Token Refresher",
+      "title": "Automated Token Expiration Sentinel",
       "impact": "High",
       "file": "publish_all.py",
-      "description": "Implement an automated proactive refresh check for YouTube OAuth credentials before starting batch rendering, triggering an immediate private Telegram alert if the grant requires manual re-authorization."
-    },
-    {
-      "title": "Supabase State Backup for Weekend Queues",
-      "impact": "Medium",
-      "file": "agents/weekend_pen.py",
-      "description": "Store generated weekend reel queues directly in Supabase alongside local JSON files to prevent git merge conflicts or stale queue states across distributed runner nodes."
+      "description": "Implement a proactive OAuth refresh verification check prior to the Phase 3 publishing step to catch expired YouTube or Meta tokens before initiating media rendering."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#1)",
-  "audited_utc": "2026-12-04 07:26:42",
+  "audited_utc": "2026-12-05 08:49:22",
   "recent_gh_runs": []
 }

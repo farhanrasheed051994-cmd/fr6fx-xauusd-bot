@@ -36,9 +36,10 @@
       "ig_fb_caption": "Retail saw an ATH breakout at $3650.\nSmart money engineered a massive trap.\n\n\u2022 London swept buy-side liquidity clean\n\u2022 NY open confirmed bearish order flow\n\u2022 Target locked on discount imbalance\n\nFull chart & levels in bio \ud83d\udd17\n\n#xauusd #goldtrading #smartmoneyconcepts #icttrading #forexanalysis #priceaction",
       "model_used": "gemini-flash-latest (key#1)"
     },
-    "used": false,
-    "status": "queued",
-    "generated_utc": "2026-12-05 05:50:55"
+    "used": true,
+    "status": "published",
+    "generated_utc": "2026-12-05 05:50:55",
+    "published_utc": "2026-12-05 08:49:17"
   },
   {
     "slot": 2,
