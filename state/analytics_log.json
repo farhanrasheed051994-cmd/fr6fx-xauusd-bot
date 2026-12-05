@@ -893,5 +893,51 @@
         }
       }
     }
+  },
+  {
+    "run_key": "SMC Execution Masterclass|True|2||",
+    "published_utc": "2026-12-05 14:05:05",
+    "session": "SMC Execution Masterclass",
+    "is_weekend": true,
+    "weekend_slot": 2,
+    "hook_title": "",
+    "yt_title": "XAUUSD Smc Execution Masterclass Setup: Bearish Gold Levels (3636-3692) #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "nXhAWWchSZU",
+        "url": "https://youtube.comnXhAWWchSZU"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18012392009786103"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1173067138639964",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122138925183400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 95
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 96
+          },
+          "poll": {
+            "status": "OK",
+            "message_id": 97
+          }
+        }
+      }
+    }
   }
 ]

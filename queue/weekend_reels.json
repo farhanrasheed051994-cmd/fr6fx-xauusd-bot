@@ -78,9 +78,10 @@
       "ig_fb_caption": "Most traders buy every FVG they see.\nSmart money uses them as trap liquidity below $3650.\n\n\u2022 Retail buys into unmitigated supply\n\u2022 Institutional displacement overrides retail imbalance\n\u2022 Invalidation anchored above swing high\n\nFull chart & levels in bio \ud83d\udd17\n\n#xauusd #goldtrading #smartmoneyconcepts #icttrading #forexanalysis #priceaction",
       "model_used": "gemini-flash-latest (key#1)"
     },
-    "used": false,
-    "status": "queued",
-    "generated_utc": "2026-12-05 05:52:13"
+    "used": true,
+    "status": "published",
+    "generated_utc": "2026-12-05 05:52:13",
+    "published_utc": "2026-12-05 14:05:05"
   },
   {
     "slot": 3,
