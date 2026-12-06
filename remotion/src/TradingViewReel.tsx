@@ -5,7 +5,7 @@ import {
   IChartApi,
   ISeriesApi,
 } from "lightweight-charts";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
@@ -41,22 +41,22 @@ export interface ReelProps {
     highlight_fvg?: boolean;
     show_rr_box?: boolean;
     callout_label?: string;
+    view_mode?: string;
+    accent?: string;
   };
   candles15m: CandleItem[];
   candles5m: CandleItem[];
   captions: CaptionItem[];
 }
 
-// Full-width mobile layout matching reference screenshot (1080x1920):
-const SAFE_LEFT = 56;
-const SAFE_WIDTH = 968;
-const CHART_HEIGHT = 810;
-const PLOT_WIDTH = 882;
+const SAFE_LEFT = 48;
+const SAFE_WIDTH = 984;
+const CHART_HEIGHT = 940;
+const PLOT_WIDTH = 885;
 
 export const TradingViewReel: React.FC<ReelProps> = ({
   session,
   hookTitle,
-  durationSec,
   stageTimes,
   smc,
   chartFocus,
@@ -74,10 +74,12 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     {},
   );
 
-  const [t2 = 6, t3 = 13, t4 = 20, t5 = 25] = stageTimes;
+  const [t2 = 4, t3 = 9, t4 = 15, t5 = 20] = stageTimes;
   const stage = t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
 
-  const tickPulse = Math.sin(frame * 0.22) * 0.32;
+  const accentColor = chartFocus?.accent || "#f97316";
+  const viewMode = chartFocus?.view_mode || "default";
+  const tickPulse = Math.sin(frame * 0.24) * 0.28;
   const activeCandles =
     stage >= 5 && candles5m.length > 0 ? candles5m : candles15m;
 
@@ -85,13 +87,16 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     if (!chartContainerRef.current) return;
     chartContainerRef.current.innerHTML = "";
 
+    const dynamicBarSpacing =
+      activeCandles.length <= 35 ? 26 : activeCandles.length >= 90 ? 11 : 19;
+
     const chart = createChart(chartContainerRef.current, {
       width: SAFE_WIDTH,
       height: CHART_HEIGHT,
       layout: {
         background: { type: ColorType.Solid, color: "#131722" },
-        textColor: "#cbd5e1",
-        fontSize: 20,
+        textColor: "#e2e8f0",
+        fontSize: 23,
       },
       grid: {
         vertLines: { color: "#1e222d" },
@@ -99,15 +104,15 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: {
-        borderColor: "#2a2e39",
-        scaleMargins: { top: 0.08, bottom: 0.05 },
+        borderColor: "#334155",
+        scaleMargins: { top: 0.08, bottom: 0.06 },
       },
       timeScale: {
-        borderColor: "#2a2e39",
+        borderColor: "#334155",
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 4,
-        barSpacing: 22,
+        rightOffset: 3,
+        barSpacing: dynamicBarSpacing,
       },
     });
     const series = chart.addCandlestickSeries({
@@ -126,7 +131,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [stage >= 5]);
+  }, [stage >= 5, viewMode]);
 
   useEffect(() => {
     const series = seriesRef.current;
@@ -173,6 +178,29 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       tp: toY(smc.trade_setup?.tp),
     });
   }, [stage, Math.floor(frame / 2)]);
+  const captionChunks = useMemo(() => {
+    const sorted = [...captions].sort((a, b) => a.start - b.start);
+    const chunks: CaptionItem[][] = [];
+    let current: CaptionItem[] = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const item = sorted[i];
+      current.push(item);
+      const isPrice = /^\$?\d{3,5}$/.test(item.word);
+      const nextIsRangeWord =
+        i + 1 < sorted.length && /^(to|and|-)$/i.test(sorted[i + 1].word);
+      if (current.length >= 3 && !(isPrice && nextIsRangeWord)) {
+        chunks.push(current);
+        current = [];
+      }
+    }
+    if (current.length > 0) chunks.push(current);
+    return chunks;
+  }, [captions]);
+
+  const currentChunk =
+    captionChunks.find(
+      (ch) => t >= ch[0].start - 0.05 && t <= ch[ch.length - 1].end + 0.14,
+    ) || [];
 
   const stageStartFrame =
     stage === 5
@@ -187,10 +215,10 @@ export const TradingViewReel: React.FC<ReelProps> = ({
   const wipeProgress = spring({
     frame: frame - stageStartFrame,
     fps,
-    config: { damping: 16, stiffness: 110 },
+    config: { damping: 16, stiffness: 115 },
   });
 
-  const cursorX = interpolate(wipeProgress, [0, 1], [180, 880]);
+  const cursorX = interpolate(wipeProgress, [0, 1], [180, 860]);
   const cursorY =
     stage >= 5 && zoneCoords.entry != null
       ? zoneCoords.entry
@@ -198,17 +226,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         ? zoneCoords.watchHigh
         : stage === 3 && zoneCoords.demLow != null
           ? zoneCoords.demLow
-          : (zoneCoords.supHigh ?? 320);
+          : (zoneCoords.supHigh ?? 340);
 
-  const sortedCaptions = [...captions].sort((a, b) => a.start - b.start);
-  const foundIdx = sortedCaptions.findIndex(
-    (c) => t >= c.start && t <= c.end + 0.14,
-  );
-  const activeChunkIdx = foundIdx >= 0 ? Math.floor(foundIdx / 3) : -1;
-  const currentChunk =
-    activeChunkIdx >= 0
-      ? sortedCaptions.slice(activeChunkIdx * 3, activeChunkIdx * 3 + 3)
-      : [];
   const lastCandle = activeCandles[activeCandles.length - 1];
   const calloutBadge = chartFocus?.callout_label || "LIQUIDITY MAP";
 
@@ -218,57 +237,58 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     >
       <Audio src={staticFile("voiceover.mp3")} />
 
-      {/* Top Session Pill (sits cleanly below Instagram/YT top bar) */}
+      {/* Top Session Pill */}
       <div
         style={{
           position: "absolute",
-          top: 210,
+          top: 170,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           backgroundColor: "#131722",
-          border: "2px solid #2a2e39",
+          border: `2px solid ${accentColor}`,
           borderRadius: 12,
           padding: "10px 20px",
           fontSize: 22,
           fontWeight: 800,
         }}
       >
-        <span style={{ color: "#f97316" }}>
-          ● FR6 FX • {session.toUpperCase()} [{stage >= 5 ? "5M" : "15M"} CHART]
+        <span style={{ color: accentColor }}>
+          ● FR6 FX • {session.toUpperCase()} [{stage >= 5 ? "5M" : "15M"}]
         </span>
         <span style={{ color: "#38bdf8" }}>
           XAUUSD ${(Number(smc.live_price) + tickPulse).toFixed(2)}
         </span>
       </div>
 
-      {/* Bold Hook Headline (matching image_puzAAW.png) */}
+      {/* Bold Hook Headline */}
       <div
         style={{
           position: "absolute",
-          top: 274,
+          top: 232,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           color: "#ffffff",
-          fontSize: 42,
+          fontSize: 44,
           fontWeight: 900,
           letterSpacing: 0.5,
         }}
       >
         {hookTitle}
       </div>
-      {/* Full-Width TradingView Chart Card */}
+
+      {/* Enlarged Mobile TradingView Chart Card */}
       <div
         style={{
           position: "absolute",
-          top: 334,
+          top: 294,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           height: CHART_HEIGHT + 46,
           borderRadius: 16,
-          border: "2px solid #2a2e39",
+          border: `2px solid ${accentColor}`,
           backgroundColor: "#131722",
           overflow: "hidden",
         }}
@@ -285,9 +305,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
             fontWeight: 800,
           }}
         >
-          <span style={{ color: "#d1d4dc" }}>
-            🟡 Gold Spot / U.S. Dollar • {stage >= 5 ? "5m" : "15m"} •{" "}
-            {smc.bias_label}
+          <span style={{ color: "#e2e8f0" }}>
+            🟡 XAUUSD • {stage >= 5 ? "5m" : "15m"} • {smc.bias_label}
           </span>
           {lastCandle && (
             <span
@@ -326,12 +345,12 @@ export const TradingViewReel: React.FC<ReelProps> = ({
             {zoneCoords.asiaHigh != null && zoneCoords.asiaLow != null && (
               <g>
                 <rect
-                  x={36}
+                  x={28}
                   y={Math.min(zoneCoords.asiaHigh, zoneCoords.asiaLow)}
                   width={390}
                   height={Math.max(
                     Math.abs(zoneCoords.asiaLow - zoneCoords.asiaHigh),
-                    18,
+                    20,
                   )}
                   fill="rgba(99, 102, 241, 0.14)"
                   stroke="#818cf8"
@@ -339,10 +358,10 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                   strokeDasharray="6 4"
                 />
                 <text
-                  x={46}
+                  x={38}
                   y={Math.min(zoneCoords.asiaHigh, zoneCoords.asiaLow) - 8}
-                  fill="#818cf8"
-                  fontSize={18}
+                  fill="#a5b4fc"
+                  fontSize={20}
                   fontWeight="bold"
                 >
                   ASIA RANGE (${smc.asia_low}–${smc.asia_high})
@@ -360,23 +379,24 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                     width={PLOT_WIDTH * wipeProgress}
                     height={Math.max(
                       Math.abs(zoneCoords.supLow - zoneCoords.supHigh),
-                      24,
+                      26,
                     )}
-                    fill="rgba(242, 54, 69, 0.22)"
+                    fill="rgba(242, 54, 69, 0.24)"
                     stroke="#f23645"
-                    strokeWidth={2}
+                    strokeWidth={2.5}
                   />
                   <text
-                    x={18}
+                    x={16}
                     y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 8}
-                    fill="#f87171"
-                    fontSize={18}
+                    fill="#fca5a5"
+                    fontSize={20}
                     fontWeight="bold"
                   >
                     SUPPLY / BSL (${smc.supply_low}–${smc.supply_high})
                   </text>
                 </g>
               )}
+
             {stage >= 3 &&
               zoneCoords.demHigh != null &&
               zoneCoords.demLow != null && (
@@ -387,17 +407,17 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                     width={PLOT_WIDTH * wipeProgress}
                     height={Math.max(
                       Math.abs(zoneCoords.demLow - zoneCoords.demHigh),
-                      24,
+                      26,
                     )}
-                    fill="rgba(8, 153, 129, 0.22)"
+                    fill="rgba(8, 153, 129, 0.24)"
                     stroke="#089981"
-                    strokeWidth={2}
+                    strokeWidth={2.5}
                   />
                   <text
-                    x={18}
-                    y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 22}
-                    fill="#34d399"
-                    fontSize={18}
+                    x={16}
+                    y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 24}
+                    fill="#6ee7b7"
+                    fontSize={20}
                     fontWeight="bold"
                   >
                     DEMAND / SSL (${smc.demand_low}–${smc.demand_high})
@@ -410,22 +430,22 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               zoneCoords.watchLow != null && (
                 <g>
                   <rect
-                    x={440}
+                    x={410}
                     y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow)}
-                    width={505 * wipeProgress}
+                    width={475 * wipeProgress}
                     height={Math.max(
                       Math.abs(zoneCoords.watchLow - zoneCoords.watchHigh),
-                      28,
+                      30,
                     )}
-                    fill="rgba(250, 204, 21, 0.24)"
+                    fill="rgba(250, 204, 21, 0.26)"
                     stroke="#facc15"
-                    strokeWidth={2.5}
+                    strokeWidth={3}
                   />
                   <text
-                    x={455}
+                    x={422}
                     y={Math.min(zoneCoords.watchHigh, zoneCoords.watchLow) - 8}
-                    fill="#facc15"
-                    fontSize={18}
+                    fill="#fde047"
+                    fontSize={20}
                     fontWeight="bold"
                   >
                     🎯 {calloutBadge} (${smc.watch_low}–${smc.watch_high})
@@ -439,45 +459,45 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               zoneCoords.tp != null && (
                 <g>
                   <rect
-                    x={720}
+                    x={660}
                     y={Math.min(zoneCoords.entry, zoneCoords.tp)}
                     width={220 * wipeProgress}
                     height={Math.max(
                       Math.abs(zoneCoords.tp - zoneCoords.entry),
                       24,
                     )}
-                    fill="rgba(8, 153, 129, 0.30)"
+                    fill="rgba(8, 153, 129, 0.32)"
                     stroke="#089981"
                     strokeWidth={2}
                   />
                   <rect
-                    x={720}
+                    x={660}
                     y={Math.min(zoneCoords.entry, zoneCoords.sl)}
                     width={220 * wipeProgress}
                     height={Math.max(
                       Math.abs(zoneCoords.sl - zoneCoords.entry),
                       18,
                     )}
-                    fill="rgba(242, 54, 69, 0.30)"
+                    fill="rgba(242, 54, 69, 0.32)"
                     stroke="#f23645"
                     strokeWidth={2}
                   />
                   <rect
-                    x={725}
-                    y={zoneCoords.entry - 17}
+                    x={665}
+                    y={zoneCoords.entry - 18}
                     width={210}
-                    height={34}
+                    height={36}
                     rx={8}
                     fill="#1e293b"
                     stroke="#38bdf8"
                     strokeWidth={2}
                   />
                   <text
-                    x={830}
+                    x={770}
                     y={zoneCoords.entry + 6}
                     textAnchor="middle"
                     fill="#ffffff"
-                    fontSize={17}
+                    fontSize={18}
                     fontWeight="bold"
                   >
                     {smc.trade_setup?.direction} • 1:{smc.trade_setup?.rr} R:R
@@ -501,12 +521,6 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               stroke="rgba(255,255,255,0.22)"
               strokeDasharray="4 4"
             />
-            <polygon
-              points={`${cursorX},${cursorY} ${cursorX},${cursorY + 26} ${cursorX + 8},${cursorY + 20} ${cursorX + 18},${cursorY + 18}`}
-              fill="#ffffff"
-              stroke="#0b0e14"
-              strokeWidth={2}
-            />
           </svg>
         </div>
       </div>
@@ -515,7 +529,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 1206,
+          top: 1298,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           display: "grid",
@@ -537,7 +551,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           <div
             style={{
               color: "#ffffff",
-              fontSize: 24,
+              fontSize: 25,
               fontWeight: 900,
               marginTop: 4,
             }}
@@ -559,7 +573,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           <div
             style={{
               color: "#ffffff",
-              fontSize: 24,
+              fontSize: 25,
               fontWeight: 900,
               marginTop: 4,
             }}
@@ -581,7 +595,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           <div
             style={{
               color: "#ffffff",
-              fontSize: 24,
+              fontSize: 25,
               fontWeight: 900,
               marginTop: 4,
             }}
@@ -591,12 +605,12 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </div>
       </div>
 
-      {/* Bold Yellow Subtitles Below Cards */}
+      {/* Bold Yellow Subtitles Safely Above Shorts Bottom UI */}
       {currentChunk.length > 0 && (
         <div
           style={{
             position: "absolute",
-            top: 1322,
+            top: 1412,
             left: SAFE_LEFT,
             width: SAFE_WIDTH,
             display: "flex",

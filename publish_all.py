@@ -259,7 +259,7 @@ def upload_instagram_reel(video_url, caption):
     return {"status": "ERROR", "detail": scrub_secrets(pub_json)}
 
 
-def upload_facebook_reel(video_url, caption):
+def upload_facebook_reel(video_url, caption, first_comment=""):
     page_id = get_secret("FB_PAGE_ID")
     page_token = get_secret("FB_PAGE_TOKEN")
     if not page_id or not page_token:
@@ -303,6 +303,16 @@ def upload_facebook_reel(video_url, caption):
     ok = bool(fin_json.get("success"))
     if ok:
         print("✅ Facebook Reel Live:", scrub_secrets(fin_json))
+        if video_id and first_comment:
+            try:
+                requests.post(
+                    f"{FB_GRAPH_BASE}/{video_id}/comments",
+                    data={"message": first_comment, "access_token": page_token},
+                    timeout=15,
+                )
+                print("✅ Facebook SEO First Comment Posted")
+            except Exception as ce:
+                print("⚠️ Facebook First Comment Skipped:", ce)
     else:
         print("❌ Facebook Finish Error:", scrub_secrets(fin_json))
     return {"status": "OK" if ok else "ERROR", "video_id": video_id, "detail": fin_json}
@@ -345,7 +355,7 @@ def send_private_summary_notification(
     )
     try:
         resp = requests.post(
-            f"https://api.telegram.org/bot{bot_token}/sendMessage",
+            f"https://telegram.org{bot_token}/sendMessage",
             data={
                 "chat_id": chat_id,
                 "text": msg,
@@ -437,6 +447,8 @@ def main():
         elif pre_seo.get("ig_fb_caption"):
             seo["fb_caption"] = pre_seo["ig_fb_caption"]
 
+    fb_first_comment = pre_seo.get("fb_first_comment", "")
+
     run_key = "|".join(
         str(part)
         for part in (
@@ -507,7 +519,9 @@ def main():
 
                 if need_fb:
                     try:
-                        fb_res = upload_facebook_reel(public_url, seo["fb_caption"])
+                        fb_res = upload_facebook_reel(
+                            public_url, seo["fb_caption"], fb_first_comment
+                        )
                     except Exception as e:
                         fb_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
                         print("❌ Facebook Upload Error:", fb_res["detail"])

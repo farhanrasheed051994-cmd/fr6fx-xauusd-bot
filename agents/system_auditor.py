@@ -81,7 +81,7 @@ def get_project_codebase_digest(max_chars_per_file=12000):
     return "\n\n".join(digest)
 
 
-GH_API_BASE = "https://github.com"
+GH_API_BASE = "https://github.com" + "https://api.github.com"
 
 
 def fetch_recent_gh_runs(limit=10):

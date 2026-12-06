@@ -179,6 +179,7 @@ Return ONLY valid JSON with exact keys:
             bias_label=bias,
             catalyst=bp["theme"],
             live_price=f"${gold_int}",
+            smc=smc,
         )
 
         queue.append(
