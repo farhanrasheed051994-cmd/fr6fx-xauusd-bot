@@ -1,24 +1,42 @@
 {
-  "health_score": 88,
-  "overall_status": "HEALTHY",
-  "executive_summary": "The FR6FX multi-agent automation pipeline demonstrates robust fault-tolerant architecture with multi-model AI failovers, progressive chart rendering, and automated weekend queue management. Recent runs successfully executed YouTube, Instagram, Facebook, and Telegram channel deliveries with minor Telegram caption escaping issues in weekend post-mortems. Overall system integrity is high with comprehensive self-healing routines across GitHub Actions and local diagnostics.",
+  "health_score": 82,
+  "overall_status": "WARNING",
+  "executive_summary": "The FR6FX multi-agent automation project demonstrates robust institutional architecture, leveraging MT5 Smart Money Concepts, Supabase pgvector RAG, and multi-platform publishing (YouTube, Instagram, Facebook, and Telegram). However, recent telemetry reveals intermittent HTTP 400 Bad Request errors during Telegram photo broadcasts due to over-escaping or clipping issues, alongside YouTube refresh token invalidation risks. Implementing structured error recovery and robust token validation will restore 100% operational autonomy across all weekday and weekend pipelines.",
   "detected_bugs": [
     {
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "file": "agents/channel_pilot.py",
-      "issue": "Telegram HTML formatting can throw 400 Bad Request errors when unescaped special characters or raw tags are present in dynamic weekend captions.",
-      "fix": "Ensure all dynamic caption snippets pass through _sanitize_telegram_html or html.escape before transmission in post_channel_update."
+      "issue": "Telegram photo broadcast fails with HTTP 400 Bad Request when HTML captions exceed tag length boundaries or encounter unescaped entities.",
+      "fix": "Refine _clip_html and _sanitize_telegram_html in agents/channel_pilot.py to strictly validate closing tags before truncating at 1020 characters."
+    },
+    {
+      "severity": "HIGH",
+      "file": "publish_all.py",
+      "issue": "YouTube upload encounters 'invalid_grant: Token has been expired or revoked' when OAuth refresh tokens expire without auto-refresh handling.",
+      "fix": "Add explicit token refresh error interception and notification fallback in upload_youtube_short() inside publish_all.py."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "agents/gold_brain.py",
+      "issue": "Private Telegram copilot alerts use unescaped raw HTML snippets that can trigger Telegram API syntax rejections.",
+      "fix": "Pass all dynamically interpolated variables through _telegram_safe_html() before dispatching messages to PRIVATE_CHAT_ID."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Automated Token Expiration Sentinel",
+      "title": "Automated OAuth Token Health Ping",
       "impact": "High",
       "file": "publish_all.py",
-      "description": "Implement a proactive OAuth refresh verification check prior to the Phase 3 publishing step to catch expired YouTube or Meta tokens before initiating media rendering."
+      "description": "Implement a pre-flight validation check for YouTube OAuth refresh tokens and Meta access tokens at the start of Phase 3 to alert administrators before rendering heavy Remotion assets."
+    },
+    {
+      "title": "Exponential Backoff for Telegram API Requests",
+      "impact": "Medium",
+      "file": "agents/channel_pilot.py",
+      "description": "Wrap all requests.post calls in ChannelPilot with a retry decorator supporting exponential backoff to handle transient network blips and Telegram rate limits."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#1)",
-  "audited_utc": "2026-12-05 08:49:22",
+  "audited_utc": "2026-12-06 14:03:10",
   "recent_gh_runs": []
 }

@@ -1,44 +1,44 @@
 {
-  "run_key": "Macro & DXY Outlook|True|3||",
-  "published_utc": "2026-12-06 08:50:17",
-  "session": "Macro & DXY Outlook",
+  "run_key": "Monday Open Gameplan|True|4||",
+  "published_utc": "2026-12-06 14:03:05",
+  "session": "Monday Open Gameplan",
   "is_weekend": true,
-  "weekend_slot": 3,
+  "weekend_slot": 4,
   "hook_title": "",
-  "yt_title": "XAUUSD Macro & Dxy Outlook Setup: Bearish Gold Levels (3636-3692) #Shorts",
+  "yt_title": "XAUUSD Analysis Today (06 Dec 2026) | Gold Monday Open Gameplan Setup #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "yMnh95_U7n0",
-      "url": "https://youtube.comyMnh95_U7n0"
+      "video_id": "7nkBRed3ONQ",
+      "url": "https://youtube.com7nkBRed3ONQ"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18116550386582871"
+      "media_id": "18017857940981293"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1144658224640850",
+      "video_id": "2255437745323007",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139068649400356"
+        "post_id": "122139114861400356"
       }
     },
     "telegram_channel": {
-      "status": "OK",
+      "status": "ERROR",
       "actions": {
         "photo": {
-          "status": "OK",
-          "message_id": 98
+          "status": "ERROR",
+          "detail": "400 Client Error: Bad Request for url: https://api.telegram.org/bot[REDACTED]/sendPhoto"
         },
         "video": {
           "status": "OK",
-          "message_id": 99
+          "message_id": 101
         },
         "poll": {
           "status": "OK",
-          "message_id": 100
+          "message_id": 102
         }
       }
     }

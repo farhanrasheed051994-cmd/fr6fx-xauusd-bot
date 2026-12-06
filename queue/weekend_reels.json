@@ -162,8 +162,9 @@
       "ig_fb_caption": "Retail is rushing to buy the Monday open break.\nInstitutions are using their FOMO for exit liquidity at $3650.\n\n\u2022 Invalidation: Clean break above $3665\n\u2022 Target: Sell-side liquidity pool at $3625\n\u2022 Rule: No sweep, no trade\n\nFull chart & levels in bio \ud83d\udd17\n\n#xauusd #goldtrading #smartmoneyconcepts #icttrading #forexanalysis #priceaction",
       "model_used": "gemini-flash-latest (key#1)"
     },
-    "used": false,
-    "status": "queued",
-    "generated_utc": "2026-12-05 05:53:42"
+    "used": true,
+    "status": "published",
+    "generated_utc": "2026-12-05 05:53:42",
+    "published_utc": "2026-12-06 14:03:05"
   }
 ]
