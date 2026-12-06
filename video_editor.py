@@ -403,6 +403,9 @@ def render_with_remotion_or_fallback(
             "--props",
             os.path.abspath("assets/remotion_props.json"),
             "--codec=h264",
+            "--crf=18",
+            "--gl=angle",
+            "--angle=swiftshader",
             "--pixel-format=yuv420p",
             "--audio-codec=aac",
             "--concurrency=2",
@@ -410,6 +413,7 @@ def render_with_remotion_or_fallback(
         cwd="remotion",
         check=True,
     )
+
     subprocess.run(
         [
             "ffmpeg",
@@ -418,6 +422,10 @@ def render_with_remotion_or_fallback(
             raw_remotion,
             "-c:v",
             "libx264",
+            "-crf",
+            "18",
+            "-preset",
+            "slow",
             "-profile:v",
             "high",
             "-level",

@@ -67,7 +67,7 @@ jobs:
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
             curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
+              --data-urlencode "text=🚨 FR6FX Knowledge Sync Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
 
   # JOB B: Background 30-Min GoldBrain Co-Pilot Monitor (Mon-Fri)
@@ -110,7 +110,7 @@ jobs:
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
             curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
+              --data-urlencode "text=🚨 FR6FX GoldBrain Monitor Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
 
   # JOB C: Saturday Morning TrendRadar + WeekendPen Queue Builder
@@ -175,7 +175,7 @@ jobs:
           if [ -n "$CLEAN_TOKEN" ] && [ -n "$TARGET_CHAT" ]; then
             curl -sS -f -X POST "https://api.telegram.org/bot${CLEAN_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TARGET_CHAT}" \
-              --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com{{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null || true
+              --data-urlencode "text=🚨 FR6FX Weekend Prep Failed! Check logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
   # JOB D: Main Reels & Telegram Publishing Pipeline (Weekday MT5 Push + Weekend Queue)
   run-fr6fx-pipeline:

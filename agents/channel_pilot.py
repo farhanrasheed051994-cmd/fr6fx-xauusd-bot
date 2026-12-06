@@ -44,14 +44,24 @@ def _sanitize_telegram_html(text):
 
 
 def _clip_html(text, limit=1020):
-    """Sanitize and trim HTML captions without cutting a tag in half."""
+    """Sanitize, trim HTML captions safely, and auto-close any open tags."""
     text = _sanitize_telegram_html(text)
     if len(text) <= limit:
         return text
-    cut = text[:limit]
+
+    # Leave room for closing tags
+    cut = text[: limit - 32]
     if cut.rfind("<") > cut.rfind(">"):
         cut = cut[: cut.rfind("<")]
-    return cut
+
+    # Auto-close any unclosed formatting tags so Telegram never throws HTTP 400
+    for tag in ("code", "pre", "i", "em", "b", "strong", "u", "s"):
+        opens = len(re.findall(rf"<{tag}\b[^>]*>", cut, flags=re.IGNORECASE))
+        closes = len(re.findall(rf"</{tag}>", cut, flags=re.IGNORECASE))
+        if opens > closes:
+            cut += f"</{tag}>" * (opens - closes)
+
+    return cut + "..."
 
 
 def _send_telegram(method, data, files=None, timeout=30):
@@ -61,7 +71,10 @@ def _send_telegram(method, data, files=None, timeout=30):
         files=files,
         timeout=timeout,
     )
-    response.raise_for_status()
+    if not response.ok:
+        raise RuntimeError(
+            f"Telegram {method} HTTP {response.status_code}: {response.text[:250]}"
+        )
     payload = response.json()
     if not payload.get("ok"):
         raise RuntimeError(

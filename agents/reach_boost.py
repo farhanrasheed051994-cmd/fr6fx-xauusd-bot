@@ -1,5 +1,6 @@
 import os
 import random
+import re
 import sys
 from datetime import UTC, datetime
 
@@ -29,7 +30,7 @@ def fetch_live_gold_autocomplete():
     for q in ("xauusd", "gold price", "xauusd analysis"):
         try:
             resp = requests.get(
-                "https://google.com",
+                "https://suggestqueries.google.com/complete/search",
                 params={"client": "firefox", "q": q},
                 timeout=5,
             )
@@ -141,12 +142,16 @@ Return ONLY valid JSON with exact keys:
         prompt, temperature=0.55, agent_name="ReachBoost"
     )
     if isinstance(parsed, dict) and parsed.get("yt_title") and parsed.get("ig_caption"):
-        if not parsed.get("fb_caption") or parsed.get("fb_caption") == parsed.get(
-            "ig_caption"
+        if (
+            not parsed.get("fb_caption")
+            or parsed.get("fb_caption").strip() == parsed.get("ig_caption").strip()
         ):
             parsed["fb_caption"] = fallback["fb_caption"]
+        # Strip any accidental URLs from fb_caption so Meta doesn't throttle reach
+        parsed["fb_caption"] = re.sub(
+            r"https?://\S+|t\.me/\S+", "", parsed["fb_caption"]
+        ).strip()
         parsed.setdefault("fb_first_comment", fallback["fb_first_comment"])
-        parsed["ig_fb_caption"] = parsed["ig_caption"]
         parsed["model_used"] = model_used
         return parsed
 

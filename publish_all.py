@@ -91,7 +91,7 @@ def upload_youtube_short(
         .execute()
     )
     vid_id = res["id"]
-    vid_url = f"https://youtube.com{vid_id}"
+    vid_url = f"https://youtube.com/shorts/{vid_id}"
     print(f"✅ YouTube Short Live: {vid_url}")
 
     if pinned_comment:
@@ -187,7 +187,7 @@ def create_temp_public_url(video_path, release_tag):
         time.sleep(5)
 
     fname = os.path.basename(video_path)
-    return f"https://github.com{repo}/releases/download/{release_tag}/{fname}"
+    return f"https://github.com/{repo}/releases/download/{release_tag}/{fname}"
 
 
 def upload_instagram_reel(video_url, caption):
@@ -355,7 +355,7 @@ def send_private_summary_notification(
     )
     try:
         resp = requests.post(
-            f"https://telegram.org{bot_token}/sendMessage",
+            f"https://api.telegram.org/bot{bot_token}/sendMessage",
             data={
                 "chat_id": chat_id,
                 "text": msg,
