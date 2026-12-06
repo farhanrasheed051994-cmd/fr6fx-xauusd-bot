@@ -939,5 +939,51 @@
         }
       }
     }
+  },
+  {
+    "run_key": "Macro & DXY Outlook|True|3||",
+    "published_utc": "2026-12-06 08:50:17",
+    "session": "Macro & DXY Outlook",
+    "is_weekend": true,
+    "weekend_slot": 3,
+    "hook_title": "",
+    "yt_title": "XAUUSD Macro & Dxy Outlook Setup: Bearish Gold Levels (3636-3692) #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "yMnh95_U7n0",
+        "url": "https://youtube.comyMnh95_U7n0"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18116550386582871"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1144658224640850",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139068649400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 98
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 99
+          },
+          "poll": {
+            "status": "OK",
+            "message_id": 100
+          }
+        }
+      }
+    }
   }
 ]

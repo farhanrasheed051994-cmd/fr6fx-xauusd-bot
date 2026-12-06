@@ -120,9 +120,10 @@
       "ig_fb_caption": "Retail thought $3650 was a breakout.\nInstitutions used it to build short inventory.\n\n\u2022 DXY strength exposed late buyers\n\u2022 Buy-side liquidity swept clean\n\u2022 Bearish distribution now unfolding\n\nFull chart & levels in bio \ud83d\udd17\n\n#xauusd #goldtrading #smartmoneyconcepts #icttrading #forexanalysis #priceaction",
       "model_used": "gemini-flash-latest (key#1)"
     },
-    "used": false,
-    "status": "queued",
-    "generated_utc": "2026-12-05 05:52:58"
+    "used": true,
+    "status": "published",
+    "generated_utc": "2026-12-05 05:52:58",
+    "published_utc": "2026-12-06 08:50:17"
   },
   {
     "slot": 4,
