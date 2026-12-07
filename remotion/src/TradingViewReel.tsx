@@ -79,7 +79,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
   const [t2 = 4, t3 = 9, t4 = 15, t5 = 20] = stageTimes;
   const stage = t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
-  const is5mActive = stage >= 5 && candles5m.length > 0;
+  const is5mActive = stage >= 6 && candles5m.length > 0;
 
   const accentColor = chartFocus?.accent || "#f97316";
   const viewMode = chartFocus?.view_mode || "default";
@@ -259,7 +259,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
   const cursorX = interpolate(wipeProgress, [0, 1], [180, 860]);
   const cursorY =
-    stage >= 5 && zoneCoords.entry != null
+    stage >= 6 && zoneCoords.entry != null
       ? zoneCoords.entry
       : stage >= 4 && zoneCoords.watchHigh != null
         ? zoneCoords.watchHigh
@@ -278,7 +278,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         fontFamily: "sans-serif",
       }}
     >
-      <Audio src={staticFile("voiceover.mp3")} />
+      <Audio src={staticFile("voiceover.mp3")} loop={false} />
 
       {/* Top Session Pill */}
       <div
@@ -536,7 +536,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                 </g>
               )}
 
-            {stage >= 5 &&
+            {stage >= 6 &&
               zoneCoords.entry != null &&
               zoneCoords.sl != null &&
               zoneCoords.tp != null && (
@@ -612,7 +612,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 1298,
+          top: 1068,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           display: "grid",
@@ -693,7 +693,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         <div
           style={{
             position: "absolute",
-            top: 1412,
+            top: 1185,
             left: SAFE_LEFT,
             width: SAFE_WIDTH,
             display: "flex",

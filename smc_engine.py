@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 import json
 from datetime import datetime, timezone
@@ -41,7 +41,6 @@ def find_swing_points(df, left=3, right=3):
     highs, lows, times = df["high"].values, df["low"].values, df.index
     swing_highs, swing_lows = [], []
     for i in range(left, len(df) - right):
-        # Tolerance avoids missing pivots caused by float rounding on equal highs/lows.
         if np.isclose(highs[i], np.max(highs[i - left : i + right + 1])):
             swing_highs.append({"idx": i, "time": times[i], "price": round(float(highs[i]), 2)})
         if np.isclose(lows[i], np.min(lows[i - left : i + right + 1])):
@@ -50,11 +49,6 @@ def find_swing_points(df, left=3, right=3):
 
 
 def detect_equal_liquidity_pools(swing_highs, swing_lows, live_price, tol=3.5):
-    """Detects resting Equal Highs (EQH / BSL) and Equal Lows (EQL / SSL) pools.
-
-    Only the most recent swings matter for live liquidity, which keeps the
-    pair scan bounded instead of O(n^2) over the whole session.
-    """
     eqh = None
     recent_highs = swing_highs[-12:]
     for i in range(len(recent_highs) - 1):
@@ -79,7 +73,7 @@ def analyze_structure(df, swing_highs, swing_lows):
     if len(swing_highs) < 2 or len(swing_lows) < 2:
         sh = swing_highs[-1]["price"] if swing_highs else round(float(df["high"].max()), 2)
         sl = swing_lows[-1]["price"] if swing_lows else round(float(df["low"].min()), 2)
-        return f"Range (${sl} – ${sh})", "NEUTRAL", sh, sl
+        return f"Range (${sl} - ${sh})", "NEUTRAL", sh, sl
 
     last_sh, prev_sh = swing_highs[-1]["price"], swing_highs[-2]["price"]
     last_sl, prev_sl = swing_lows[-1]["price"], swing_lows[-2]["price"]
@@ -96,7 +90,7 @@ def analyze_structure(df, swing_highs, swing_lows):
         return f"Bullish Trend (HL ${last_sl})", "BULLISH", last_sh, last_sl
     if last_sh < prev_sh and last_sl < prev_sl:
         return f"Bearish Trend (LH ${last_sh})", "BEARISH", last_sh, last_sl
-    return f"Consolidation (${last_sl} – ${last_sh})", "NEUTRAL", last_sh, last_sl
+    return f"Consolidation (${last_sl} - ${last_sh})", "NEUTRAL", last_sh, last_sl
 
 
 def find_unmitigated_fvg(df_window, live_price, min_gap=1.2):
@@ -152,6 +146,38 @@ def find_institutional_zones(df_window, atr, live_price):
         dem_high = round(min(live_price - 1.5, dem_low + zone_w), 2)
 
     return dem_low, dem_high, sup_low, sup_high
+
+
+def analyze_m5_execution(df_m5, live_price, is_bull):
+    m5_win = df_m5.tail(36)
+    atr_m5 = compute_atr(df_m5, 14)
+    m5_sh, m5_sl = find_swing_points(m5_win, 2, 2)
+    m5_struct, m5_dir, last_sh, last_sl = analyze_structure(m5_win, m5_sh, m5_sl)
+    m5_fvg = find_unmitigated_fvg(m5_win, live_price, min_gap=max(0.6, atr_m5 * 0.25))
+
+    expected_dir = "BULLISH" if is_bull else "BEARISH"
+    has_fvg = m5_fvg is not None and m5_fvg["type"] == expected_dir
+    if m5_dir == expected_dir and has_fvg:
+        status = "CONFIRMED (5m Structure + FVG)"
+        confirmed = True
+    elif m5_dir == expected_dir:
+        status = "CONFIRMED (5m Structure Shift)"
+        confirmed = True
+    else:
+        trigger_lvl = last_sh if is_bull else last_sl
+        status = f"PENDING (Wait for 5m {'close above' if is_bull else 'close below'} ${trigger_lvl})"
+        confirmed = False
+
+    return {
+        "m5_structure": m5_struct,
+        "m5_dir": m5_dir,
+        "m5_fvg": m5_fvg,
+        "m5_confirmed": confirmed,
+        "m5_status": status,
+        "atr_m5": round(atr_m5, 2),
+    }
+
+
 def get_smc_market_data():
     with open(MT5_DATA_PATH, "r", encoding="utf-8") as f:
         raw = json.load(f)
@@ -160,6 +186,15 @@ def get_smc_market_data():
     df_m5 = load_mt5_df(raw["xau_m5"])
     df_dxy = load_mt5_df(raw["dxy_m15"])
     df_h1 = load_mt5_df(raw["xau_h1"]) if raw.get("xau_h1") else None
+
+    exported_utc = raw.get("exported_utc", "")
+    mt5_age_mins = 0.0
+    if exported_utc:
+        try:
+            exp_dt = datetime.strptime(exported_utc, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            mt5_age_mins = round((datetime.now(timezone.utc) - exp_dt).total_seconds() / 60.0, 1)
+        except Exception:
+            pass
 
     live_price = round(float(raw.get("gold_bid") or df_m5["close"].iloc[-1]), 2)
     dxy_now = round(float(raw.get("dxy_bid") or df_dxy["close"].iloc[-1]), 3)
@@ -241,11 +276,13 @@ def get_smc_market_data():
         bias_label, is_bull = "BEARISH BIAS", False
     else:
         bias_label = "RANGE SETUP"
-        is_bull = score >= 50  # range still has a documented directional lean
+        is_bull = score >= 50
+
+    m5_exec = analyze_m5_execution(df_m5, live_price, is_bull)
 
     watch_low = dem_low if is_bull else sup_low
     watch_high = dem_high if is_bull else sup_high
-    ote_zone = f"${bull_ote_low} – ${bull_ote_high}" if is_bull else f"${bear_ote_low} – ${bear_ote_high}"
+    ote_zone = f"${bull_ote_low} - ${bull_ote_high}" if is_bull else f"${bear_ote_low} - ${bear_ote_high}"
     invalidation = round(dem_low - max(atr_m15 * 0.6, 2.5), 2) if is_bull else round(sup_high + max(atr_m15 * 0.6, 2.5), 2)
 
     next_bull_low = round(sup_high + max(atr_m15 * 1.1, 6.0), 2)
@@ -257,11 +294,10 @@ def get_smc_market_data():
     tp_p = round(sup_low if is_bull else dem_high, 2)
     risk_pts = max(abs(entry_p - invalidation), 1.5)
     if is_bull and tp_p <= entry_p:
-        tp_p = round(entry_p + risk_pts * 2.2, 2)
+        tp_p = round(entry_p + risk_pts * 2.5, 2)
     elif not is_bull and tp_p >= entry_p:
-        tp_p = round(entry_p - risk_pts * 2.2, 2)
+        tp_p = round(entry_p - risk_pts * 2.5, 2)
 
-    # FR6FX core rules require a minimum 1:2.5 reward-to-risk.
     min_move = risk_pts * 2.5
     if abs(tp_p - entry_p) < min_move:
         tp_p = round(entry_p + min_move, 2) if is_bull else round(entry_p - min_move, 2)
@@ -271,8 +307,9 @@ def get_smc_market_data():
     volatility_alert = last_bar_range >= (atr_m15 * 1.8) or abs(pct_change) >= 1.25
 
     return {
-        "is_weekend": "--weekend" in sys.argv or datetime.now(timezone.utc).weekday() >= 5,
-        "exported_utc": raw.get("exported_utc", ""),
+        "is_weekend": False,
+        "exported_utc": exported_utc,
+        "mt5_age_mins": mt5_age_mins,
         "live_price": live_price,
         "pct_change": pct_change,
         "atr_m15": round(atr_m15, 2),
@@ -280,6 +317,10 @@ def get_smc_market_data():
         "h1_structure": h1_struct_tag,
         "structure_tag": structure_tag,
         "struct_dir": struct_dir,
+        "m5_structure": m5_exec["m5_structure"],
+        "m5_confirmed": m5_exec["m5_confirmed"],
+        "m5_status": m5_exec["m5_status"],
+        "m5_fvg": m5_exec["m5_fvg"],
         "pdh": pdh,
         "pdl": pdl,
         "asia_high": asia_high,
@@ -291,8 +332,8 @@ def get_smc_market_data():
         "strong_high": sup_high,
         "strong_low": dem_low,
         "equilibrium": equilibrium,
-        "supply_zone": f"${sup_low} – ${sup_high}",
-        "demand_zone": f"${dem_low} – ${dem_high}",
+        "supply_zone": f"${sup_low} - ${sup_high}",
+        "demand_zone": f"${dem_low} - ${dem_high}",
         "supply_low": sup_low,
         "supply_high": sup_high,
         "demand_low": dem_low,
@@ -310,10 +351,10 @@ def get_smc_market_data():
         "fvg": fvg,
         "bull_tp1": next_bull_low,
         "bull_tp2": next_bull_high,
-        "next_supply_zone": f"${next_bull_low} – ${next_bull_high}",
+        "next_supply_zone": f"${next_bull_low} - ${next_bull_high}",
         "bear_tp1": next_bear_high,
         "bear_tp2": next_bear_low,
-        "next_demand_zone": f"${next_bear_low} – ${next_bear_high}",
+        "next_demand_zone": f"${next_bear_low} - ${next_bear_high}",
         "pa_signal": pa_signal,
         "dxy_now": dxy_now,
         "dxy_bias": dxy_bias,

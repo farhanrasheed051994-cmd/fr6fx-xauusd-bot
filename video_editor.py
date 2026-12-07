@@ -16,7 +16,6 @@ from config import load_env
 
 load_env()
 
-from chart_renderer import build_progressive_chart_stages
 
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -202,11 +201,11 @@ def extract_word_captions(audio_path):
 
 
 def detect_stage_timestamps(words, total_dur):
-    # Show Supply, Demand, Watch Zone & R:R earlier so viewers see setups immediately
     t2 = round(total_dur * 0.16, 2)
-    t3 = round(total_dur * 0.34, 2)
-    t4 = round(total_dur * 0.52, 2)
-    t5 = round(total_dur * 0.68, 2)
+    t3 = round(total_dur * 0.32, 2)
+    t4 = round(total_dur * 0.48, 2)
+    t5 = round(total_dur * 0.62, 2)  # 5m execution switch
+    t6 = round(total_dur * 0.76, 2)  # R:R entry/SL/TP box
 
     for i, w in enumerate(words):
         cur = w["word"].lower().strip(".,!?")
@@ -214,21 +213,78 @@ def detect_stage_timestamps(words, total_dur):
         st = float(w["start"])
         if ("resist" in cur or "supply" in cur) and 1.2 <= st <= total_dur * 0.38:
             t2 = round(st, 2)
-        elif (
-            "support" in cur or "demand" in cur
-        ) and t2 + 1.2 <= st <= total_dur * 0.55:
+        elif ("support" in cur or "demand" in cur) and t2 + 1.0 <= st <= total_dur * 0.52:
             t3 = round(st, 2)
-        elif cur == "watch" and t3 + 1.2 <= st <= total_dur * 0.72:
+        elif cur == "watch" and t3 + 1.0 <= st <= total_dur * 0.68:
             t4 = round(st, 2)
-        elif (cur in ("5", "five") and "minute" in nxt) or "stop" in cur:
-            if t4 + 1.0 <= st <= total_dur - 1.5:
-                t5 = round(st, 2)
+        elif cur in ("5", "five") and "minute" in nxt and t4 + 0.8 <= st <= total_dur - 2.5:
+            t5 = round(st, 2)
+        elif ("target" in cur or "stop" in cur or "invalidation" in cur) and t5 + 0.8 <= st <= total_dur - 1.2:
+            t6 = round(st, 2)
 
-    t2 = max(1.8, min(t2, total_dur - 5.5))
-    t3 = max(t2 + 1.5, min(t3, total_dur - 4.0))
-    t4 = max(t3 + 1.5, min(t4, total_dur - 2.8))
-    t5 = max(t4 + 1.2, min(t5, total_dur - 1.6))
-    return (t2, t3, t4, t5)
+    t2 = max(1.6, min(t2, total_dur - 6.5))
+    t3 = max(t2 + 1.2, min(t3, total_dur - 5.2))
+    t4 = max(t3 + 1.2, min(t4, total_dur - 3.8))
+    t5 = max(t4 + 1.0, min(t5, total_dur - 2.4))
+    t6 = max(t5 + 1.0, min(t6, total_dur - 1.2))
+    return (t2, t3, t4, t5, t6)
+
+
+
+def render_static_candlestick_png(smc, out_png):
+    """Renders a clean 1040x1100 15m candlestick chart with Supply/Demand/Watch zones for Telegram."""
+    with open("data/mt5_data.json", "r", encoding="utf-8") as f:
+        bars = json.load(f).get("xau_m15", [])[-48:]
+
+    w, h = 1040, 1100
+    img = Image.new("RGB", (w, h), (19, 23, 34))
+    draw = ImageDraw.Draw(img, "RGBA")
+    f_lbl = load_font(FONT_BOLD, 18)
+
+    if not bars:
+        img.save(out_png)
+        return
+
+    highs = [float(b["high"]) for b in bars]
+    lows = [float(b["low"]) for b in bars]
+    hi = max(max(highs), float(smc["supply_high"]), float(smc["invalidation"])) + 2.0
+    lo = min(min(lows), float(smc["demand_low"]), float(smc["invalidation"])) - 2.0
+    span = max(hi - lo, 5.0)
+
+    def py(price):
+        return int(40 + ((hi - float(price)) / span) * (h - 90))
+
+    # Draw Supply, Demand & Watch zones
+    sup_y1, sup_y2 = py(smc["supply_high"]), py(smc["supply_low"])
+    draw.rectangle((40, min(sup_y1, sup_y2), w - 95, max(sup_y1, sup_y2)), fill=(242, 54, 69, 55), outline=(242, 54, 69, 220), width=2)
+    draw.text((52, min(sup_y1, sup_y2) + 6), f"SUPPLY OB ({smc['supply_zone']})", fill=(254, 202, 202, 255), font=f_lbl)
+
+    dem_y1, dem_y2 = py(smc["demand_high"]), py(smc["demand_low"])
+    draw.rectangle((40, min(dem_y1, dem_y2), w - 95, max(dem_y1, dem_y2)), fill=(8, 153, 129, 55), outline=(8, 153, 129, 220), width=2)
+    draw.text((52, min(dem_y1, dem_y2) + 6), f"DEMAND OB ({smc['demand_zone']})", fill=(167, 243, 208, 255), font=f_lbl)
+
+    wz_y1, wz_y2 = py(smc["watch_high"]), py(smc["watch_low"])
+    draw.rectangle((380, min(wz_y1, wz_y2), w - 95, max(wz_y1, wz_y2)), fill=(250, 204, 21, 65), outline=(250, 204, 21, 240), width=3)
+    draw.text((392, min(wz_y1, wz_y2) + 6), f"WATCH ZONE (${smc['watch_low']} - ${smc['watch_high']})", fill=(253, 224, 71, 255), font=f_lbl)
+
+    # Draw Candlesticks
+    plot_w = w - 150
+    step = plot_w / max(len(bars), 1)
+    cw = max(int(step * 0.62), 6)
+    for idx, b in enumerate(bars):
+        cx = int(50 + idx * step + step / 2)
+        oy, cy, hy, ly = py(b["open"]), py(b["close"]), py(b["high"]), py(b["low"])
+        bull = float(b["close"]) >= float(b["open"])
+        col = (8, 153, 129, 255) if bull else (242, 54, 69, 255)
+        draw.line((cx, hy, cx, ly), fill=col, width=2)
+        draw.rectangle((cx - cw // 2, min(oy, cy), cx + cw // 2, max(oy, cy, min(oy, cy) + 2)), fill=col)
+
+    # Right price axis labels
+    for p_val, p_col in ((smc["supply_high"], (252, 165, 165, 255)), (smc["live_price"], (56, 189, 248, 255)), (smc["demand_low"], (110, 231, 183, 255))):
+        yy = py(p_val)
+        draw.text((w - 90, yy - 10), f"{float(p_val):.1f}", fill=p_col, font=f_lbl)
+
+    img.save(out_png)
 
 
 def export_telegram_chart_graphic(smc, session_name, date_label, chart_png, out_png):
@@ -341,7 +397,7 @@ def render_with_remotion_or_fallback(
     voice_dur = get_audio_duration(voice_mp3)
     words = extract_word_captions(voice_mp3)
     total_dur = round(voice_dur + 0.35, 2)
-    t2, t3, t4, t5 = detect_stage_timestamps(words, voice_dur)
+    t2, t3, t4, t5, t6 = detect_stage_timestamps(words, voice_dur)
 
     chart_focus = chart_focus or {}
     view_mode = chart_focus.get("view_mode", "default")
@@ -380,7 +436,7 @@ def render_with_remotion_or_fallback(
         "session": session_name,
         "hookTitle": hook_title,
         "durationSec": total_dur,
-        "stageTimes": [t2, t3, t4, t5],
+        "stageTimes": [t2, t3, t4, t5, t6],
         "smc": smc,
         "chartFocus": chart_focus,
         "candles15m": to_tv_bars(mt5_raw.get("xau_m15", []), view_mode),
@@ -462,7 +518,7 @@ def main():
     spoken_script = data.get("voiceover_script") or data.get("spoken_script", "")
     chart_focus = data.get("chart_focus", {})
 
-    build_progressive_chart_stages(smc)
+    render_static_candlestick_png(smc, "assets/stage_5.png")
     export_telegram_chart_graphic(
         smc, session_name, date_label, "assets/stage_5.png", "assets/telegram_chart.png"
     )

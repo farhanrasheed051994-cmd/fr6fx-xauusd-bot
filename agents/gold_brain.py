@@ -177,6 +177,46 @@ def send_private_copilot_alert(text):
         print("⚠️ Private Telegram alert failed:", scrub_secrets(str(e)))
 
 
+
+def load_winning_hook():
+    if os.path.exists("state/winning_hooks.json"):
+        try:
+            with open("state/winning_hooks.json", "r", encoding="utf-8") as f:
+                return json.load(f).get("best_hook_formula", "Liquidity Trap Hook + Exact Price Level")
+        except Exception:
+            pass
+    return "Liquidity Trap Hook + Exact Price Level"
+
+
+def normalize_for_tts(text):
+    """Prevents TTS from spelling out trading acronyms or splitting prices."""
+    txt = str(text or "")
+    txt = re.sub(r"\$\s?([\d,]+)(?:\.\d+)?", lambda m: m.group(1).replace(",", ""), txt)
+    txt = re.sub(r"\b(\d{3,5})\.\d+\b", r"\1", txt)
+    replacements = [
+        (r"\bFR6\s?FX\b", "F R 6 F X"),
+        (r"\bXAUUSDm?\b", "Gold"),
+        (r"\bDXYm?\b", "dollar index"),
+        (r"\bCHoCH\b", "change of character"),
+        (r"\bBOS\b", "break of structure"),
+        (r"\bMSS\b", "market structure shift"),
+        (r"\bFVG\b", "fair value gap"),
+        (r"\bOB\b", "order block"),
+        (r"\bEQH\b", "equal highs"),
+        (r"\bEQL\b", "equal lows"),
+        (r"\bH1\b", "one hour"),
+        (r"\bM15\b", "fifteen minute"),
+        (r"\bM5\b", "five minute"),
+        (r"\bSL\b", "stop loss"),
+        (r"\bTP\b", "take profit"),
+        (r"\bR:R\b", "risk to reward"),
+    ]
+    for pattern, repl in replacements:
+        txt = re.sub(pattern, repl, txt, flags=re.IGNORECASE)
+    txt = txt.replace("$", "").replace("%", " percent")
+    return re.sub(r"\s+", " ", txt).strip()
+
+
 def run_gold_brain(smc, session_name, monitor_only=False):
     client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
@@ -206,9 +246,11 @@ LIVE SMC DATA:
 - Asia Range: ${smc['asia_low']} - ${smc['asia_high']} | Liquidity Read: {smc['pa_signal']}
 - EQH Pool: {smc.get('eqh_pool')} | EQL Pool: {smc.get('eql_pool')} | Unmitigated FVG: {smc.get('fvg')}
 - Supply OB: {smc['supply_zone']} | Demand OB: {smc['demand_zone']} | 50% EQ: ${smc['equilibrium']}
+- 5M Execution Status: {smc.get('m5_status', 'PENDING')} ({smc.get('m5_structure', '')})
 - Watch Zone: ${smc['watch_low']} - ${smc['watch_high']} | Invalidation: ${smc['invalidation']}
 - R:R Setup: {smc['trade_setup']['direction']} Entry ${smc['trade_setup']['entry']} | SL ${smc['trade_setup']['sl']} | TP ${smc['trade_setup']['tp']} (1:{smc['trade_setup']['rr']})
 - DXY: {smc['dxy_bias']}
+- Winning Hook Formula: {load_winning_hook()}
 
 TODAY'S USD ECONOMIC CALENDAR:
 {cal_block}
@@ -228,7 +270,16 @@ Return ONLY valid JSON:
   "market_narrative": "3-4 sentences explaining true SMC liquidity narrative + DXY/fundamental confluence",
   "execution_plan": "Exact M5 confirmation criteria inside Watch Zone ${smc['watch_low']}-${smc['watch_high']} and invalidation",
   "alert_worthy": true or false,
-  "private_alert_html": "Concise HTML alert for the trader's private Telegram if alert_worthy is true"
+  "private_alert_html": "Concise HTML alert for the trader's private Telegram if alert_worthy is true",
+  "hook_headline": "4-5 WORD PUNCHY BANNER IN ALL CAPS",
+  "voiceover_script": "75-88 word natural spoken script (NO acronyms like CHoCH/BOS/FVG/SL or $ signs; use whole numbers only; reflect 5M Execution Status accurately; end with a conditional loop line)",
+  "telegram_caption": "Clean 4-bullet institutional Telegram summary with exact $ levels",
+  "chart_focus": {
+    "highlight_asia": true,
+    "highlight_fvg": true,
+    "show_rr_box": true,
+    "callout_label": "2-3 WORD BADGE e.g. NY LIQUIDITY TRAP"
+  }
 }}
 """
 
@@ -268,10 +319,34 @@ Return ONLY valid JSON:
         f"Wait for M5 CHoCH inside ${smc['watch_low']}-${smc['watch_high']} with invalidation beyond ${smc['invalidation']}.",
     )
     analysis.setdefault("alert_worthy", False)
+    live_int = int(round(float(smc["live_price"])))
+    w_low_int = int(round(float(smc["watch_low"])))
+    w_high_int = int(round(float(smc["watch_high"])))
+    inv_int = int(round(float(smc["invalidation"])))
+    tp_int = int(round(float(smc["trade_setup"]["tp"])))
+    m5_line = "Five minute structure is already confirmed." if smc.get("m5_confirmed") else "Wait for a five minute change of character before entering."
+
     analysis.setdefault(
         "private_alert_html",
         f"<b>GoldBrain Co-Pilot ({session_name})</b>\nSpot: <b>${smc['live_price']}</b> | {smc['bias_label']}",
     )
+    analysis.setdefault("hook_headline", f"GOLD {live_int} {session_name.upper()} TRAP")
+    analysis.setdefault(
+        "voiceover_script",
+        f"Gold just hit {live_int} in the {session_name}, and retail traders are chasing the move. {smc['pa_signal']}. "
+        f"Watch the zone between {w_low_int} and {w_high_int}. {m5_line} "
+        f"Target {tp_int} with your stop loss protected at {inv_int}, because if {inv_int} breaks, the setup is invalid.",
+    )
+    analysis["voiceover_script"] = normalize_for_tts(analysis["voiceover_script"])
+    analysis.setdefault(
+        "telegram_caption",
+        f"?? <b>XAUUSD {session_name} Institutional Brief</b>\n"
+        f"? <b>Spot:</b> ${smc['live_price']} | <b>Bias:</b> {analysis['institutional_bias']}\n"
+        f"? <b>5M Status:</b> {smc.get('m5_status', 'PENDING')}\n"
+        f"? <b>Watch Zone:</b> ${smc['watch_low']} - ${smc['watch_high']} (SL: ${smc['invalidation']} | TP: ${smc['trade_setup']['tp']})",
+    )
+    if not isinstance(analysis.get("chart_focus"), dict):
+        analysis["chart_focus"] = {"highlight_asia": True, "highlight_fvg": True, "show_rr_box": True, "callout_label": "LIQUIDITY TRAP"}
     analysis.setdefault("model_used", model_used or "offline-fallback")
     if model_errors and analysis.get("model_used") == "offline-fallback":
         analysis.setdefault("fallback_reason", "All Gemini model candidates failed.")
