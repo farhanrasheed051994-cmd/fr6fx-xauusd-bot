@@ -1,28 +1,28 @@
 {
-  "run_key": "London Session|False|||DXY DIVERGENCE TRAPS GOLD",
-  "published_utc": "2026-12-07 07:25:06",
+  "run_key": "London Session|False|||STOP CHASING RETAIL TRAPS",
+  "published_utc": "2026-12-07 07:35:31",
   "session": "London Session",
   "is_weekend": false,
   "weekend_slot": null,
-  "hook_title": "DXY DIVERGENCE TRAPS GOLD",
-  "yt_title": "XAUUSD London Setup: $3764 Bullish Sweep! #Shorts",
+  "hook_title": "STOP CHASING RETAIL TRAPS",
+  "yt_title": "XAUUSD London Setup: $3764 Bullish Reversal & Liquidity Sweep! #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "vCiqzIVqxBw",
-      "url": "https://youtube.com/shorts/vCiqzIVqxBw"
+      "video_id": "zOoCxPfAgBs",
+      "url": "https://youtube.com/shorts/zOoCxPfAgBs"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18117591539133377"
+      "media_id": "18136596112692640"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "30796714799929652",
+      "video_id": "1171795855225847",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139265317400356"
+        "post_id": "122139266391400356"
       }
     },
     "telegram_channel": {
@@ -30,11 +30,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 105
+          "message_id": 107
         },
         "video": {
           "status": "OK",
-          "message_id": 106
+          "message_id": 108
         }
       }
     }

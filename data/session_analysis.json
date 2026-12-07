@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BULLISH",
   "confidence_score": 75,
-  "top_catalyst": "Gold retreats following a sweep of Asian session buy-side liquidity as markets price in upcoming Federal Reserve rate expectations.",
+  "top_catalyst": "Gold pulls back after sweeping Asian Session liquidity at $3823.25 as markets recalibrate ahead of the upcoming Fed meeting.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold experienced a sharp rejection after sweeping the Asian session high at $3823.25, creating a temporary M15 bearish structure shift as prices retrace into the daily range. However, the broader H1 structure remains bullish with a higher low established at $3754.35, aligning with a weak DXY (-0.14%). Price is currently testing an unmitigated H1 bullish FVG ($3760.12 - $3765.16) and approaching the primary Demand OB watch zone.",
-  "execution_plan": "Wait for price to pull back into the Demand OB watch zone ($3752.9 - $3759.87). Look for a lower timeframe (M5) Change of Character (CHoCH) and a bullish market structure shift above the unmitigated FVG before triggering a LONG entry. Stop loss must be placed strictly below the invalidation level at $3747.98, targeting TP at $3777.41 for a 1:2.5 risk-to-reward ratio.",
+  "market_narrative": "Gold experienced a strong rejection after sweeping the Asian High ($3823.25) liquidity pool, driving a sharp retracement back into the range and testing the M15 bearish structure. Price is currently approaching the Demand OB ($3752.9 \u2013 $3759.87) and unmitigated Bullish FVG ($3760.12 \u2013 $3765.16), aligning with the broader H1 bullish trend and a slightly softer DXY (104.914). This creates a high-probability institutional discount zone to look for long continuation setups following standard liquidity sweep and M5 CHoCH protocols.",
+  "execution_plan": "Monitor price action inside the Watch Zone ($3752.9 - $3759.87). Wait for a clear M5 CHoCH (Change of Character) following a sweep of external EQL at $3762.03 or the lower demand boundary. Enter LONG around $3756.39 with a strict stop loss below invalidation at $3747.98, targeting the internal liquidity pool and supply zone at $3777.41 for a 1:2.5 R:R.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION</b><br><br><b>Setup:</b> LONG XAUUSD<br><b>Zone:</b> $3752.90 - $3759.87<br><b>Entry:</b> $3756.39<br><b>SL:</b> $3747.98 | <b>TP:</b> $3777.41 (1:2.5 R:R)<br><b>Confluence:</b> Swept Asian BSL ($3823.25), interacting with H1 FVG and Demand OB.<br><b>Action:</b> Monitor M5 for CHoCH confirmation.",
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: LONDON SESSION</b><br><b>Setup:</b> LONG XAUUSD<br><b>Zone:</b> $3752.9 - $3759.87 (Demand OB / FVG)<br><b>Entry:</b> $3756.39<br><b>SL:</b> $3747.98 | <b>TP:</b> $3777.41 (1:2.5)<br><b>Notes:</b> Asian High swept, price retracing into H1 demand. Wait for M5 CHoCH confirmation.",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }
