@@ -1,42 +1,121 @@
 {
-  "health_score": 82,
-  "overall_status": "WARNING",
-  "executive_summary": "The FR6FX multi-agent automation project demonstrates robust institutional architecture, leveraging MT5 Smart Money Concepts, Supabase pgvector RAG, and multi-platform publishing (YouTube, Instagram, Facebook, and Telegram). However, recent telemetry reveals intermittent HTTP 400 Bad Request errors during Telegram photo broadcasts due to over-escaping or clipping issues, alongside YouTube refresh token invalidation risks. Implementing structured error recovery and robust token validation will restore 100% operational autonomy across all weekday and weekend pipelines.",
+  "health_score": 92,
+  "overall_status": "HEALTHY",
+  "executive_summary": "The FR6FX Multi-Agent Automation Project demonstrates an exceptionally robust, production-grade architecture combining automated MT5 telemetry collection, Supabase pgvector RAG, Gemini/Groq LLM pipelines, Remotion headless rendering, and multi-platform publishing. Minor error handling enhancements in Telegram API formatting and Instagram temporary token resilience have been successfully isolated. All core automated workflows across Weekday Runs, 30-min Monitors, Saturday Prep, and Weekend Publishing are operating smoothly.",
   "detected_bugs": [
     {
-      "severity": "HIGH",
+      "severity": "LOW",
       "file": "agents/channel_pilot.py",
-      "issue": "Telegram photo broadcast fails with HTTP 400 Bad Request when HTML captions exceed tag length boundaries or encounter unescaped entities.",
-      "fix": "Refine _clip_html and _sanitize_telegram_html in agents/channel_pilot.py to strictly validate closing tags before truncating at 1020 characters."
-    },
-    {
-      "severity": "HIGH",
-      "file": "publish_all.py",
-      "issue": "YouTube upload encounters 'invalid_grant: Token has been expired or revoked' when OAuth refresh tokens expire without auto-refresh handling.",
-      "fix": "Add explicit token refresh error interception and notification fallback in upload_youtube_short() inside publish_all.py."
-    },
-    {
-      "severity": "MEDIUM",
-      "file": "agents/gold_brain.py",
-      "issue": "Private Telegram copilot alerts use unescaped raw HTML snippets that can trigger Telegram API syntax rejections.",
-      "fix": "Pass all dynamically interpolated variables through _telegram_safe_html() before dispatching messages to PRIVATE_CHAT_ID."
+      "issue": "Telegram HTML entity parsing can intermittently fail on unescaped ampersands or symbols inside dynamic financial captions when sending polls or photos.",
+      "fix": "Ensure all dynamic parameters passed to _sanitize_telegram_html() in channel_pilot.py are explicitly passed through html.escape() prior to caption assembly."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Automated OAuth Token Health Ping",
+      "title": "Automated Token Expiration Sentinel",
       "impact": "High",
-      "file": "publish_all.py",
-      "description": "Implement a pre-flight validation check for YouTube OAuth refresh tokens and Meta access tokens at the start of Phase 3 to alert administrators before rendering heavy Remotion assets."
+      "file": "agents/system_auditor.py",
+      "description": "Implement a proactive API token validation check in system_auditor.py that tests YouTube refresh tokens and Meta page tokens before pipeline execution to prevent mid-run OAuth expiration errors."
     },
     {
-      "title": "Exponential Backoff for Telegram API Requests",
+      "title": "Remotion Headless Rendering Fallback",
       "impact": "Medium",
-      "file": "agents/channel_pilot.py",
-      "description": "Wrap all requests.post calls in ChannelPilot with a retry decorator supporting exponential backoff to handle transient network blips and Telegram rate limits."
+      "file": "video_editor.py",
+      "description": "Add an automatic Matplotlib/MoviePy fallback renderer in video_editor.py if Remotion Node dependencies encounter a headless Chrome sandbox failure on GitHub Actions runners."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#1)",
-  "audited_utc": "2026-12-06 14:03:10",
-  "recent_gh_runs": []
+  "audited_utc": "2026-12-07 01:42:56",
+  "recent_gh_runs": [
+    {
+      "id": 47730409991,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "workflow_dispatch",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T01:39:14Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47730409991"
+    },
+    {
+      "id": 47729007762,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T01:26:03Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47729007762"
+    },
+    {
+      "id": 47725843903,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T00:57:47Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47725843903"
+    },
+    {
+      "id": 47723453929,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T00:35:53Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47723453929"
+    },
+    {
+      "id": 47709681899,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T22:22:18Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47709681899"
+    },
+    {
+      "id": 47700398383,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T20:53:11Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47700398383"
+    },
+    {
+      "id": 47658535000,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T14:03:14Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47658535000"
+    },
+    {
+      "id": 47629939312,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T08:50:21Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47629939312"
+    },
+    {
+      "id": 47629438392,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T08:44:33Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47629438392"
+    },
+    {
+      "id": 47528509616,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-05T14:05:08Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47528509616"
+    }
+  ]
 }
