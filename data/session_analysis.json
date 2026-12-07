@@ -1,11 +1,20 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 68,
-  "top_catalyst": "Gold eases from two-week highs as traders assess Federal Reserve rate hike appetite following recent mixed employment data.",
+  "confidence_score": 75,
+  "top_catalyst": "Gold retreats from highs as markets position defensively ahead of upcoming Federal Reserve monetary policy guidance.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold experienced a sweep of the Asian Session Low at $3752.9, triggering a temporary recovery back toward internal equilibrium before resuming its broader bearish structure. H1 and M15 charts remain decisively bearish with a recent structural BOS below $3766.33 and an unmitigated bearish FVG spanning $3764.52 to $3770.35. DXY trades down 0.5% at 104.66, but XAU/USD continues to face overhead pressure from the active supply order block between $3770.32 and $3788.88.",
-  "execution_plan": "Wait for a corrective retracement into the premium Watch Zone ($3770.32 - $3778.88). Look for standard FR6FX SMC liquidity sweep of the $3775.52 EQH pool followed by an M5 CHoCH confirmation before entering SHORT. Target TP at $3751.18 with strict invalidation and stop-loss set at $3783.97.",
+  "market_narrative": "Gold remains constrained within a broader H1 bearish trend following a recent break of structure below $3766.33. Although sell-side liquidity beneath the Asian session low at $3752.90 was swept, upside recovery lacks momentum and faces heavy overhead resistance. Sellers are positioning to defend the unmitigated supply order block and fair value gap between $3770.32 and $3778.88. Even with DXY showing slight intraday softness at 104.66, institutional flow favors distributing into premium liquidity pools.",
+  "execution_plan": "Monitor price delivery into the Watch Zone ($3770.32 - $3778.88). Execution requires an M5 shift/break below $3754.82 to confirm bearish continuation toward $3751.18. Invalidation level sits strictly at $3783.97.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD (XAUUSD) SMC SHORT SETUP</b><br><b>Zone:</b> $3770.32 - $3778.88<br><b>Entry:</b> $3774.6<br><b>SL:</b> $3783.97 | <b>TP:</b> $3751.18 (1:2.5)<br><b>Bias:</b> BEARISH (Score: 68/100)<br><i>Awaiting M5 CHoCH confirmation inside premium supply zone after Asian low sweep.</i>",
-  "model_used": "gemini-flash-lite-latest (key#2)"
+  "private_alert_html": "<b>\ud83d\udea8 INSTITUTIONAL WATCH ALERT: XAUUSD</b><br/>\u2022 <b>Bias:</b> Bearish Continuation<br/>\u2022 <b>Supply Watch Zone:</b> $3770.32 - $3778.88<br/>\u2022 <b>Execution Trigger:</b> M5 close below $3754.82 (Pending)<br/>\u2022 <b>Planned Setup:</b> Short @ $3774.60 | SL: $3783.97 | TP: $3751.18 (1:2.5)<br/>\u2022 <b>Status:</b> Awaiting structural confirmation.",
+  "hook_headline": "RETAIL LIQUIDITY TRAP TRIGGERED",
+  "voiceover_script": "Gold is retreating as institutional sellers defend higher pricing into the late New York close. While lower sell-side liquidity was swept earlier, the broader hourly trend remains firmly down. Smart money is watching for an upward retracement into the thirty-seven seventy to thirty-seven seventy-eight supply zone. Our execution status is strictly pending, waiting for five-minute structural confirmation below thirty-seven fifty-four before entering any shorting positions. If price pushes beyond thirty-seven eighty-four instead, this setup is completely canceled before London opens tomorrow.",
+  "telegram_caption": "\u26a1 <b>XAUUSD INSTITUTIONAL BRIEFING</b>\n\u2022 <b>Bias:</b> Bearish (H1 Trend LH $3797.94 | M15 BOS $3766.33)\n\u2022 <b>Supply Watch Zone:</b> $3770.32 \u2013 $3778.88 (Unmitigated FVG + OB)\n\u2022 <b>Trigger Level:</b> M5 close below $3754.82 for Short entry confirmation\n\u2022 <b>Parameters:</b> Entry $3774.60 | Invalidation $3783.97 | Objective $3751.18",
+  "chart_focus": {
+    "highlight_asia": true,
+    "highlight_fvg": true,
+    "show_rr_box": true,
+    "callout_label": "BEARISH SUPPLY ZONE"
+  },
+  "model_used": "gemini-3.8-flash (key#1)"
 }

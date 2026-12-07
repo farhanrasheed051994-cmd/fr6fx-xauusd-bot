@@ -1,28 +1,27 @@
 {
-  "run_key": "New York Session|False|||STOP FOMO BUYING NOW",
-  "published_utc": "2026-12-07 12:45:46",
-  "session": "New York Session",
+  "run_key": "US Session Close|False||NY CLOSE LIQUIDITY KILLZONE TRAP",
+  "published_utc": "2026-12-07 20:40:44",
+  "session": "US Session Close",
   "is_weekend": false,
-  "weekend_slot": null,
-  "hook_title": "STOP FOMO BUYING NOW",
-  "yt_title": "XAUUSD NY Trap: $3764.16 Invalidation Watch #Shorts",
+  "hook_title": "NY CLOSE LIQUIDITY KILLZONE TRAP",
+  "yt_title": "XAUUSD Analysis Today: US Close Gold Liquidity Setup #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "VDtNUBywyec",
-      "url": "https://youtube.com/shorts/VDtNUBywyec"
+      "video_id": "Wphb4wZPhLQ",
+      "url": "https://youtube.com/shorts/Wphb4wZPhLQ"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "17961384531341210"
+      "media_id": "18039855449887994"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1178296854749529",
+      "video_id": "1156536876979432",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139326661400356"
+        "post_id": "122139390585400356"
       }
     },
     "telegram_channel": {
@@ -30,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 111
+          "message_id": 113
         },
         "video": {
           "status": "OK",
-          "message_id": 112
+          "message_id": 114
         }
       }
     }
