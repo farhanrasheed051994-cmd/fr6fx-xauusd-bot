@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 82,
-  "top_catalyst": "Sturdy DXY (+0.12%) and cautious sentiment ahead of critical US Non-Farm Employment data weighing heavily on Gold.",
-  "news_risk_warning": "HIGH RISK: US Non-Farm Employment Change, Average Hourly Earnings, and Unemployment Rate releasing imminently.",
-  "market_narrative": "Gold is experiencing sharp intraday pressure, down over 2.1% to trade around $3649.5 as strong dollar momentum crushes recent safe-haven bids. Although price swept the Asian Low SSL and reclaimed internal structure, the dominant H1 structure remains heavily bearish with a Lower High at $3754.34. Institutional liquidity flows favor shorting the premium zone following the sweep, aligning with the broader fundamental macro narrative ahead of the NFP report.",
-  "execution_plan": "Wait for a retracement into the H1 Supply OB Watch Zone between $3686.55 and $3691.58. Look for M5 CHoCH confirmation (market structure shift bearish) with sweep of internal liquidity before entering short. Target the Daily Demand OB at $3640.72 with strict invalidation above $3695.13.",
+  "confidence_score": 68,
+  "top_catalyst": "Spot gold exhibits a bearish macro trend despite short-term Asian session liquidity sweeps.",
+  "news_risk_warning": "Clear macro window",
+  "market_narrative": "Gold is currently trading in a bearish H1 trend context despite a minor bounce off the swept Asian low of $3641.7. DXY remains firm at 105.204 (+0.12%), applying persistent headwinds to precious metals. Price is currently testing an unmitigated bullish FVG and approaching the 50% equilibrium mark at $3663.64, setting up a corrective retracement toward the $3686.55\u2013$3691.58 supply order block for optimal short entries.",
+  "execution_plan": "Wait for price to retrace into the Watch Zone of $3686.55 - $3691.58. Look for M5 CHoCH (Change of Character) and standard FR6FX SMC liquidity sweep confirmation before pulling the trigger on SHORT entry at $3689.07 with a strict stop loss at $3695.13 and target at $3640.72.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN SMC ALERT: NEW YORK SESSION</b><br><br><b>Setup:</b> SHORT XAUUSD<br><b>Zone:</b> $3686.55 - $3691.58<br><b>Entry:</b> $3689.07<br><b>SL:</b> $3695.13 | <b>TP:</b> $3640.72 (R:R 1:8.0)<br><b>Bias:</b> BEARISH (H1 Trend Down / DXY Strong)<br><b>Warning:</b> High-Impact NFP Data Imminent!",
+  "private_alert_html": "<b>\ud83d\udea8 GOLD (XAUUSD) SMC ALERT \ud83d\udea8</b><br><b>Bias:</b> BEARISH (Score: 68/100)<br><b>Setup:</b> SHORT Limit at $3689.07<br><b>SL:</b> $3695.13 | <b>TP:</b> $3640.72 (1:8.0)<br><b>Watch Zone:</b> $3686.55 - $3691.58<br><i>Waiting for M5 CHoCH confirmation inside supply zone following Asian low liquidity sweep.</i>",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }
