@@ -279,8 +279,32 @@ def render_static_candlestick_png(smc, out_png):
         draw.line((cx, hy, cx, ly), fill=col, width=2)
         draw.rectangle((cx - cw // 2, min(oy, cy), cx + cw // 2, max(oy, cy, min(oy, cy) + 2)), fill=col)
 
+    # Asia Liquidity Box
+    if smc.get("asia_high") and smc.get("asia_low"):
+        ah_y, al_y = py(smc["asia_high"]), py(smc["asia_low"])
+        draw.rectangle((48, min(ah_y, al_y), 370, max(ah_y, al_y)), fill=(99, 102, 241, 38), outline=(129, 140, 248, 210), width=2)
+        draw.text((56, min(ah_y, al_y) + 5), f"ASIA H/L (${smc['asia_low']}-${smc['asia_high']})", fill=(199, 210, 254, 255), font=f_lbl)
+
+    # Entry, SL & TP horizontal dashed/solid markers
+    setup = smc.get("trade_setup", {})
+    for lvl_key, lbl_txt, line_col in (
+        ("entry", f"ENTRY ${setup.get('entry')}", (56, 189, 248, 235)),
+        ("sl", f"SL ${setup.get('sl')}", (242, 54, 69, 235)),
+        ("tp", f"TP ${setup.get('tp')} (1:{setup.get('rr')} R:R)", (8, 153, 129, 235)),
+    ):
+        val = setup.get(lvl_key)
+        if val is not None:
+            yy = py(val)
+            draw.line((420, yy, w - 95, yy), fill=line_col, width=2)
+            draw.text((430, yy - 22), lbl_txt, fill=line_col, font=f_lbl)
+
     # Right price axis labels
-    for p_val, p_col in ((smc["supply_high"], (252, 165, 165, 255)), (smc["live_price"], (56, 189, 248, 255)), (smc["demand_low"], (110, 231, 183, 255))):
+    for p_val, p_col in (
+        (smc["supply_high"], (252, 165, 165, 255)),
+        (smc["live_price"], (56, 189, 248, 255)),
+        (setup.get("sl", smc["invalidation"]), (251, 113, 133, 255)),
+        (setup.get("tp", smc["demand_low"]), (110, 231, 183, 255)),
+    ):
         yy = py(p_val)
         draw.text((w - 90, yy - 10), f"{float(p_val):.1f}", fill=p_col, font=f_lbl)
 
@@ -388,6 +412,32 @@ def slice_bars_for_view(bars, view_mode):
     return bars[-48:]
 
 
+
+def mix_transition_sfx(voice_mp3, stage_times, out_mp3):
+    """Mixes subtle -20dB tactile pop pulses at each chart stage reveal."""
+    try:
+        filter_parts = ["[0:a]aresample=48000[voice]"]
+        mix_inputs = "[voice]"
+        for idx, ts in enumerate(stage_times, start=1):
+            delay_ms = max(0, int(float(ts) * 1000))
+            filter_parts.append(
+                f"sine=frequency=780:duration=0.045,afade=t=in:st=0:d=0.006,afade=t=out:st=0.015:d=0.03,volume=0.08,adelay={delay_ms}|{delay_ms}[p{idx}]"
+            )
+            mix_inputs += f"[p{idx}]"
+        total_inputs = 1 + len(stage_times)
+        filter_parts.append(f"{mix_inputs}amix=inputs={total_inputs}:duration=first:normalize=0[out]")
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", voice_mp3, "-filter_complex", ";".join(filter_parts), "-map", "[out]", "-b:a", "192k", out_mp3],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        return out_mp3
+    except Exception:
+        shutil.copyfile(voice_mp3, out_mp3)
+        return out_mp3
+
+
 def render_with_remotion_or_fallback(
     smc, session_name, hook_title, spoken_script, out_mp4, chart_focus=None
 ):
@@ -408,7 +458,7 @@ def render_with_remotion_or_fallback(
         )
 
     os.makedirs("remotion/public", exist_ok=True)
-    shutil.copyfile(voice_mp3, "remotion/public/voiceover.mp3")
+    mix_transition_sfx(voice_mp3, [t2, t3, t4, t5, t6], "remotion/public/voiceover.mp3")
     with open("data/mt5_data.json", "r", encoding="utf-8") as f:
         mt5_raw = json.load(f)
 
