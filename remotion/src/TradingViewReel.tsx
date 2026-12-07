@@ -51,7 +51,7 @@ export interface ReelProps {
 
 const SAFE_LEFT = 48;
 const SAFE_WIDTH = 984;
-const CHART_HEIGHT = 710;
+const CHART_HEIGHT = 860;
 const PLOT_WIDTH = 885;
 
 export const TradingViewReel: React.FC<ReelProps> = ({
@@ -80,7 +80,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
   const [t2 = 4, t3 = 9, t4 = 14, t5 = 18, t6 = 22] = stageTimes;
   const stage = t >= t6 ? 6 : t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
-  const is5mActive = stage >= 6 && candles5m.length > 0;
+  const is5mActive = stage >= 5 && candles5m.length > 0;
 
   const accentColor = chartFocus?.accent || "#f97316";
   const viewMode = chartFocus?.view_mode || "default";
@@ -92,7 +92,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     ): { chart: IChartApi; series: ISeriesApi<"Candlestick"> } | null => {
       if (!el) return null;
       el.innerHTML = "";
-      const spacing = barCount <= 35 ? 26 : barCount >= 90 ? 11 : 19;
+      const spacing = barCount <= 35 ? 28 : barCount >= 90 ? 12 : 21;
       const chart = createChart(el, {
         width: SAFE_WIDTH,
         height: CHART_HEIGHT,
@@ -114,7 +114,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           borderColor: "#334155",
           timeVisible: true,
           secondsVisible: false,
-          rightOffset: 4,
+          rightOffset: 2,
           barSpacing: spacing,
         },
       });
@@ -321,7 +321,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 228,
+          top: 268,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           color: "#ffffff",
@@ -340,7 +340,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 294,
+          top: 334,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           height: CHART_HEIGHT + 46,
@@ -369,7 +369,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ color: "#f8fafc" }}>
-              Gold Spot / U.S. Dollar ? {is5mActive ? "5m" : "15m"} ? FR6FX
+              Gold Spot / U.S. Dollar • {is5mActive ? "5m" : "15m"} • FR6FX
             </span>
             <span style={{ backgroundColor: "#1e1b24", border: "1px solid #f23645", color: "#fda4af", padding: "2px 8px", borderRadius: 5, fontSize: 15 }}>
               SELL {(Number(smc.live_price) + tickPulse).toFixed(2)}
@@ -689,7 +689,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </div>
 
         <div style={{ position: "absolute", bottom: 34, left: 18, color: "rgba(226, 232, 240, 0.65)", fontSize: 18, fontWeight: 800, zIndex: 11, pointerEvents: "none" }}>
-          TradingView ? LuxAlgo SMC
+          TradingView • LuxAlgo SMC
         </div>
 
         {/* Human-Edit DXY Correlation Cutaway Pill */}
@@ -719,7 +719,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 1068,
+          top: 1254,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           display: "grid",
@@ -800,7 +800,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         <div
           style={{
             position: "absolute",
-            top: 1185,
+            top: 1372,
             left: SAFE_LEFT,
             width: SAFE_WIDTH,
             display: "flex",
