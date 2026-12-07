@@ -274,12 +274,12 @@ Return ONLY valid JSON:
   "hook_headline": "4-5 WORD PUNCHY BANNER IN ALL CAPS",
   "voiceover_script": "75-88 word natural spoken script (NO acronyms like CHoCH/BOS/FVG/SL or $ signs; use whole numbers only; reflect 5M Execution Status accurately; end with a conditional loop line)",
   "telegram_caption": "Clean 4-bullet institutional Telegram summary with exact $ levels",
-  "chart_focus": {
+  "chart_focus": {{
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
     "callout_label": "2-3 WORD BADGE e.g. NY LIQUIDITY TRAP"
-  }
+  }}
 }}
 """
 
