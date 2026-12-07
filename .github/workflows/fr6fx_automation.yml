@@ -18,8 +18,20 @@ on:
       mode:
         description: "Run mode (auto, weekday, monitor, weekend_prep, weekend_post, train)"
         required: false
-        default: "auto"
-
+        default: "weekday"
+      session:
+        description: "Trading session from ZeroClaw (LONDON or NEW YORK)"
+        required: false
+        default: ""
+      bias:
+        description: "Market bias from ZeroClaw (BULLISH or BEARISH)"
+        required: false
+        default: ""
+      summary:
+       description: "SMC setup summary from ZeroClaw"
+       required: false
+       default: ""
+       
 concurrency:
   group: fr6fx-publish-pipeline
   cancel-in-progress: false
@@ -60,6 +72,10 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           PRIVATE_TELEGRAM_ID: ${{ secrets.PRIVATE_TELEGRAM_ID }}
+          TELEGRAM_LINK: ${{ secrets.TELEGRAM_LINK }}
+          ZEROCLAW_SESSION: ${{ github.event.inputs.session }}
+          ZEROCLAW_BIAS: ${{ github.event.inputs.bias }}
+          ZEROCLAW_SUMMARY: ${{ github.event.inputs.summary }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           CLEAN_TOKEN=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]' | sed -E 's|^https?://[^/]+/bot||; s|^bot||; s|/.*$||')
