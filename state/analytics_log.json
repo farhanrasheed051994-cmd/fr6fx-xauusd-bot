@@ -1157,5 +1157,47 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False|||STOP FOMO BUYING NOW",
+    "published_utc": "2026-12-07 12:45:46",
+    "session": "New York Session",
+    "is_weekend": false,
+    "weekend_slot": null,
+    "hook_title": "STOP FOMO BUYING NOW",
+    "yt_title": "XAUUSD NY Trap: $3764.16 Invalidation Watch #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "VDtNUBywyec",
+        "url": "https://youtube.com/shorts/VDtNUBywyec"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "17961384531341210"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1178296854749529",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139326661400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 111
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 112
+          }
+        }
+      }
+    }
   }
 ]

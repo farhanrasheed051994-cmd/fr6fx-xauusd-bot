@@ -1,11 +1,11 @@
 {
-  "institutional_bias": "BULLISH",
-  "confidence_score": 75,
-  "top_catalyst": "Gold retreats following an Asian session liquidity sweep of the $3823.25 buy-side liquidity pool as the market corrects toward demand.",
+  "institutional_bias": "BEARISH",
+  "confidence_score": 68,
+  "top_catalyst": "Gold eases from two-week highs as traders assess Federal Reserve rate hike appetite following recent mixed employment data.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "During the Asian session, Gold swept buy-side liquidity above $3823.25 before experiencing a sharp displacement back inside the range, currently retracing toward the H1 unmitigated bullish FVG and the demand OB zone ($3752.9-$3759.87). While the M15 structure remains short-term bearish with a lower high at $3773.48, the broader H1 structure maintains a bullish trend supported by a higher low at $3754.35 and a soft DXY at 104.914. Price is currently interacting with the equal lows pool at $3762.03 and approaching our high-probability demand watch zone for a potential reversal setup.",
-  "execution_plan": "Wait for price to tap the Demand OB / Watch Zone ($3752.9 - $3759.87). Look for a clear M5 CHoCH (Change of Character) and a displacement bullish FVG inside this zone. Enter LONG upon confirmation with an entry around $3756.39, a hard stop loss below invalidation at $3747.98, and target the liquidity pool near $3777.41 for a 1:2.5 R:R.",
+  "market_narrative": "Gold experienced a sweep of the Asian Session Low at $3752.9, triggering a temporary recovery back toward internal equilibrium before resuming its broader bearish structure. H1 and M15 charts remain decisively bearish with a recent structural BOS below $3766.33 and an unmitigated bearish FVG spanning $3764.52 to $3770.35. DXY trades down 0.5% at 104.66, but XAU/USD continues to face overhead pressure from the active supply order block between $3770.32 and $3788.88.",
+  "execution_plan": "Wait for a corrective retracement into the premium Watch Zone ($3770.32 - $3778.88). Look for standard FR6FX SMC liquidity sweep of the $3775.52 EQH pool followed by an M5 CHoCH confirmation before entering SHORT. Target TP at $3751.18 with strict invalidation and stop-loss set at $3783.97.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD (XAUUSD) SMC SETUP ALERT \ud83d\udea8</b><br><b>Session:</b> London | <b>Bias:</b> Bullish<br><b>Narrative:</b> Asia BSL swept at $3823.25; price dropping into H1 Bullish FVG & Demand OB.<br><b>Watch Zone:</b> $3752.90 - $3759.87<br><b>Action:</b> Await M5 CHoCH for LONG entry.<br><b>Setup:</b> Entry $3756.39 | SL $3747.98 | TP $3777.41 (1:2.5)",
-  "model_used": "gemini-flash-lite-latest (key#1)"
+  "private_alert_html": "<b>\ud83d\udea8 GOLD (XAUUSD) SMC SHORT SETUP</b><br><b>Zone:</b> $3770.32 - $3778.88<br><b>Entry:</b> $3774.6<br><b>SL:</b> $3783.97 | <b>TP:</b> $3751.18 (1:2.5)<br><b>Bias:</b> BEARISH (Score: 68/100)<br><i>Awaiting M5 CHoCH confirmation inside premium supply zone after Asian low sweep.</i>",
+  "model_used": "gemini-flash-lite-latest (key#2)"
 }
