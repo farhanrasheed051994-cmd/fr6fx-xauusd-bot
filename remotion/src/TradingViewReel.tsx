@@ -51,12 +51,13 @@ export interface ReelProps {
 
 const SAFE_LEFT = 48;
 const SAFE_WIDTH = 984;
-const CHART_HEIGHT = 940;
+const CHART_HEIGHT = 710;
 const PLOT_WIDTH = 885;
 
 export const TradingViewReel: React.FC<ReelProps> = ({
   session,
   hookTitle,
+  durationSec,
   stageTimes,
   smc,
   chartFocus,
@@ -77,8 +78,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     {},
   );
 
-  const [t2 = 4, t3 = 9, t4 = 15, t5 = 20] = stageTimes;
-  const stage = t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
+  const [t2 = 4, t3 = 9, t4 = 14, t5 = 18, t6 = 22] = stageTimes;
+  const stage = t >= t6 ? 6 : t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
   const is5mActive = stage >= 6 && candles5m.length > 0;
 
   const accentColor = chartFocus?.accent || "#f97316";
@@ -222,7 +223,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     ) || [];
 
   const stageStartFrame =
-    stage === 5
+    stage === 6 ? t6 * fps : stage === 5
       ? t5 * fps
       : stage === 4
         ? t4 * fps
@@ -278,7 +279,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         fontFamily: "sans-serif",
       }}
     >
-      <Audio src={staticFile("voiceover.mp3")} loop={false} />
+      <Audio src={staticFile("voiceover.mp3")} loop={false} endAt={Math.max(1, Math.floor((durationSec - 0.1) * fps))} />
 
       {/* Top Session Pill */}
       <div

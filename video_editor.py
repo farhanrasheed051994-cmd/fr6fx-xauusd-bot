@@ -396,7 +396,7 @@ def render_with_remotion_or_fallback(
     asyncio.run(generate_voiceover(spoken_script, voice_mp3))
     voice_dur = get_audio_duration(voice_mp3)
     words = extract_word_captions(voice_mp3)
-    total_dur = round(voice_dur + 0.35, 2)
+    total_dur = round(voice_dur + 0.12, 2)
     t2, t3, t4, t5, t6 = detect_stage_timestamps(words, voice_dur)
 
     chart_focus = chart_focus or {}
