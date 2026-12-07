@@ -60,7 +60,7 @@ def get_gemini_model_candidates(default=None):
         ]
         if configured:
             return configured
-    return list(default or ["gemini-flash-lite-latest", "gemini-flash-latest"])
+    return list(default or ["gemini-3.8-flash", "gemini-3.5-flash-lite"])
 
 
 def get_groq_model_candidates(default=None):
@@ -69,7 +69,7 @@ def get_groq_model_candidates(default=None):
         configured = [m.strip() for m in raw.split(",") if m.strip()]
         if configured:
             return configured
-    return list(default or ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"])
+    return list(default or ["qwen/qwen3.8-27b"])
 
 
 def _discover_gemini_models(client, api_key):
