@@ -1,28 +1,28 @@
 {
-  "run_key": "Asian Session|False|||GOLD TRAP AT 3756",
-  "published_utc": "2026-12-07 01:53:42",
-  "session": "Asian Session",
+  "run_key": "London Session|False|||DXY DIVERGENCE TRAPS GOLD",
+  "published_utc": "2026-12-07 07:25:06",
+  "session": "London Session",
   "is_weekend": false,
   "weekend_slot": null,
-  "hook_title": "GOLD TRAP AT 3756",
-  "yt_title": "XAUUSD Asian Session Setup: Watch $3755.86 Liquidity! #Shorts",
+  "hook_title": "DXY DIVERGENCE TRAPS GOLD",
+  "yt_title": "XAUUSD London Setup: $3764 Bullish Sweep! #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "XDcnt8mxMwU",
-      "url": "https://youtube.com/shorts/XDcnt8mxMwU"
+      "video_id": "vCiqzIVqxBw",
+      "url": "https://youtube.com/shorts/vCiqzIVqxBw"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18141224593644462"
+      "media_id": "18117591539133377"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1669847341604469",
+      "video_id": "30796714799929652",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139208305400356"
+        "post_id": "122139265317400356"
       }
     },
     "telegram_channel": {
@@ -30,11 +30,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 103
+          "message_id": 105
         },
         "video": {
           "status": "OK",
-          "message_id": 104
+          "message_id": 106
         }
       }
     }
