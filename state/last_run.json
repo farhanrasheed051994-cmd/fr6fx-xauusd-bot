@@ -1,28 +1,28 @@
 {
-  "run_key": "London Session|False|||STOP CHASING RETAIL TRAPS",
-  "published_utc": "2026-12-07 07:35:31",
+  "run_key": "London Session|False|||LONDON SESSION LIQUIDITY SWEEP",
+  "published_utc": "2026-12-07 07:40:54",
   "session": "London Session",
   "is_weekend": false,
   "weekend_slot": null,
-  "hook_title": "STOP CHASING RETAIL TRAPS",
-  "yt_title": "XAUUSD London Setup: $3764 Bullish Reversal & Liquidity Sweep! #Shorts",
+  "hook_title": "LONDON SESSION LIQUIDITY SWEEP",
+  "yt_title": "XAUUSD London Session Setup: Watch $3764.02 Liquidity! #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "zOoCxPfAgBs",
-      "url": "https://youtube.com/shorts/zOoCxPfAgBs"
+      "video_id": "Ccolw56PTtE",
+      "url": "https://youtube.com/shorts/Ccolw56PTtE"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18136596112692640"
+      "media_id": "18488046088117864"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1171795855225847",
+      "video_id": "1951104332587660",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139266391400356"
+        "post_id": "122139266733400356"
       }
     },
     "telegram_channel": {
@@ -30,11 +30,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 107
+          "message_id": 109
         },
         "video": {
           "status": "OK",
-          "message_id": 108
+          "message_id": 110
         }
       }
     }
