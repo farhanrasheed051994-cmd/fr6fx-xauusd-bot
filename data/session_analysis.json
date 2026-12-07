@@ -1,20 +1,20 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 75,
-  "top_catalyst": "Gold retreats from highs as markets position defensively ahead of upcoming Federal Reserve monetary policy guidance.",
+  "confidence_score": 72,
+  "top_catalyst": "Pre-Fed positioning and caution ahead of US CPI keep spot gold capped below thirty-eight hundred.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold remains constrained within a broader H1 bearish trend following a recent break of structure below $3766.33. Although sell-side liquidity beneath the Asian session low at $3752.90 was swept, upside recovery lacks momentum and faces heavy overhead resistance. Sellers are positioning to defend the unmitigated supply order block and fair value gap between $3770.32 and $3778.88. Even with DXY showing slight intraday softness at 104.66, institutional flow favors distributing into premium liquidity pools.",
-  "execution_plan": "Monitor price delivery into the Watch Zone ($3770.32 - $3778.88). Execution requires an M5 shift/break below $3754.82 to confirm bearish continuation toward $3751.18. Invalidation level sits strictly at $3783.97.",
+  "market_narrative": "Gold remains structurally bearish on higher timeframes following a clear lower high rejection at thirty-seven ninety-seven and an M15 structural break below thirty-seven sixty-six. Although Asian sell-side liquidity at thirty-seven fifty-two was swept to trigger an internal retracement, price is now expanding back into premium supply. The unmitigated fair value gap aligned with supply between thirty-seven seventy and thirty-seven seventy-eight offers favorable risk-reward for institutional sellers. Until thirty-seven eighty-four is breached, directional flow favors targeting the unprotected sell-side liquidity pool.",
+  "execution_plan": "Allow corrective retest of Supply OB ($3770.32 - $3778.88), then await an M5 change of character and candle close below $3754.82 to trigger SHORT entry at $3774.60, targeting $3751.18 with strict invalidation above $3783.97.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 INSTITUTIONAL WATCH ALERT: XAUUSD</b><br/>\u2022 <b>Bias:</b> Bearish Continuation<br/>\u2022 <b>Supply Watch Zone:</b> $3770.32 - $3778.88<br/>\u2022 <b>Execution Trigger:</b> M5 close below $3754.82 (Pending)<br/>\u2022 <b>Planned Setup:</b> Short @ $3774.60 | SL: $3783.97 | TP: $3751.18 (1:2.5)<br/>\u2022 <b>Status:</b> Awaiting structural confirmation.",
+  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN INSTITUTIONAL SETUP: XAUUSD SHORT</b>\n\n<b>Bias:</b> BEARISH (Tech Score: 35/100)\n<b>Watch Zone:</b> $3770.32 - $3778.88\n<b>Planned Entry:</b> $3774.60\n<b>Confirmation Trigger:</b> 5M close below $3754.82\n<b>Stop Loss:</b> $3783.97\n<b>Take Profit:</b> $3751.18 (1:2.5 R:R)\n<b>Status:</b> PENDING CONFIRMATION",
   "hook_headline": "RETAIL LIQUIDITY TRAP TRIGGERED",
-  "voiceover_script": "Gold is retreating as institutional sellers defend higher pricing into the late New York close. While lower sell-side liquidity was swept earlier, the broader hourly trend remains firmly down. Smart money is watching for an upward retracement into the thirty-seven seventy to thirty-seven seventy-eight supply zone. Our execution status is strictly pending, waiting for five-minute structural confirmation below thirty-seven fifty-four before entering any shorting positions. If price pushes beyond thirty-seven eighty-four instead, this setup is completely canceled before London opens tomorrow.",
-  "telegram_caption": "\u26a1 <b>XAUUSD INSTITUTIONAL BRIEFING</b>\n\u2022 <b>Bias:</b> Bearish (H1 Trend LH $3797.94 | M15 BOS $3766.33)\n\u2022 <b>Supply Watch Zone:</b> $3770.32 \u2013 $3778.88 (Unmitigated FVG + OB)\n\u2022 <b>Trigger Level:</b> M5 close below $3754.82 for Short entry confirmation\n\u2022 <b>Parameters:</b> Entry $3774.60 | Invalidation $3783.97 | Objective $3751.18",
+  "voiceover_script": "Gold surrendered key highs near thirty-eight hundred as institutional players stepped in before upcoming rate decisions. While price swept Asian lows, the broader trend remains firmly bearish. We are monitoring a pullback into premium supply between 3770 and 3778. Five-minute execution remains pending until we see a decisive break below 3755. If price rejects this supply zone and confirms the shift, look for sellers to target 3751. But if price breaks above 3784, this setup invalidates, bringing us right back to the start.",
+  "telegram_caption": "\u2022 <b>Bias:</b> Bearish | Hourly Lower High confirmed at $3797.94\n\u2022 <b>Watch Zone:</b> Institutional Supply OB between $3770.32 - $3778.88\n\u2022 <b>Execution:</b> Short at $3774.60 upon M5 close below $3754.82 (SL: $3783.97)\n\u2022 <b>Target:</b> Asian Low expansion objective at $3751.18 (1:2.5 R:R)",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "BEARISH SUPPLY ZONE"
+    "callout_label": "ASIA SUPPLY TAP"
   },
   "model_used": "gemini-3.8-flash (key#1)"
 }

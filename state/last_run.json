@@ -1,27 +1,27 @@
 {
-  "run_key": "US Session Close|False||NY CLOSE LIQUIDITY KILLZONE TRAP",
-  "published_utc": "2026-12-07 20:40:44",
-  "session": "US Session Close",
+  "run_key": "Asian Session|False||DXY DIVERGENCE CRUSHES GOLD BUYERS",
+  "published_utc": "2026-12-07 22:21:46",
+  "session": "Asian Session",
   "is_weekend": false,
-  "hook_title": "NY CLOSE LIQUIDITY KILLZONE TRAP",
-  "yt_title": "XAUUSD Analysis Today: US Close Gold Liquidity Setup #Shorts",
+  "hook_title": "DXY DIVERGENCE CRUSHES GOLD BUYERS",
+  "yt_title": "XAUUSD Analysis Today: Gold Rejection at $3770! #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "Wphb4wZPhLQ",
-      "url": "https://youtube.com/shorts/Wphb4wZPhLQ"
+      "video_id": "w0Z04WJa6wk",
+      "url": "https://youtube.com/shorts/w0Z04WJa6wk"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18039855449887994"
+      "media_id": "18006648410804412"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1156536876979432",
+      "video_id": "1786714819099790",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139390585400356"
+        "post_id": "122139398055400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 113
+          "message_id": 115
         },
         "video": {
           "status": "OK",
-          "message_id": 114
+          "message_id": 116
         }
       }
     }

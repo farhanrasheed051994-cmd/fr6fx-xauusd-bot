@@ -1240,5 +1240,46 @@
         }
       }
     }
+  },
+  {
+    "run_key": "Asian Session|False||DXY DIVERGENCE CRUSHES GOLD BUYERS",
+    "published_utc": "2026-12-07 22:21:46",
+    "session": "Asian Session",
+    "is_weekend": false,
+    "hook_title": "DXY DIVERGENCE CRUSHES GOLD BUYERS",
+    "yt_title": "XAUUSD Analysis Today: Gold Rejection at $3770! #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "w0Z04WJa6wk",
+        "url": "https://youtube.com/shorts/w0Z04WJa6wk"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18006648410804412"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1786714819099790",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139398055400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 115
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 116
+          }
+        }
+      }
+    }
   }
 ]
