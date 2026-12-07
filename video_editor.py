@@ -581,6 +581,12 @@ def main():
         chart_focus=chart_focus,
     )
 
+    subprocess.run(
+        ["ffmpeg", "-y", "-ss", "0.45", "-i", "assets/final_reel.mp4", "-vframes", "1", "-q:v", "2", "assets/thumbnail.jpg"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=True,
+    )
     shutil.copyfile("assets/final_reel.mp4", "assets/xauusd_reel.mp4")
     shutil.copyfile("assets/telegram_chart.png", "assets/xauusd_chart.png")
     shutil.copyfile("assets/analysis_output.json", "assets/analysis.json")
