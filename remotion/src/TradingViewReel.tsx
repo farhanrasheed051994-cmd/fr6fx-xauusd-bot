@@ -239,24 +239,31 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     config: { damping: 16, stiffness: 115 },
   });
 
-  const cameraScale = interpolate(
-    t,
-    [0, t4 - 0.5, t4 + 0.8],
-    [1.0, 1.0, 1.15],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    },
-  );
+  const baseDrift = interpolate(t, [0, Math.max(durationSec, 10)], [1.0, 1.05], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const zoomBoost = interpolate(t, [t4 - 0.4, t4 + 0.7], [0, 0.11], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const cameraScale = Number((baseDrift + zoomBoost).toFixed(4));
   const cameraTranslateX = interpolate(
     t,
-    [0, t4 - 0.5, t4 + 0.8],
-    [0, 0, -58],
+    [0, t4 - 0.4, t4 + 0.7],
+    [0, -10, -56],
     {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     },
   );
+  const hookPop = spring({
+    frame,
+    fps,
+    config: { damping: 13, stiffness: 140 },
+  });
+  const drawSweep = interpolate(wipeProgress, [0, 1], [240, 0]);
+  const drawArrow = interpolate(wipeProgress, [0, 1], [320, 0]);
 
   const cursorX = interpolate(wipeProgress, [0, 1], [180, 860]);
   const cursorY =
@@ -309,18 +316,20 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </span>
       </div>
 
-      {/* Bold Hook Headline */}
+      {/* Bold Hook Headline with Opening Slam */}
       <div
         style={{
           position: "absolute",
-          top: 230,
+          top: 228,
           left: SAFE_LEFT,
           width: SAFE_WIDTH,
           color: "#ffffff",
           fontSize: 44,
           fontWeight: 900,
           letterSpacing: 0.6,
-          textShadow: "0 4px 18px rgba(0,0,0,0.65)",
+          textShadow: "0 4px 22px rgba(250, 204, 21, 0.32)",
+          transform: `scale(${interpolate(hookPop, [0, 1], [1.14, 1.0])})`,
+          transformOrigin: "left center",
         }}
       >
         {hookTitle}
@@ -589,6 +598,60 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                 </g>
               )}
 
+            {/* Hand-Drawn Liquidity Sweep Arc */}
+            {stage >= 2 && zoneCoords.asiaHigh != null && zoneCoords.asiaLow != null && (
+              <g>
+                <path
+                  d={
+                    smc.trade_setup?.direction === "SHORT"
+                      ? `M 160 ${zoneCoords.asiaHigh + 16} Q 290 ${zoneCoords.asiaHigh - 34} 420 ${zoneCoords.asiaHigh + 12}`
+                      : `M 160 ${zoneCoords.asiaLow - 16} Q 290 ${zoneCoords.asiaLow + 34} 420 ${zoneCoords.asiaLow - 12}`
+                  }
+                  fill="none"
+                  stroke="#facc15"
+                  strokeWidth={3.2}
+                  strokeDasharray="240"
+                  strokeDashoffset={drawSweep}
+                  strokeLinecap="round"
+                />
+                <text
+                  x={290}
+                  y={
+                    smc.trade_setup?.direction === "SHORT"
+                      ? zoneCoords.asiaHigh - 26
+                      : zoneCoords.asiaLow + 38
+                  }
+                  textAnchor="middle"
+                  fill="#fde047"
+                  fontSize={17}
+                  fontWeight="900"
+                >
+                  $$$ STOP HUNT
+                </text>
+              </g>
+            )}
+
+            {/* Hand-Drawn Directional Trade Trajectory Arrow */}
+            {stage >= 4 && zoneCoords.entry != null && zoneCoords.tp != null && (
+              <g>
+                <defs>
+                  <marker id="tradeArrow" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+                    <polygon points="0 0, 9 3.5, 0 7" fill="#38bdf8" />
+                  </marker>
+                </defs>
+                <path
+                  d={`M 540 ${zoneCoords.entry} Q 610 ${(zoneCoords.entry + zoneCoords.tp) / 2} 660 ${zoneCoords.tp}`}
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth={3.5}
+                  strokeDasharray="320"
+                  strokeDashoffset={drawArrow}
+                  strokeLinecap="round"
+                  markerEnd="url(#tradeArrow)"
+                />
+              </g>
+            )}
+
             <line
               x1={0}
               y1={cursorY}
@@ -607,6 +670,28 @@ export const TradingViewReel: React.FC<ReelProps> = ({
             />
           </svg>
         </div>
+
+        {/* Human-Edit DXY Correlation Cutaway Pill */}
+        {stage >= 2 && stage <= 4 && smc.dxy_bias && (
+          <div
+            style={{
+              position: "absolute",
+              top: 58,
+              right: 112,
+              backgroundColor: "rgba(15, 23, 42, 0.92)",
+              border: "1.5px solid #38bdf8",
+              borderRadius: 10,
+              padding: "7px 14px",
+              color: "#e0f2fe",
+              fontSize: 17,
+              fontWeight: 800,
+              zIndex: 12,
+              boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
+            }}
+          >
+            ?? DXY {smc.dxy_bias}
+          </div>
+        )}
       </div>
 
       {/* 3 Institutional Level Cards Row */}
@@ -717,19 +802,34 @@ export const TradingViewReel: React.FC<ReelProps> = ({
           >
             {currentChunk.map((w, idx) => {
               const active = t >= w.start && t <= w.end + 0.12;
+              const cleanW = w.word.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+              const isNumber = /^\d{3,5}$/.test(cleanW);
+              const isDanger = /^(CANCELLED|INVALID|STOP|TRAP|SWEPT|BREAKS)$/.test(cleanW);
               const pop = spring({
                 frame: frame - w.start * fps,
                 fps,
-                config: { damping: 14 },
+                config: { damping: 13 },
               });
+              const wordColor = active
+                ? isDanger
+                  ? "#fb7185"
+                  : isNumber
+                    ? "#38bdf8"
+                    : "#facc15"
+                : isNumber
+                  ? "#bae6fd"
+                  : "#ffffff";
               return (
                 <span
                   key={idx}
                   style={{
-                    fontSize: 48,
+                    fontSize: isNumber || isDanger ? 52 : 46,
                     fontWeight: 900,
-                    color: active ? "#facc15" : "#ffffff",
-                    transform: active ? `scale(${1 + pop * 0.06})` : "scale(1)",
+                    color: wordColor,
+                    display: "inline-block",
+                    transform: active
+                      ? `scale(${1 + pop * 0.08}) rotate(${idx % 2 === 0 ? -1.5 : 1.5}deg)`
+                      : "scale(1)",
                   }}
                 >
                   {w.word.toUpperCase()}
