@@ -1,11 +1,11 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 68,
-  "top_catalyst": "Spot gold experiences heavy selling pressure despite an Asian session sweep and reclaim of internal structure.",
-  "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold is trading down 2.12% at $3649.5 within a broader H1 bearish trend defined by a lower high at $3754.34. Although price swept the Asian Session Low (SSL) at $3641.7 and reclaimed internal structure on the M15 timeframe, the overall institutional bias remains bearish. DXY strength at 105.204 adds macro headwinds, and the setup favors shorting into the M15 premium supply order block once retracement reaches the designated watch zone.",
-  "execution_plan": "Wait for a retracement into the Supply OB watch zone of $3686.55 - $3691.58, looking for a standard M5 CHoCH liquidity sweep before executing a SHORT entry at $3689.07 with a stop loss at $3695.13 and take profit targeting the demand OB at $3640.72.",
+  "confidence_score": 75,
+  "top_catalyst": "Asian Session liquidity sweep of the $3823.25 buy-side liquidity (BSL) followed by aggressive bearish displacement back into range.",
+  "news_risk_warning": "Clear macro window - No high-impact USD data scheduled today.",
+  "market_narrative": "Gold experienced a classic Asian session sweep of session highs at $3823.25, triggering stops before aggressive selling pressure forced price back inside the range. M15 structure has flipped bearish via CHoCH below $3778.5, aligning with the unmitigated bearish FVG and Supply OB between $3766.3 and $3782.15. With DXY maintaining a firm bid around 104.98, upside momentum is constrained while short-term targets point toward the $3726.34 demand zone.",
+  "execution_plan": "Wait for a retracement into the $3766.3 - $3782.15 Supply OB / Watch Zone during the upcoming London open setup. Look for M5 CHoCH confirmation and localized sweep of internal liquidity before entering short. Set stop loss strictly above invalidation at $3792.18, targeting primary TP at the $3726.34 demand area.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD SMART MONEY SETUP (SHORT)</b><br><b>Zone:</b> $3686.55 - $3691.58<br><b>Entry:</b> $3689.07 | <b>SL:</b> $3695.13 | <b>TP:</b> $3640.72 (1:8.0 R:R)<br><b>Context:</b> H1 Bearish Structure | Asian Low Swept | DXY +0.12%",
+  "private_alert_html": "<b>\ud83d\udea8 GOLD (XAUUSD) SMC ALERT: ASIAN HIGH SWEEP</b><br><br><b>Bias:</b> BEARISH (Range / Rejection)<br><b>Zone:</b> $3766.3 - $3782.15 (Supply OB + FVG)<br><b>Action:</b> Look for M5 CHoCH short entries.<br><b>SL:</b> $3792.18 | <b>TP:</b> $3726.34 (1:2.7 R:R)<br><i>Note: Asian session swept $3823.25 BSL with aggressive displacement.</i>",
   "model_used": "gemini-flash-lite-latest (key#1)"
 }
