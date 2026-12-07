@@ -1,4 +1,4 @@
-﻿import os
+import os
 import random
 import re
 from datetime import UTC, datetime
