@@ -393,26 +393,6 @@ def append_analytics_log(entry):
         json.dump(logs[-120:], f, indent=2)
 
 
-def mark_weekend_slot_used(slot_num):
-    q_path = "queue/weekend_reels.json"
-    if not slot_num or not os.path.exists(q_path):
-        return
-    try:
-        with open(q_path, "r", encoding="utf-8") as f:
-            q = json.load(f)
-        if not isinstance(q, list):
-            return
-        for item in q:
-            if isinstance(item, dict) and item.get("slot") == slot_num:
-                item["used"] = True
-                item["status"] = "published"
-                item["published_utc"] = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
-        with open(q_path, "w", encoding="utf-8") as f:
-            json.dump(q, f, indent=2)
-    except Exception as e:
-        print(f"⚠️ Could not update weekend queue state: {e}")
-
-
 def main():
     video_path = "assets/xauusd_reel.mp4"
     chart_path = "assets/xauusd_chart.png"
@@ -426,8 +406,7 @@ def main():
 
     smc = analysis["smc"]
     session = analysis["session"]
-    is_weekend = bool(analysis.get("is_weekend", False))
-    weekend_slot = analysis.get("weekend_slot")
+    is_weekend = False
 
     seo = build_seo_package(smc, session, analysis)
     pre_seo = analysis.get("seo") or {}
@@ -454,7 +433,6 @@ def main():
         for part in (
             session,
             is_weekend,
-            weekend_slot or "",
             smc.get("mt5_time") or "",
             analysis.get("hook_title") or "",
         )
@@ -573,9 +551,6 @@ def main():
     any_succeeded = any(s == "OK" for s in statuses)
     any_failed = any(s == "ERROR" for s in statuses)
 
-    if is_weekend and weekend_slot and any_succeeded:
-        mark_weekend_slot_used(weekend_slot)
-
     os.makedirs("state", exist_ok=True)
     run_record = scrub_secrets(
         {
@@ -583,7 +558,6 @@ def main():
             "published_utc": datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S"),
             "session": session,
             "is_weekend": is_weekend,
-            "weekend_slot": weekend_slot,
             "hook_title": analysis.get("hook_title", ""),
             "yt_title": seo["yt_title"],
             "platforms": {
