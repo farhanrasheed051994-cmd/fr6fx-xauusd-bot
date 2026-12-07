@@ -232,82 +232,99 @@ def detect_stage_timestamps(words, total_dur):
 
 
 def render_static_candlestick_png(smc, out_png):
-    """Renders a clean 1040x1100 15m candlestick chart with Supply/Demand/Watch zones for Telegram."""
+    """Renders a 1040x1100 TradingView LuxAlgo SMC dark chart (Premium/Equilibrium/Discount + Bid/Ask tags)."""
     with open("data/mt5_data.json", "r", encoding="utf-8") as f:
-        bars = json.load(f).get("xau_m15", [])[-48:]
+        bars = json.load(f).get("xau_m15", [])[-56:]
 
     w, h = 1040, 1100
-    img = Image.new("RGB", (w, h), (19, 23, 34))
+    img = Image.new("RGB", (w, h), (15, 18, 24))
     draw = ImageDraw.Draw(img, "RGBA")
-    f_lbl = load_font(FONT_BOLD, 18)
+    f_lbl = load_font(FONT_BOLD, 16)
+    f_tag = load_font(FONT_BOLD, 15)
 
     if not bars:
         img.save(out_png)
         return
 
+    for gx in range(80, w - 105, 110):
+        draw.line((gx, 24, gx, h - 36), fill=(255, 255, 255, 10), width=1)
+    for gy in range(60, h - 40, 95):
+        draw.line((24, gy, w - 105, gy), fill=(255, 255, 255, 10), width=1)
+
     highs = [float(b["high"]) for b in bars]
     lows = [float(b["low"]) for b in bars]
-    hi = max(max(highs), float(smc["supply_high"]), float(smc["invalidation"])) + 2.0
-    lo = min(min(lows), float(smc["demand_low"]), float(smc["invalidation"])) - 2.0
+    hi = max(max(highs), float(smc["supply_high"]), float(smc["invalidation"])) + 2.5
+    lo = min(min(lows), float(smc["demand_low"]), float(smc["invalidation"])) - 2.5
     span = max(hi - lo, 5.0)
 
     def py(price):
-        return int(40 + ((hi - float(price)) / span) * (h - 90))
+        return int(36 + ((hi - float(price)) / span) * (h - 84))
 
-    # Draw Supply, Demand & Watch zones
+    right_x = w - 108
+
+    # Top Red Premium / Strong High Band
     sup_y1, sup_y2 = py(smc["supply_high"]), py(smc["supply_low"])
-    draw.rectangle((40, min(sup_y1, sup_y2), w - 95, max(sup_y1, sup_y2)), fill=(242, 54, 69, 55), outline=(242, 54, 69, 220), width=2)
-    draw.text((52, min(sup_y1, sup_y2) + 6), f"SUPPLY OB ({smc['supply_zone']})", fill=(254, 202, 202, 255), font=f_lbl)
+    draw.rectangle((180, min(sup_y1, sup_y2), right_x, max(sup_y1, sup_y2)), fill=(242, 54, 69, 58), outline=(242, 54, 69, 150), width=1)
+    draw.text((460, min(sup_y1, sup_y2) - 20), "Premium", fill=(248, 113, 113, 255), font=f_tag)
+    draw.text((right_x - 165, min(sup_y1, sup_y2) - 20), f"Strong High ({smc['supply_high']})", fill=(252, 165, 165, 255), font=f_tag)
 
+    # Center Grey Equilibrium Band
+    eq_val = smc.get("equilibrium", round((float(smc["supply_high"]) + float(smc["demand_low"])) / 2.0, 2))
+    eq_y = py(eq_val)
+    draw.rectangle((180, eq_y - 12, right_x, eq_y + 12), fill=(148, 163, 184, 42), outline=(148, 163, 184, 95), width=1)
+    draw.text((right_x - 155, eq_y - 9), f"Equilibrium ({eq_val})", fill=(148, 163, 184, 255), font=f_tag)
+
+    # Bottom Green Discount / Weak Low Band
     dem_y1, dem_y2 = py(smc["demand_high"]), py(smc["demand_low"])
-    draw.rectangle((40, min(dem_y1, dem_y2), w - 95, max(dem_y1, dem_y2)), fill=(8, 153, 129, 55), outline=(8, 153, 129, 220), width=2)
-    draw.text((52, min(dem_y1, dem_y2) + 6), f"DEMAND OB ({smc['demand_zone']})", fill=(167, 243, 208, 255), font=f_lbl)
+    draw.rectangle((180, min(dem_y1, dem_y2), right_x, max(dem_y1, dem_y2)), fill=(8, 153, 129, 58), outline=(8, 153, 129, 150), width=1)
+    draw.text((460, max(dem_y1, dem_y2) + 4), "Discount", fill=(52, 211, 153, 255), font=f_tag)
+    draw.text((right_x - 155, max(dem_y1, dem_y2) + 4), f"Weak Low ({smc['demand_low']})", fill=(110, 231, 183, 255), font=f_tag)
 
+    # Watch Zone & R:R Levels
     wz_y1, wz_y2 = py(smc["watch_high"]), py(smc["watch_low"])
-    draw.rectangle((380, min(wz_y1, wz_y2), w - 95, max(wz_y1, wz_y2)), fill=(250, 204, 21, 65), outline=(250, 204, 21, 240), width=3)
-    draw.text((392, min(wz_y1, wz_y2) + 6), f"WATCH ZONE (${smc['watch_low']} - ${smc['watch_high']})", fill=(253, 224, 71, 255), font=f_lbl)
+    draw.rectangle((420, min(wz_y1, wz_y2), right_x, max(wz_y1, wz_y2)), fill=(250, 204, 21, 42), outline=(250, 204, 21, 200), width=2)
+    draw.text((430, min(wz_y1, wz_y2) + 4), f"WATCH ZONE (${smc['watch_low']}-${smc['watch_high']})", fill=(253, 224, 71, 255), font=f_tag)
 
-    # Draw Candlesticks
-    plot_w = w - 150
+    setup = smc.get("trade_setup", {})
+    for lvl_key, lbl_txt, line_col in (
+        ("entry", f"ENTRY ${setup.get('entry')}", (56, 189, 248, 225)),
+        ("sl", f"SL ${setup.get('sl')}", (242, 54, 69, 225)),
+        ("tp", f"TP ${setup.get('tp')} (1:{setup.get('rr')} R:R)", (8, 153, 129, 225)),
+    ):
+        val = setup.get(lvl_key)
+        if val is not None:
+            yy = py(val)
+            draw.line((460, yy, right_x, yy), fill=line_col, width=2)
+            draw.text((470, yy - 20), lbl_txt, fill=line_col, font=f_tag)
+
+    # Candlesticks
+    plot_w = right_x - 36
     step = plot_w / max(len(bars), 1)
     cw = max(int(step * 0.62), 6)
     for idx, b in enumerate(bars):
-        cx = int(50 + idx * step + step / 2)
+        cx = int(32 + idx * step + step / 2)
         oy, cy, hy, ly = py(b["open"]), py(b["close"]), py(b["high"]), py(b["low"])
         bull = float(b["close"]) >= float(b["open"])
         col = (8, 153, 129, 255) if bull else (242, 54, 69, 255)
         draw.line((cx, hy, cx, ly), fill=col, width=2)
         draw.rectangle((cx - cw // 2, min(oy, cy), cx + cw // 2, max(oy, cy, min(oy, cy) + 2)), fill=col)
 
-    # Asia Liquidity Box
-    if smc.get("asia_high") and smc.get("asia_low"):
-        ah_y, al_y = py(smc["asia_high"]), py(smc["asia_low"])
-        draw.rectangle((48, min(ah_y, al_y), 370, max(ah_y, al_y)), fill=(99, 102, 241, 38), outline=(129, 140, 248, 210), width=2)
-        draw.text((56, min(ah_y, al_y) + 5), f"ASIA H/L (${smc['asia_low']}-${smc['asia_high']})", fill=(199, 210, 254, 255), font=f_lbl)
+    # Right Price Axis + Red Ask / Blue Bid Pills
+    draw.line((right_x, 20, right_x, h - 20), fill=(51, 65, 85, 255), width=1)
+    for p_val in (smc["supply_high"], eq_val, smc["demand_low"]):
+        if p_val is not None:
+            draw.text((right_x + 8, py(p_val) - 8), f"{float(p_val):.2f}", fill=(148, 163, 184, 255), font=f_tag)
 
-    # Entry, SL & TP horizontal dashed/solid markers
-    setup = smc.get("trade_setup", {})
-    for lvl_key, lbl_txt, line_col in (
-        ("entry", f"ENTRY ${setup.get('entry')}", (56, 189, 248, 235)),
-        ("sl", f"SL ${setup.get('sl')}", (242, 54, 69, 235)),
-        ("tp", f"TP ${setup.get('tp')} (1:{setup.get('rr')} R:R)", (8, 153, 129, 235)),
-    ):
-        val = setup.get(lvl_key)
-        if val is not None:
-            yy = py(val)
-            draw.line((420, yy, w - 95, yy), fill=line_col, width=2)
-            draw.text((430, yy - 22), lbl_txt, fill=line_col, font=f_lbl)
+    bid_p = float(smc["live_price"])
+    ask_p = round(bid_p + 0.14, 2)
+    bid_y = py(bid_p)
+    draw.line((24, bid_y, right_x, bid_y), fill=(41, 98, 255, 190), width=1)
+    draw.rounded_rectangle((right_x + 4, bid_y - 24, w - 4, bid_y - 2), radius=4, fill=(242, 54, 69, 255))
+    draw.text((right_x + 10, bid_y - 21), f"{ask_p:.2f}", fill=(255, 255, 255, 255), font=f_tag)
+    draw.rounded_rectangle((right_x + 4, bid_y + 1, w - 4, bid_y + 23), radius=4, fill=(41, 98, 255, 255))
+    draw.text((right_x + 10, bid_y + 4), f"{bid_p:.2f}", fill=(255, 255, 255, 255), font=f_tag)
 
-    # Right price axis labels
-    for p_val, p_col in (
-        (smc["supply_high"], (252, 165, 165, 255)),
-        (smc["live_price"], (56, 189, 248, 255)),
-        (setup.get("sl", smc["invalidation"]), (251, 113, 133, 255)),
-        (setup.get("tp", smc["demand_low"]), (110, 231, 183, 255)),
-    ):
-        yy = py(p_val)
-        draw.text((w - 90, yy - 10), f"{float(p_val):.1f}", fill=p_col, font=f_lbl)
-
+    draw.text((28, h - 32), "TradingView ? LuxAlgo SMC", fill=(148, 163, 184, 190), font=f_lbl)
     img.save(out_png)
 
 

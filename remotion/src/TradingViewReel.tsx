@@ -97,13 +97,13 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         width: SAFE_WIDTH,
         height: CHART_HEIGHT,
         layout: {
-          background: { type: ColorType.Solid, color: "#131722" },
+          background: { type: ColorType.Solid, color: "#0f1218" },
           textColor: "#e2e8f0",
           fontSize: 22,
         },
         grid: {
-          vertLines: { color: "rgba(42, 46, 57, 0.55)" },
-          horzLines: { color: "rgba(42, 46, 57, 0.55)" },
+          vertLines: { color: "rgba(255, 255, 255, 0.045)" },
+          horzLines: { color: "rgba(255, 255, 255, 0.045)" },
         },
         crosshair: { mode: CrosshairMode.Normal },
         rightPriceScale: {
@@ -193,6 +193,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
       demLow: toY(smc.demand_low),
       watchHigh: toY(smc.watch_high),
       watchLow: toY(smc.watch_low),
+      eq: toY(smc.equilibrium),
       entry: toY(smc.trade_setup?.entry),
       sl: toY(smc.trade_setup?.sl),
       tp: toY(smc.trade_setup?.tp),
@@ -366,9 +367,17 @@ export const TradingViewReel: React.FC<ReelProps> = ({
             position: "relative",
           }}
         >
-          <span style={{ color: "#e2e8f0" }}>
-            🟡 XAUUSD • {is5mActive ? "5m" : "15m"} • {smc.bias_label}
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ color: "#f8fafc" }}>
+              Gold Spot / U.S. Dollar ? {is5mActive ? "5m" : "15m"} ? FR6FX
+            </span>
+            <span style={{ backgroundColor: "#1e1b24", border: "1px solid #f23645", color: "#fda4af", padding: "2px 8px", borderRadius: 5, fontSize: 15 }}>
+              SELL {(Number(smc.live_price) + tickPulse).toFixed(2)}
+            </span>
+            <span style={{ backgroundColor: "#172033", border: "1px solid #2962ff", color: "#93c5fd", padding: "2px 8px", borderRadius: 5, fontSize: 15 }}>
+              BUY {(Number(smc.live_price) + tickPulse + 0.14).toFixed(2)}
+            </span>
+          </div>
           {lastCandle && (
             <span
               style={{
@@ -463,58 +472,66 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               </g>
             )}
 
+            {/* LuxAlgo Premium / Strong High Band */}
             {stage >= 2 &&
               zoneCoords.supHigh != null &&
               zoneCoords.supLow != null && (
                 <g>
                   <rect
-                    x={0}
+                    x={210}
                     y={Math.min(zoneCoords.supHigh, zoneCoords.supLow)}
-                    width={PLOT_WIDTH * wipeProgress}
-                    height={Math.max(
-                      Math.abs(zoneCoords.supLow - zoneCoords.supHigh),
-                      28,
-                    )}
-                    fill="url(#supGrad)"
-                    stroke="#f23645"
-                    strokeWidth={2.5}
+                    width={(PLOT_WIDTH - 210) * wipeProgress}
+                    height={Math.max(Math.abs(zoneCoords.supLow - zoneCoords.supHigh), 30)}
+                    fill="rgba(242, 54, 69, 0.24)"
+                    stroke="rgba(242, 54, 69, 0.55)"
+                    strokeWidth={1.5}
                   />
-                  <text
-                    x={16}
-                    y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 8}
-                    fill="#fca5a5"
-                    fontSize={19}
-                    fontWeight="bold"
-                  >
-                    SUPPLY / BSL (${smc.supply_low}–${smc.supply_high})
+                  <text x={540} y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 7} textAnchor="middle" fill="#f87171" fontSize={16} fontWeight="bold">
+                    Premium
+                  </text>
+                  <text x={PLOT_WIDTH - 12} y={Math.min(zoneCoords.supHigh, zoneCoords.supLow) - 7} textAnchor="end" fill="#fca5a5" fontSize={16} fontWeight="bold">
+                    Strong High (${smc.supply_high})
                   </text>
                 </g>
               )}
 
+            {/* LuxAlgo 50% Equilibrium Band */}
+            {stage >= 2 && zoneCoords.eq != null && (
+              <g>
+                <rect
+                  x={210}
+                  y={zoneCoords.eq - 12}
+                  width={(PLOT_WIDTH - 210) * wipeProgress}
+                  height={24}
+                  fill="rgba(148, 163, 184, 0.16)"
+                  stroke="rgba(148, 163, 184, 0.35)"
+                  strokeWidth={1}
+                />
+                <text x={PLOT_WIDTH - 12} y={zoneCoords.eq + 5} textAnchor="end" fill="#94a3b8" fontSize={16} fontWeight="bold">
+                  Equilibrium (${smc.equilibrium})
+                </text>
+              </g>
+            )}
+
+            {/* LuxAlgo Discount / Weak Low Band */}
             {stage >= 3 &&
               zoneCoords.demHigh != null &&
               zoneCoords.demLow != null && (
                 <g>
                   <rect
-                    x={0}
+                    x={210}
                     y={Math.min(zoneCoords.demHigh, zoneCoords.demLow)}
-                    width={PLOT_WIDTH * wipeProgress}
-                    height={Math.max(
-                      Math.abs(zoneCoords.demLow - zoneCoords.demHigh),
-                      28,
-                    )}
-                    fill="url(#demGrad)"
-                    stroke="#089981"
-                    strokeWidth={2.5}
+                    width={(PLOT_WIDTH - 210) * wipeProgress}
+                    height={Math.max(Math.abs(zoneCoords.demLow - zoneCoords.demHigh), 30)}
+                    fill="rgba(8, 153, 129, 0.24)"
+                    stroke="rgba(8, 153, 129, 0.55)"
+                    strokeWidth={1.5}
                   />
-                  <text
-                    x={16}
-                    y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 24}
-                    fill="#6ee7b7"
-                    fontSize={19}
-                    fontWeight="bold"
-                  >
-                    DEMAND / SSL (${smc.demand_low}–${smc.demand_high})
+                  <text x={540} y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 20} textAnchor="middle" fill="#34d399" fontSize={16} fontWeight="bold">
+                    Discount
+                  </text>
+                  <text x={PLOT_WIDTH - 12} y={Math.max(zoneCoords.demHigh, zoneCoords.demLow) + 20} textAnchor="end" fill="#6ee7b7" fontSize={16} fontWeight="bold">
+                    Weak Low (${smc.demand_low})
                   </text>
                 </g>
               )}
@@ -626,7 +643,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
                   fontSize={17}
                   fontWeight="900"
                 >
-                  $$$ STOP HUNT
+                  LIQUIDITY SWEEP
                 </text>
               </g>
             )}
@@ -669,6 +686,10 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               strokeDasharray="4 4"
             />
           </svg>
+        </div>
+
+        <div style={{ position: "absolute", bottom: 34, left: 18, color: "rgba(226, 232, 240, 0.65)", fontSize: 18, fontWeight: 800, zIndex: 11, pointerEvents: "none" }}>
+          TradingView ? LuxAlgo SMC
         </div>
 
         {/* Human-Edit DXY Correlation Cutaway Pill */}
