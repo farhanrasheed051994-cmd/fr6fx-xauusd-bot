@@ -1,27 +1,27 @@
 {
-  "run_key": "Asian Session|False||DXY DIVERGENCE CRUSHES GOLD BUYERS",
-  "published_utc": "2026-12-07 22:21:46",
+  "run_key": "Asian Session|False||ASIAN LOW LIQUIDITY PURGE",
+  "published_utc": "2026-12-07 23:23:33",
   "session": "Asian Session",
   "is_weekend": false,
-  "hook_title": "DXY DIVERGENCE CRUSHES GOLD BUYERS",
-  "yt_title": "XAUUSD Analysis Today: Gold Rejection at $3770! #Shorts",
+  "hook_title": "ASIAN LOW LIQUIDITY PURGE",
+  "yt_title": "XAUUSD Asian Session Setup: Watch $3792.16 Liquidity! #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "w0Z04WJa6wk",
-      "url": "https://youtube.com/shorts/w0Z04WJa6wk"
+      "video_id": "ZpMCfXgAFRQ",
+      "url": "https://youtube.com/shorts/ZpMCfXgAFRQ"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18006648410804412"
+      "media_id": "17910104646604213"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1786714819099790",
+      "video_id": "3234217000114912",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139398055400356"
+        "post_id": "122139400947400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 115
+          "message_id": 117
         },
         "video": {
           "status": "OK",
-          "message_id": 116
+          "message_id": 118
         }
       }
     }

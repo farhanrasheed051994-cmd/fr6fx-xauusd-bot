@@ -1,20 +1,20 @@
 {
-  "institutional_bias": "BEARISH",
-  "confidence_score": 72,
-  "top_catalyst": "Pre-Fed positioning and caution ahead of US CPI keep spot gold capped below thirty-eight hundred.",
+  "institutional_bias": "BULLISH",
+  "confidence_score": 92,
+  "top_catalyst": "Weakening US Dollar and pre-Fed positioning are fueling institutional accumulation following a complete Asian low liquidity sweep.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold remains structurally bearish on higher timeframes following a clear lower high rejection at thirty-seven ninety-seven and an M15 structural break below thirty-seven sixty-six. Although Asian sell-side liquidity at thirty-seven fifty-two was swept to trigger an internal retracement, price is now expanding back into premium supply. The unmitigated fair value gap aligned with supply between thirty-seven seventy and thirty-seven seventy-eight offers favorable risk-reward for institutional sellers. Until thirty-seven eighty-four is breached, directional flow favors targeting the unprotected sell-side liquidity pool.",
-  "execution_plan": "Allow corrective retest of Supply OB ($3770.32 - $3778.88), then await an M5 change of character and candle close below $3754.82 to trigger SHORT entry at $3774.60, targeting $3751.18 with strict invalidation above $3783.97.",
+  "market_narrative": "Institutional players swept retail sell-side liquidity below the Asian session low of $3752.90 before decisively reclaiming market structure with bullish shifts on the H1 and M15 timeframes. With the US Dollar Index retreating zero point four eight percent, smart money order flow is actively accumulating inside discounted demand. The confluence of lower-timeframe structure shifts and persistent dollar weakness creates high probability continuation toward overhead supply.",
+  "execution_plan": "Monitor price retracement into the Demand OB at $3757.47-$3766.85, entering long with 5M structure confirmation targeting Supply OB at $3795.50, invalidating strictly below $3753.54.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLDBRAIN INSTITUTIONAL SETUP: XAUUSD SHORT</b>\n\n<b>Bias:</b> BEARISH (Tech Score: 35/100)\n<b>Watch Zone:</b> $3770.32 - $3778.88\n<b>Planned Entry:</b> $3774.60\n<b>Confirmation Trigger:</b> 5M close below $3754.82\n<b>Stop Loss:</b> $3783.97\n<b>Take Profit:</b> $3751.18 (1:2.5 R:R)\n<b>Status:</b> PENDING CONFIRMATION",
-  "hook_headline": "RETAIL LIQUIDITY TRAP TRIGGERED",
-  "voiceover_script": "Gold surrendered key highs near thirty-eight hundred as institutional players stepped in before upcoming rate decisions. While price swept Asian lows, the broader trend remains firmly bearish. We are monitoring a pullback into premium supply between 3770 and 3778. Five-minute execution remains pending until we see a decisive break below 3755. If price rejects this supply zone and confirms the shift, look for sellers to target 3751. But if price breaks above 3784, this setup invalidates, bringing us right back to the start.",
-  "telegram_caption": "\u2022 <b>Bias:</b> Bearish | Hourly Lower High confirmed at $3797.94\n\u2022 <b>Watch Zone:</b> Institutional Supply OB between $3770.32 - $3778.88\n\u2022 <b>Execution:</b> Short at $3774.60 upon M5 close below $3754.82 (SL: $3783.97)\n\u2022 <b>Target:</b> Asian Low expansion objective at $3751.18 (1:2.5 R:R)",
+  "private_alert_html": "\ud83d\udea8 <b>INSTITUTIONAL XAUUSD SETUP</b><br/><b>Bias:</b> BULLISH (Score: 100/100)<br/><b>Trigger:</b> Asian Low Swept ($3752.90) & M5 Confirmed<br/><b>Execution Zone:</b> $3757.47 \u2013 $3766.85<br/><b>Target:</b> $3795.50 | <b>Invalidation:</b> $3753.54 (1:3.9 R:R)",
+  "hook_headline": "ASIAN LOW LIQUIDITY PURGE",
+  "voiceover_script": "Smart money just executed a clean liquidity sweep below the Asian lows, trapping aggressive sellers before reclaiming key institutional structure. With the dollar index sliding lower and five minute execution confirmed, buyers are firmly stepping into the demand zone around 3762. Our upside target is locked at 3795, while our stop sits safely below 3754. If price respects this demand block on a retest, this setup has the momentum to break higher, but will you catch the continuation?",
+  "telegram_caption": "\u2022 Bias: Institutional Bullish (Score: 100/100) after sweeping Asian Low ($3752.90)\n\u2022 Watch Zone: Demand OB at $3757.47 \u2013 $3766.85 (50% EQ: $3779.27)\n\u2022 Setup: Long entry around $3762.16 | Stop Loss: $3753.54 | Take Profit: $3795.50 (1:3.9 R:R)\n\u2022 Macro Context: DXY softens to 104.66 (-0.48%) with a clear news window ahead",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "ASIA SUPPLY TAP"
+    "callout_label": "ASIA LOW PURGE"
   },
   "model_used": "gemini-3.8-flash (key#1)"
 }
