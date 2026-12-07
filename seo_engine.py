@@ -1,8 +1,8 @@
-import os
-import sys
 import json
+import os
 import random
-from datetime import datetime, timezone
+import sys
+from datetime import UTC, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import load_env
@@ -16,13 +16,15 @@ def load_optional_json(path, default):
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
     except Exception as e:
-        print(f"⚠️ Optional SEO data could not be loaded from {path}: {type(e).__name__}")
+        print(
+            f"⚠️ Optional SEO data could not be loaded from {path}: {type(e).__name__}"
+        )
     return default
 
 
 def build_seo_package(smc, session_name, ai_data):
     """Generates algorithm-friendly, high-CTR SEO titles, descriptions, tags, and captions."""
-    today_dt = datetime.now(timezone.utc)
+    today_dt = datetime.now(UTC)
     date_short = today_dt.strftime("%d %b %Y")
     month_year = today_dt.strftime("%B %Y")
     day_name = today_dt.strftime("%A")
@@ -44,7 +46,8 @@ def build_seo_package(smc, session_name, ai_data):
     wz_high = int(round(float(smc["watch_high"])))
 
     bias_word = (
-        "Bullish" if "BULLISH" in smc["bias_label"]
+        "Bullish"
+        if "BULLISH" in smc["bias_label"]
         else ("Bearish" if "BEARISH" in smc["bias_label"] else "Key")
     )
     session_clean = session_name.title()
@@ -62,10 +65,14 @@ def build_seo_package(smc, session_name, ai_data):
         f"XAUUSD {session_clean} Setup: {bias_word} Gold Levels ({dem_int}-{sup_int}) #Shorts",
     ]
     if trending_kw and len(trending_kw) <= 32:
-        yt_title_options.insert(0, f"{trending_kw} ({date_short}) | {hook_title} #Shorts")
+        yt_title_options.insert(
+            0, f"{trending_kw} ({date_short}) | {hook_title} #Shorts"
+        )
 
     yt_title = random.choice(yt_title_options)[:92]
-    catalyst_block = f"📰 Macro Catalyst: {macro_headline}\n\n" if macro_headline else ""
+    catalyst_block = (
+        f"📰 Macro Catalyst: {macro_headline}\n\n" if macro_headline else ""
+    )
 
     yt_description = (
         f"XAUUSD {session_clean} technical analysis and Gold price levels for {day_name}, {date_short}. "
@@ -114,18 +121,34 @@ def build_seo_package(smc, session_name, ai_data):
 
     # 2. INSTAGRAM REELS SEO
     ig_hashtag_pool = [
-        "#XAUUSD", "#GoldTrading", "#SmartMoneyConcepts", "#PriceAction",
-        "#XAUUSDAnalysis", "#OrderBlocks", "#LiquiditySweep", "#ForexEducation",
-        "#TechnicalAnalysis", "#DayTradingGold", "#SMCTrader", "#FR6FX",
+        "#XAUUSD",
+        "#GoldTrading",
+        "#SmartMoneyConcepts",
+        "#PriceAction",
+        "#XAUUSDAnalysis",
+        "#OrderBlocks",
+        "#LiquiditySweep",
+        "#ForexEducation",
+        "#TechnicalAnalysis",
+        "#DayTradingGold",
+        "#SMCTrader",
+        "#FR6FX",
     ]
     sn = session_name.upper()
-session_tag = ("#LondonSession" if "LONDON" in sn else
-               "#NewYorkSession" if "NEW YORK" in sn else
-               "#USSession" if ("US SESSION" in sn or "CLOSE" in sn) else
-               "#AsianSession" if "ASIAN" in sn else "#Gold")
-        )
+    session_tag = (
+        "#LondonSession"
+        if "LONDON" in sn
+        else "#NewYorkSession"
+        if "NEW YORK" in sn
+        else "#USSession"
+        if ("US SESSION" in sn or "CLOSE" in sn)
+        else "#AsianSession"
+        if "ASIAN" in sn
+        else "#Gold"
     )
-    ig_tags = " ".join(["#XAUUSD", "#GoldTrading", session_tag] + random.sample(ig_hashtag_pool, 6))
+    ig_tags = " ".join(
+        ["#XAUUSD", "#GoldTrading", session_tag] + random.sample(ig_hashtag_pool, 6)
+    )
     ig_catalyst = f"📰 Catalyst: {macro_headline}\n" if macro_headline else ""
 
     ig_caption = (
