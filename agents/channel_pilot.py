@@ -110,28 +110,55 @@ def post_channel_update(
 
     if is_weekend:
         caption = (
-            f"📚 <b>FR6FX {session.upper()}</b>\n\n"
-            f"{analysis_data.get('telegram_caption', '')}\n"
-            f"{yt_line}\n\n"
-            f"📌 <i>Prepare your charts before Monday's Asian session open.</i>"
+            f"?? <b>FR6FX {session.upper()}</b>
+
+"
+            f"{analysis_data.get('telegram_caption', '')}
+"
+            f"{yt_line}"
         )
     else:
+        setup = smc.get("trade_setup", {})
         bias_txt = html.escape(
             str(brain.get("institutional_bias", smc.get("bias_label", "")))
         )
         catalyst_txt = html.escape(
             str(brain.get("top_catalyst", "Technical liquidity rotation"))
         )
+        h1_txt = html.escape(str(smc.get("h1_structure", "")))
+        m15_txt = html.escape(str(smc.get("structure_tag", "")))
+        m5_txt = html.escape(str(smc.get("m5_status", "PENDING")))
+        sweep_txt = html.escape(str(smc.get("pa_signal", "")))
+        dxy_txt = html.escape(str(smc.get("dxy_bias", "")))
+
         caption = (
-            f"🟡 <b>FR6FX {session.upper()} — XAUUSD DESK</b>\n\n"
-            f"💰 <b>Spot Gold:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)\n"
-            f"🧭 <b>Institutional Bias:</b> {bias_txt}\n"
-            f"📰 <b>Macro Catalyst:</b> {catalyst_txt}\n\n"
-            f"{analysis_data.get('telegram_caption', '')}\n"
+            f"?? <b>FR6FX {session.upper()} ? INSTITUTIONAL XAUUSD DESK</b>
+
+"
+            f"?? <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)  |  ?? <b>DXY:</b> <code>{dxy_txt}</code>
+"
+            f"?? <b>Bias:</b> <b>{bias_txt}</b> ({smc.get('bias_score')}/100)
+"
+            f"?? <b>MTF Structure:</b> H1 {h1_txt} ? M15 {m15_txt}
+"
+            f"? <b>5M Trigger:</b> <code>{m5_txt}</code>
+"
+            f"?? <b>Liquidity Read:</b> {sweep_txt}
+
+"
+            f"?? <b>Execution Plan ({setup.get('direction', 'WAIT')}):</b>
+"
+            f"? <b>Watch Zone:</b> <code>${smc.get('watch_low')} - ${smc.get('watch_high')}</code>
+"
+            f"? <b>Entry:</b> <code>${setup.get('entry')}</code>  |  <b>SL:</b> <code>${setup.get('sl')}</code>  |  <b>TP:</b> <code>${setup.get('tp')}</code> (<b>1:{setup.get('rr')} R:R</b>)
+"
+            f"? <b>Asia Range:</b> <code>${smc.get('asia_low')} - ${smc.get('asia_high')}</code>  |  <b>PDH/PDL:</b> <code>${smc.get('pdh')} / ${smc.get('pdl')}</code>
+
+"
+            f"?? <b>Macro Catalyst:</b> {catalyst_txt}"
             f"{news_line}"
             f"{yt_line}"
         )
-
     previous_actions = (
         previous_results.get("actions", {})
         if isinstance(previous_results, dict)
