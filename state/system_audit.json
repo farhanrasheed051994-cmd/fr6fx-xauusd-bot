@@ -1,121 +1,127 @@
 {
   "health_score": 92,
   "overall_status": "HEALTHY",
-  "executive_summary": "The FR6FX Multi-Agent Automation Project demonstrates an exceptionally robust, production-grade architecture combining automated MT5 telemetry collection, Supabase pgvector RAG, Gemini/Groq LLM pipelines, Remotion headless rendering, and multi-platform publishing. Minor error handling enhancements in Telegram API formatting and Instagram temporary token resilience have been successfully isolated. All core automated workflows across Weekday Runs, 30-min Monitors, Saturday Prep, and Weekend Publishing are operating smoothly.",
+  "executive_summary": "The FR6FX Multi-Agent Automation pipeline is robustly architected, featuring autonomous MT5 data synchronization, resilient multi-model LLM failovers with Gemini and Groq, professional 60fps Remotion video rendering, and multi-platform publishing across YouTube Shorts, Instagram Reels, Facebook Reels, and Telegram. Recent runs demonstrate clean asynchronous execution, successful fallback handling, and robust Telegram alerting on failures.",
   "detected_bugs": [
     {
       "severity": "LOW",
-      "file": "agents/channel_pilot.py",
-      "issue": "Telegram HTML entity parsing can intermittently fail on unescaped ampersands or symbols inside dynamic financial captions when sending polls or photos.",
-      "fix": "Ensure all dynamic parameters passed to _sanitize_telegram_html() in channel_pilot.py are explicitly passed through html.escape() prior to caption assembly."
+      "file": "agents/gold_brain.py",
+      "issue": "Inconsistent fallback initialization for analysis dictionary keys when offline fallback triggers, causing potential downstream KeyErrors if optional fields are missing.",
+      "fix": "Ensure all required dictionary keys (such as 'institutional_bias', 'confidence_score', 'top_catalyst', 'news_risk_warning', 'market_narrative', 'execution_plan', 'alert_worthy', and 'private_alert_html') are explicitly initialized with default values prior to json serialization."
+    },
+    {
+      "severity": "LOW",
+      "file": "publish_all.py",
+      "issue": "Temporary GitHub release asset download URL fetching can occasionally time out if release asset propagation is delayed by GitHub's CDN.",
+      "fix": "Increase retry count or implement a fallback polling delay before failing the Meta upload step."
     }
   ],
   "future_enhancements": [
     {
-      "title": "Automated Token Expiration Sentinel",
+      "title": "Automated Token Expiration Watchdog",
       "impact": "High",
       "file": "agents/system_auditor.py",
-      "description": "Implement a proactive API token validation check in system_auditor.py that tests YouTube refresh tokens and Meta page tokens before pipeline execution to prevent mid-run OAuth expiration errors."
+      "description": "Implement a proactive verification check for YouTube OAuth refresh tokens and Meta Page Access Tokens at the start of each pipeline run to prevent 'invalid_grant' API errors before publishing attempts."
     },
     {
-      "title": "Remotion Headless Rendering Fallback",
+      "title": "Enhanced Supabase Vector Caching",
       "impact": "Medium",
-      "file": "video_editor.py",
-      "description": "Add an automatic Matplotlib/MoviePy fallback renderer in video_editor.py if Remotion Node dependencies encounter a headless Chrome sandbox failure on GitHub Actions runners."
+      "file": "agents/gold_brain.py",
+      "description": "Cache frequently queried institutional rules locally in memory for 1 hour to reduce Supabase RPC latency and optimize API quota usage during high-frequency 30-min background monitoring runs."
     }
   ],
   "model_used": "gemini-flash-lite-latest (key#1)",
-  "audited_utc": "2026-12-07 01:42:56",
+  "audited_utc": "2026-12-07 15:07:13",
   "recent_gh_runs": [
     {
-      "id": 47730409991,
+      "id": 47849634754,
       "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
-      "event": "workflow_dispatch",
+      "event": "push",
       "status": "in_progress",
       "conclusion": null,
-      "created_at": "2026-12-07T01:39:14Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47730409991"
+      "created_at": "2026-12-07T15:05:05Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47849634754"
     },
     {
-      "id": 47729007762,
+      "id": 47849634318,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-07T01:26:03Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47729007762"
+      "created_at": "2026-12-07T15:05:05Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47849634318"
     },
     {
-      "id": 47725843903,
+      "id": 47847180384,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-07T00:57:47Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47725843903"
+      "created_at": "2026-12-07T14:52:56Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47847180384"
     },
     {
-      "id": 47723453929,
+      "id": 47846256041,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-07T00:35:53Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47723453929"
+      "created_at": "2026-12-07T14:48:17Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47846256041"
     },
     {
-      "id": 47709681899,
+      "id": 47845034429,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-06T22:22:18Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47709681899"
+      "created_at": "2026-12-07T14:42:11Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47845034429"
     },
     {
-      "id": 47700398383,
+      "id": 47842022384,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-06T20:53:11Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47700398383"
+      "created_at": "2026-12-07T14:27:03Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47842022384"
     },
     {
-      "id": 47658535000,
-      "name": "Push on main",
-      "event": "dynamic",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-06T14:03:14Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47658535000"
-    },
-    {
-      "id": 47629939312,
-      "name": "Push on main",
-      "event": "dynamic",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-06T08:50:21Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47629939312"
-    },
-    {
-      "id": 47629438392,
+      "id": 47826971348,
       "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
       "event": "schedule",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-06T08:44:33Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47629438392"
+      "created_at": "2026-12-07T13:06:39Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47826971348"
     },
     {
-      "id": 47528509616,
+      "id": 47823427437,
       "name": "Push on main",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-05T14:05:08Z",
-      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47528509616"
+      "created_at": "2026-12-07T12:45:51Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47823427437"
+    },
+    {
+      "id": 47822450455,
+      "name": "FR6FX Multi-Agent XAUUSD & Reels Automation",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T12:40:14Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47822450455"
+    },
+    {
+      "id": 47822449246,
+      "name": "Push on main",
+      "event": "dynamic",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T12:40:13Z",
+      "html_url": "https://github.com/farhanrasheed051994-cmd/fr6fx-xauusd-bot/actions/runs/47822449246"
     }
   ]
 }
