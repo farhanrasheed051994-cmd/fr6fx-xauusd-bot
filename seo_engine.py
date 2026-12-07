@@ -118,11 +118,11 @@ def build_seo_package(smc, session_name, ai_data):
         "#XAUUSDAnalysis", "#OrderBlocks", "#LiquiditySweep", "#ForexEducation",
         "#TechnicalAnalysis", "#DayTradingGold", "#SMCTrader", "#FR6FX",
     ]
-    session_tag = (
-        "#LondonSession" if "LONDON" in session_name
-        else (
-            "#NewYorkSession" if "NEW YORK" in session_name
-            else ("#USSession" if "US SESSION" in session_name or "CLOSE" in session_name else "#AsianSession")
+    sn = session_name.upper()
+session_tag = ("#LondonSession" if "LONDON" in sn else
+               "#NewYorkSession" if "NEW YORK" in sn else
+               "#USSession" if ("US SESSION" in sn or "CLOSE" in sn) else
+               "#AsianSession" if "ASIAN" in sn else "#Gold")
         )
     )
     ig_tags = " ".join(["#XAUUSD", "#GoldTrading", session_tag] + random.sample(ig_hashtag_pool, 6))

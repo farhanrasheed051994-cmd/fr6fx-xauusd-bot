@@ -89,7 +89,7 @@ def fetch_recent_gh_runs(limit=10):
     if not repo:
         print("GitHub repo could not be resolved; skipping Actions API.")
         return []
-    url = f"{GH_API_BASE}/{repo}/actions/runs?per_page={limit}"
+    url = f"{GH_API_BASE}/repos/{repo}/actions/runs?per_page={limit}"
     headers = {"Accept": "application/vnd.github+json"}
     if gh_token:
         headers["Authorization"] = f"Bearer {gh_token}"
@@ -144,7 +144,7 @@ def trigger_github_workflow(mode="auto"):
     if not ref or ref == "HEAD":
         ref = "main"
 
-    url = f"{GH_API_BASE}/{repo}/actions/workflows/{wf_name}/dispatches"
+    url = f"{GH_API_BASE}/repos/{repo}/actions/workflows/{wf_name}/dispatches"
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {gh_token}",
