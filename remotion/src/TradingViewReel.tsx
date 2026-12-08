@@ -82,7 +82,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
   const stage = t >= t6 ? 6 : t >= t5 ? 5 : t >= t4 ? 4 : t >= t3 ? 3 : t >= t2 ? 2 : 1;
   const is5mActive = stage >= 5 && candles5m.length > 0;
 
-  const accentColor = chartFocus?.accent || "#f97316";
+  const accentColor = session.toLowerCase().includes("london") ? "#f59e0b" : session.toLowerCase().includes("new york") ? "#38bdf8" : (chartFocus?.accent || "#f97316");
   const viewMode = chartFocus?.view_mode || "default";
   const tickPulse = Math.sin(frame * 0.24) * 0.28;
   useEffect(() => {
@@ -240,7 +240,8 @@ export const TradingViewReel: React.FC<ReelProps> = ({
     config: { damping: 16, stiffness: 115 },
   });
 
-  const baseDrift = interpolate(t, [0, Math.max(durationSec, 10)], [1.0, 1.05], {
+  const introZoom = interpolate(t, [0, 1.5], [0.26, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const baseDrift = introZoom + interpolate(t, [1.5, Math.max(durationSec, 10)], [1.0, 1.05], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -287,7 +288,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         fontFamily: "sans-serif",
       }}
     >
-      <Audio src={staticFile("voiceover.mp3")} loop={false} endAt={Math.max(1, Math.floor((durationSec - 0.1) * fps))} />
+      <Audio src={staticFile("voiceover.mp3")} loop={false} endAt={Math.max(1, Math.floor((durationSec - 0.28) * fps))} />
 
       {/* Top Session Pill */}
       <div
