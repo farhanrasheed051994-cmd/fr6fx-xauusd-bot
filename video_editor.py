@@ -240,7 +240,7 @@ def render_static_candlestick_png(smc, out_png):
     img = Image.new("RGB", (w, h), (15, 18, 24))
     draw = ImageDraw.Draw(img, "RGBA")
     f_lbl = load_font(FONT_BOLD, 16)
-    f_tag = load_font(FONT_BOLD, 15)
+    f_tag = load_font(FONT_BOLD, 20)
 
     if not bars:
         img.save(out_png)
@@ -324,7 +324,7 @@ def render_static_candlestick_png(smc, out_png):
     draw.rounded_rectangle((right_x + 4, bid_y + 1, w - 4, bid_y + 23), radius=4, fill=(41, 98, 255, 255))
     draw.text((right_x + 10, bid_y + 4), f"{bid_p:.2f}", fill=(255, 255, 255, 255), font=f_tag)
 
-    draw.text((28, h - 32), "TradingView ? LuxAlgo SMC", fill=(148, 163, 184, 190), font=f_lbl)
+    draw.text((28, h - 32), "TradingView • LuxAlgo SMC", fill=(148, 163, 184, 190), font=f_lbl)
     img.save(out_png)
 
 

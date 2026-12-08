@@ -129,17 +129,17 @@ def post_channel_update(
         dxy_txt = html.escape(str(smc.get("dxy_bias", "")))
 
         caption = (
-            f"?? <b>FR6FX {session.upper()} - INSTITUTIONAL XAUUSD DESK</b>\n\n"
-            f"?? <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)  |  ?? <b>DXY:</b> <code>{dxy_txt}</code>\n"
-            f"?? <b>Bias:</b> <b>{bias_txt}</b> ({smc.get('bias_score')}/100)\n"
-            f"?? <b>MTF Structure:</b> H1 {h1_txt} | M15 {m15_txt}\n"
-            f"? <b>5M Trigger:</b> <code>{m5_txt}</code>\n"
-            f"?? <b>Liquidity Read:</b> {sweep_txt}\n\n"
-            f"?? <b>Execution Plan ({setup.get('direction', 'WAIT')}):</b>\n"
-            f"? <b>Watch Zone:</b> <code>${smc.get('watch_low')} - ${smc.get('watch_high')}</code>\n"
-            f"? <b>Entry:</b> <code>${setup.get('entry')}</code>  |  <b>SL:</b> <code>${setup.get('sl')}</code>  |  <b>TP:</b> <code>${setup.get('tp')}</code> (<b>1:{setup.get('rr')} R:R</b>)\n"
-            f"? <b>Asia Range:</b> <code>${smc.get('asia_low')} - ${smc.get('asia_high')}</code>  |  <b>PDH/PDL:</b> <code>${smc.get('pdh')} / ${smc.get('pdl')}</code>\n\n"
-            f"?? <b>Macro Catalyst:</b> {catalyst_txt}"
+            f"🟡 <b>FR6FX {session.upper()} - INSTITUTIONAL XAUUSD DESK</b>\n\n"
+            f"💰 <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)  |  💵 <b>DXY:</b> <code>{dxy_txt}</code>\n"
+            f"🧭 <b>Bias:</b> <b>{bias_txt}</b> ({smc.get('bias_score')}/100)\n"
+            f"📊 <b>MTF Structure:</b> H1 {h1_txt} | M15 {m15_txt}\n"
+            f"⚡ <b>5M Trigger:</b> <code>{m5_txt}</code>\n"
+            f"🎯 <b>Liquidity Read:</b> {sweep_txt}\n\n"
+            f"📐 <b>Execution Plan ({setup.get('direction', 'WAIT')}):</b>\n"
+            f"• <b>Watch Zone:</b> <code>${smc.get('watch_low')} - ${smc.get('watch_high')}</code>\n"
+            f"• <b>Entry:</b> <code>${setup.get('entry')}</code>  |  <b>SL:</b> <code>${setup.get('sl')}</code>  |  <b>TP:</b> <code>${setup.get('tp')}</code> (<b>1:{setup.get('rr')} R:R</b>)\n"
+            f"• <b>Asia Range:</b> <code>${smc.get('asia_low')} - ${smc.get('asia_high')}</code>  |  <b>PDH/PDL:</b> <code>${smc.get('pdh')} / ${smc.get('pdl')}</code>\n\n"
+            f"📰 <b>Macro Catalyst:</b> {catalyst_txt}"
             f"{news_line}"
             f"{yt_line}"
         )
