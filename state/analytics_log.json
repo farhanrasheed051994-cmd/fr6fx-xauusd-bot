@@ -1363,5 +1363,46 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False||STOP FOMO BUYING GOLD NOW",
+    "published_utc": "2026-12-08 12:57:42",
+    "session": "New York Session",
+    "is_weekend": false,
+    "hook_title": "STOP FOMO BUYING GOLD NOW",
+    "yt_title": "XAUUSD Analysis Today: NY Gold Price Prediction at $3770! #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "6xNHB_FauNQ",
+        "url": "https://youtube.com/shorts/6xNHB_FauNQ"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18140894932659686"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1147299131429805",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139524751400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 121
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 122
+          }
+        }
+      }
+    }
   }
 ]

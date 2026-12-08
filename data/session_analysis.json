@@ -1,20 +1,20 @@
 {
-  "institutional_bias": "BULLISH",
-  "confidence_score": 70,
-  "top_catalyst": "Gold remains subdued during the London session as markets await the upcoming Federal Reserve decision.",
+  "institutional_bias": "BEARISH",
+  "confidence_score": 82,
+  "top_catalyst": "A firmer US Dollar ahead of Fed policy calls is weighing on spot Gold, accelerating moves into sell-side discount liquidity.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Gold is currently magnetizing toward the equal lows sell-side liquidity pool around thirty seven seventy dollars while respecting the broader hourly bullish trend. The dollar index is trading lower by nearly zero point three percent, offering underlying support to precious metals. Smart money institutions appear to be targeting retail trapped longs below the Asia range before any impulsive push higher. Watch for a liquidity sweep into the demand order block zone before seeking confirmation for long positions.",
-  "execution_plan": "Wait for price to tap the demand watch zone between thirty seven sixty nine point zero six and thirty seven seventy six point zero nine, followed by a five minute close above thirty seven ninety point two three for confirmation. Invalidation is strictly set below thirty seven sixty four point four five.",
+  "market_narrative": "Spot Gold remains under systemic institutional selling pressure following a bearish M15 break of structure below $3775.43. With the US Dollar Index pushing higher at 104.876, price is actively magnetizing toward the equal lows pool resting at $3770.66. Institutional order flow reflects premium distribution from the $3781.33\u2013$3787.03 supply zone, leaving unmitigated fair value gaps overhead. Unless buyers reclaim equilibrium, the path of least resistance targets the lower demand block near $3761.51.",
+  "execution_plan": "Short orders confirmed via M5 structure break below $3778.79 and fair value gap mitigation inside the $3781.33\u2013$3787.03 watch zone. Entry: $3784.18, Stop Loss: $3791.06, Take Profit: $3766.98. Invalidation occurs on any 5-minute candle close above $3791.06.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD LONDON ALERT</b><br>Price sweeping sell-side liquidity toward demand zone.<br><b>Watch Zone:</b> $3769.06 - $3776.09<br><b>Setup:</b> Long continuation pending M5 confirmation.",
-  "hook_headline": "HOW SMART MONEY TRAPPED RETAIL",
-  "voiceover_script": "Good morning traders. Gold is currently drifting lower during the London session, magnetizing directly toward major equal lows resting near thirty seven seventy dollars. While the broader hourly trend remains bullish, fifteen minute structure points lower as institutions hunt retail stop losses below the Asia range. D.X.Y. weakness is keeping a floor under prices, but we must wait patiently. Watch the active demand zone closely for a sweep of liquidity, followed by a clear five minute bullish close above thirty seven ninety before considering any long entries. If price breaks below thirty seven sixty four, this setup is completely invalidated. Let us watch the charts and wait for the trap to spring.",
-  "telegram_caption": "\u2022 Bias: Bullish (H1 Trend Intact, M15 Pullback)\n\u2022 Key Levels: Asia High $3793.48 | Asia Low $3761.51\n\u2022 Liquidity: EQL Pool at $3770.66 target\n\u2022 Setup: Long Entry $3772.57 | Stop Loss $3764.45 | Take Profit $3792.87",
+  "private_alert_html": "<b>\ud83d\udea8 INSTITUTIONAL SHORT ALERT: XAUUSD</b>\n\u2022 <b>Bias:</b> Bearish (M5 Confirmed)\n\u2022 <b>Watch Zone:</b> $3781.33 \u2013 $3787.03\n\u2022 <b>Entry:</b> $3784.18 | <b>SL:</b> $3791.06 | <b>TP:</b> $3766.98 (1:2.5 R:R)\n\u2022 <b>Target:</b> Equal Lows at $3770.66 & Demand OB at $3761.51\n\u2022 <b>Invalidation:</b> M5 close above $3791.06",
+  "hook_headline": "SMART MONEY TRAP CONFIRMED",
+  "voiceover_script": "The exact trap that wiped out ninety percent of Gold retail traders this week just handed institutional desks complete control. As the US Dollar grinds higher into the New York session, spot Gold confirmed a clean five minute structural shift below thirty-seven seventy-eight. Institutional sellers are heavily defending premium supply around thirty-seven eighty-four, driving price down toward thirty-seven seventy sell-side liquidity. Our short setup is fully confirmed, targeting thirty-seven sixty-seven unless buyers force an invalidation above thirty-seven ninety-one.",
+  "telegram_caption": "\u26a1 <b>XAUUSD Institutional Order Flow Update</b>\n\u2022 <b>Structure:</b> Bearish M15 BOS confirmed below $3775.43\n\u2022 <b>Target Liquidity:</b> Sell-Side Equal Lows pool at $3770.66\n\u2022 <b>Execution:</b> Short setup active at $3784.18 | SL: $3791.06 | TP: $3766.98\n\u2022 <b>Risk Boundary:</b> Structural invalidation on any break above $3791.06",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "LONDON LIQUIDITY SWEEP"
+    "callout_label": "PREMIUM SUPPLY SELLOFF"
   },
-  "model_used": "gemini-3.5-flash-lite (key#1)"
+  "model_used": "gemini-3.8-flash (key#1)"
 }
