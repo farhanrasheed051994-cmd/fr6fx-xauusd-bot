@@ -1,27 +1,27 @@
 {
-  "run_key": "Asian Session|False||ASIAN LOW LIQUIDITY PURGE",
-  "published_utc": "2026-12-07 23:23:33",
-  "session": "Asian Session",
+  "run_key": "London Session|False||HOW SMART MONEY TRAPPED RETAIL",
+  "published_utc": "2026-12-08 07:46:42",
+  "session": "London Session",
   "is_weekend": false,
-  "hook_title": "ASIAN LOW LIQUIDITY PURGE",
-  "yt_title": "XAUUSD Asian Session Setup: Watch $3792.16 Liquidity! #Shorts",
+  "hook_title": "HOW SMART MONEY TRAPPED RETAIL",
+  "yt_title": "XAUUSD London Setup: $3779.04 Smart Money Levels #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "ZpMCfXgAFRQ",
-      "url": "https://youtube.com/shorts/ZpMCfXgAFRQ"
+      "video_id": "kqI-rF_mIEw",
+      "url": "https://youtube.com/shorts/kqI-rF_mIEw"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "17910104646604213"
+      "media_id": "18124122965054887"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "3234217000114912",
+      "video_id": "2385665472250536",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139400947400356"
+        "post_id": "122139484395400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 117
+          "message_id": 119
         },
         "video": {
           "status": "OK",
-          "message_id": 118
+          "message_id": 120
         }
       }
     }

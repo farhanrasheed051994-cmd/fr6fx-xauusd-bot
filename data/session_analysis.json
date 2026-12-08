@@ -1,20 +1,20 @@
 {
   "institutional_bias": "BULLISH",
-  "confidence_score": 92,
-  "top_catalyst": "Weakening US Dollar and pre-Fed positioning are fueling institutional accumulation following a complete Asian low liquidity sweep.",
+  "confidence_score": 70,
+  "top_catalyst": "Gold remains subdued during the London session as markets await the upcoming Federal Reserve decision.",
   "news_risk_warning": "Clear macro window",
-  "market_narrative": "Institutional players swept retail sell-side liquidity below the Asian session low of $3752.90 before decisively reclaiming market structure with bullish shifts on the H1 and M15 timeframes. With the US Dollar Index retreating zero point four eight percent, smart money order flow is actively accumulating inside discounted demand. The confluence of lower-timeframe structure shifts and persistent dollar weakness creates high probability continuation toward overhead supply.",
-  "execution_plan": "Monitor price retracement into the Demand OB at $3757.47-$3766.85, entering long with 5M structure confirmation targeting Supply OB at $3795.50, invalidating strictly below $3753.54.",
+  "market_narrative": "Gold is currently magnetizing toward the equal lows sell-side liquidity pool around thirty seven seventy dollars while respecting the broader hourly bullish trend. The dollar index is trading lower by nearly zero point three percent, offering underlying support to precious metals. Smart money institutions appear to be targeting retail trapped longs below the Asia range before any impulsive push higher. Watch for a liquidity sweep into the demand order block zone before seeking confirmation for long positions.",
+  "execution_plan": "Wait for price to tap the demand watch zone between thirty seven sixty nine point zero six and thirty seven seventy six point zero nine, followed by a five minute close above thirty seven ninety point two three for confirmation. Invalidation is strictly set below thirty seven sixty four point four five.",
   "alert_worthy": true,
-  "private_alert_html": "\ud83d\udea8 <b>INSTITUTIONAL XAUUSD SETUP</b><br/><b>Bias:</b> BULLISH (Score: 100/100)<br/><b>Trigger:</b> Asian Low Swept ($3752.90) & M5 Confirmed<br/><b>Execution Zone:</b> $3757.47 \u2013 $3766.85<br/><b>Target:</b> $3795.50 | <b>Invalidation:</b> $3753.54 (1:3.9 R:R)",
-  "hook_headline": "ASIAN LOW LIQUIDITY PURGE",
-  "voiceover_script": "Smart money just executed a clean liquidity sweep below the Asian lows, trapping aggressive sellers before reclaiming key institutional structure. With the dollar index sliding lower and five minute execution confirmed, buyers are firmly stepping into the demand zone around 3762. Our upside target is locked at 3795, while our stop sits safely below 3754. If price respects this demand block on a retest, this setup has the momentum to break higher, but will you catch the continuation?",
-  "telegram_caption": "\u2022 Bias: Institutional Bullish (Score: 100/100) after sweeping Asian Low ($3752.90)\n\u2022 Watch Zone: Demand OB at $3757.47 \u2013 $3766.85 (50% EQ: $3779.27)\n\u2022 Setup: Long entry around $3762.16 | Stop Loss: $3753.54 | Take Profit: $3795.50 (1:3.9 R:R)\n\u2022 Macro Context: DXY softens to 104.66 (-0.48%) with a clear news window ahead",
+  "private_alert_html": "<b>\ud83d\udea8 GOLD LONDON ALERT</b><br>Price sweeping sell-side liquidity toward demand zone.<br><b>Watch Zone:</b> $3769.06 - $3776.09<br><b>Setup:</b> Long continuation pending M5 confirmation.",
+  "hook_headline": "HOW SMART MONEY TRAPPED RETAIL",
+  "voiceover_script": "Good morning traders. Gold is currently drifting lower during the London session, magnetizing directly toward major equal lows resting near thirty seven seventy dollars. While the broader hourly trend remains bullish, fifteen minute structure points lower as institutions hunt retail stop losses below the Asia range. D.X.Y. weakness is keeping a floor under prices, but we must wait patiently. Watch the active demand zone closely for a sweep of liquidity, followed by a clear five minute bullish close above thirty seven ninety before considering any long entries. If price breaks below thirty seven sixty four, this setup is completely invalidated. Let us watch the charts and wait for the trap to spring.",
+  "telegram_caption": "\u2022 Bias: Bullish (H1 Trend Intact, M15 Pullback)\n\u2022 Key Levels: Asia High $3793.48 | Asia Low $3761.51\n\u2022 Liquidity: EQL Pool at $3770.66 target\n\u2022 Setup: Long Entry $3772.57 | Stop Loss $3764.45 | Take Profit $3792.87",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "ASIA LOW PURGE"
+    "callout_label": "LONDON LIQUIDITY SWEEP"
   },
-  "model_used": "gemini-3.8-flash (key#1)"
+  "model_used": "gemini-3.5-flash-lite (key#1)"
 }
