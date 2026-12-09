@@ -1404,5 +1404,46 @@
         }
       }
     }
+  },
+  {
+    "run_key": "London Session|False||GOLD $3749.8 BREAKDOWN TRIGGER",
+    "published_utc": "2026-12-09 07:50:37",
+    "session": "London Session",
+    "is_weekend": false,
+    "hook_title": "GOLD $3749.8 BREAKDOWN TRIGGER",
+    "yt_title": "Gold Price Prediction: Watch $3749.8 Breakdown #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "ob0UCuqSb8w",
+        "url": "https://youtube.com/shorts/ob0UCuqSb8w"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18108875120003354"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1670857317751251",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139657261400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 123
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 124
+          }
+        }
+      }
+    }
   }
 ]

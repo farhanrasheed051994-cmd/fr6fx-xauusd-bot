@@ -1,6 +1,11 @@
 {
-  "updated_utc": "2026-12-08 12:50:18",
-  "top_catalyst": "A firmer US Dollar ahead of Fed policy calls is weighing on spot Gold, accelerating moves into sell-side discount liquidity.",
-  "news_risk_warning": "Clear macro window",
-  "calendar_events": []
+  "updated_utc": "2026-12-09 07:44:52",
+  "top_catalyst": "Markets price in an aggressive Federal Reserve policy stance ahead of today's rate decision.",
+  "news_risk_warning": "HIGH IMPACT WARNING: Federal Funds Rate, FOMC Statement, and Press Conference scheduled today.",
+  "calendar_events": [
+    "[High] : Federal Funds Rate (Forecast: 4.25%, Prev: 4.00%)",
+    "[High] : FOMC Economic Projections (Forecast: N/A, Prev: N/A)",
+    "[High] : FOMC Statement (Forecast: N/A, Prev: N/A)",
+    "[High] : FOMC Press Conference (Forecast: N/A, Prev: N/A)"
+  ]
 }

@@ -1,20 +1,20 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 82,
-  "top_catalyst": "A firmer US Dollar ahead of Fed policy calls is weighing on spot Gold, accelerating moves into sell-side discount liquidity.",
-  "news_risk_warning": "Clear macro window",
-  "market_narrative": "Spot Gold remains under systemic institutional selling pressure following a bearish M15 break of structure below $3775.43. With the US Dollar Index pushing higher at 104.876, price is actively magnetizing toward the equal lows pool resting at $3770.66. Institutional order flow reflects premium distribution from the $3781.33\u2013$3787.03 supply zone, leaving unmitigated fair value gaps overhead. Unless buyers reclaim equilibrium, the path of least resistance targets the lower demand block near $3761.51.",
-  "execution_plan": "Short orders confirmed via M5 structure break below $3778.79 and fair value gap mitigation inside the $3781.33\u2013$3787.03 watch zone. Entry: $3784.18, Stop Loss: $3791.06, Take Profit: $3766.98. Invalidation occurs on any 5-minute candle close above $3791.06.",
+  "confidence_score": 85,
+  "top_catalyst": "Markets price in an aggressive Federal Reserve policy stance ahead of today's rate decision.",
+  "news_risk_warning": "HIGH IMPACT WARNING: Federal Funds Rate, FOMC Statement, and Press Conference scheduled today.",
+  "market_narrative": "Smart money engineered an Asian High sweep at $3784.57 to purge buy-side liquidity before aggressively displacing back inside the consolidation range. With the US Dollar Index strengthening to 104.817, higher timeframe order flow remains decidedly bearish. An unmitigated bearish fair value gap between $3770.15 and $3780.14 provides premium pricing for institutions seeking liquidity toward the $3758.17 demand pool ahead of the FOMC statement.",
+  "execution_plan": "Wait for a corrective retest into the Supply Order Block at $3778.54-$3784.57, followed by confirmed M5 bearish displacement with entry at $3781.56, targeting $3758.17 with full invalidation above $3788.82.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 INSTITUTIONAL SHORT ALERT: XAUUSD</b>\n\u2022 <b>Bias:</b> Bearish (M5 Confirmed)\n\u2022 <b>Watch Zone:</b> $3781.33 \u2013 $3787.03\n\u2022 <b>Entry:</b> $3784.18 | <b>SL:</b> $3791.06 | <b>TP:</b> $3766.98 (1:2.5 R:R)\n\u2022 <b>Target:</b> Equal Lows at $3770.66 & Demand OB at $3761.51\n\u2022 <b>Invalidation:</b> M5 close above $3791.06",
-  "hook_headline": "SMART MONEY TRAP CONFIRMED",
-  "voiceover_script": "The exact trap that wiped out ninety percent of Gold retail traders this week just handed institutional desks complete control. As the US Dollar grinds higher into the New York session, spot Gold confirmed a clean five minute structural shift below thirty-seven seventy-eight. Institutional sellers are heavily defending premium supply around thirty-seven eighty-four, driving price down toward thirty-seven seventy sell-side liquidity. Our short setup is fully confirmed, targeting thirty-seven sixty-seven unless buyers force an invalidation above thirty-seven ninety-one.",
-  "telegram_caption": "\u26a1 <b>XAUUSD Institutional Order Flow Update</b>\n\u2022 <b>Structure:</b> Bearish M15 BOS confirmed below $3775.43\n\u2022 <b>Target Liquidity:</b> Sell-Side Equal Lows pool at $3770.66\n\u2022 <b>Execution:</b> Short setup active at $3784.18 | SL: $3791.06 | TP: $3766.98\n\u2022 <b>Risk Boundary:</b> Structural invalidation on any break above $3791.06",
+  "private_alert_html": "\ud83d\udea8 <b>INSTITUTIONAL SMC ALERT | XAUUSD</b>\n\n<b>Bias:</b> BEARISH (Confidence: 85%)\n<b>Trigger:</b> Asian High Liquidity Sweep at $3784.57\n<b>Watch Zone:</b> $3778.54 - $3784.57\n<b>Parameters:</b> Short $3781.56 | SL $3788.82 | TP $3758.17 (1:3.2 RR)\n<b>Execution Status:</b> PENDING M5 confirmation\n\u26a0\ufe0f <i>High-impact FOMC release pending today.</i>",
+  "hook_headline": "LONDON LIQUIDITY PURGE ACTIVE",
+  "voiceover_script": "Smart money trapped early buyers by sweeping the Asian high at 3784 before dumping price back inside the range. With the dollar pushing higher ahead of the Federal Reserve rate decision, institutional order flow favors heavy selling pressure. Our short execution is currently pending as we track mitigation into the 3781 supply zone. Look for confirmed lower timeframe rejection before targeting 3758 demand. If price breaks 3788, step aside until the trap resets, which is why smart traders wait.",
+  "telegram_caption": "\u2022 Structure: Bearish displacement following Asian High BSL sweep at $3784.57\n\u2022 Watch Zone: Retest of Supply Order Block between $3778.54 and $3784.57\n\u2022 Setup: Short Entry $3781.56 | SL $3788.82 | TP $3758.17 (1:3.2 RR)\n\u2022 Status: PENDING lower timeframe structural confirmation ahead of FOMC",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "PREMIUM SUPPLY SELLOFF"
+    "callout_label": "ASIAN HIGH SWEEP"
   },
   "model_used": "gemini-3.8-flash (key#1)"
 }
