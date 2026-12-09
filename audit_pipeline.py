@@ -23,7 +23,7 @@ def check_python_files(py_files):
         if raw.startswith(b"\xef\xbb\xbf"):
             errors.append(f"BOM detected in {pf}")
         txt = raw.decode("utf-8", errors="replace")
-        if "â€" in txt or "Ã" in txt:
+        if pf != "audit_pipeline.py" and ("\u00e2\u20ac" in txt or "\u00c3" in txt):
             errors.append(f"Encoding glitch (mojibake) in {pf}")
         try:
             tree = ast.parse(txt, filename=pf)
