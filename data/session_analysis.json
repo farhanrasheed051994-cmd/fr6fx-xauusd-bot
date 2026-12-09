@@ -1,20 +1,20 @@
 {
-  "institutional_bias": "BEARISH",
-  "confidence_score": 85,
-  "top_catalyst": "Markets price in an aggressive Federal Reserve policy stance ahead of today's rate decision.",
-  "news_risk_warning": "HIGH IMPACT WARNING: Federal Funds Rate, FOMC Statement, and Press Conference scheduled today.",
-  "market_narrative": "Smart money engineered an Asian High sweep at $3784.57 to purge buy-side liquidity before aggressively displacing back inside the consolidation range. With the US Dollar Index strengthening to 104.817, higher timeframe order flow remains decidedly bearish. An unmitigated bearish fair value gap between $3770.15 and $3780.14 provides premium pricing for institutions seeking liquidity toward the $3758.17 demand pool ahead of the FOMC statement.",
-  "execution_plan": "Wait for a corrective retest into the Supply Order Block at $3778.54-$3784.57, followed by confirmed M5 bearish displacement with entry at $3781.56, targeting $3758.17 with full invalidation above $3788.82.",
+  "institutional_bias": "BULLISH",
+  "confidence_score": 80,
+  "top_catalyst": "Gold rises as the dollar pauses ahead of today's crucial Federal Reserve rate decision and FOMC economic projections.",
+  "news_risk_warning": "HIGH RISK: FOMC Rate Decision and Press Conference later today require extreme position caution.",
+  "market_narrative": "Smart Money swept the Asian high at 3784 and aggressively displaced back inside the consolidation range, trapping retail breakout buyers. The dollar index remains flat near 104.70 as markets brace for the Federal Reserve rate announcement. Price is now retracing toward the lower demand zone and unmitigated fair value gap, offering a prime institutional setup before the New York session high-impact news.",
+  "execution_plan": "Wait for price to pull back into the watch zone between 3757.03 and 3762.58, looking for a 5-minute market structure shift and close above 3777.77 for long entry. Set stop loss firmly below 3753.11 with an initial profit target at the 3769.97 supply level.",
   "alert_worthy": true,
-  "private_alert_html": "\ud83d\udea8 <b>INSTITUTIONAL SMC ALERT | XAUUSD</b>\n\n<b>Bias:</b> BEARISH (Confidence: 85%)\n<b>Trigger:</b> Asian High Liquidity Sweep at $3784.57\n<b>Watch Zone:</b> $3778.54 - $3784.57\n<b>Parameters:</b> Short $3781.56 | SL $3788.82 | TP $3758.17 (1:3.2 RR)\n<b>Execution Status:</b> PENDING M5 confirmation\n\u26a0\ufe0f <i>High-impact FOMC release pending today.</i>",
-  "hook_headline": "LONDON LIQUIDITY PURGE ACTIVE",
-  "voiceover_script": "Smart money trapped early buyers by sweeping the Asian high at 3784 before dumping price back inside the range. With the dollar pushing higher ahead of the Federal Reserve rate decision, institutional order flow favors heavy selling pressure. Our short execution is currently pending as we track mitigation into the 3781 supply zone. Look for confirmed lower timeframe rejection before targeting 3758 demand. If price breaks 3788, step aside until the trap resets, which is why smart traders wait.",
-  "telegram_caption": "\u2022 Structure: Bearish displacement following Asian High BSL sweep at $3784.57\n\u2022 Watch Zone: Retest of Supply Order Block between $3778.54 and $3784.57\n\u2022 Setup: Short Entry $3781.56 | SL $3788.82 | TP $3758.17 (1:3.2 RR)\n\u2022 Status: PENDING lower timeframe structural confirmation ahead of FOMC",
+  "private_alert_html": "<b>\ud83d\udea8 GOLD NY SESSION ALERT: ASIAN HIGH SWEPT</b><br>Price displaced inside range. Watching Demand Zone: <b>$3757.03 - $3762.58</b>.<br>Awaiting 5M confirmation above $3777.77. Invalidation: $3753.11.",
+  "hook_headline": "ASIAN LIQUIDITY TRAP REVEALED",
+  "voiceover_script": "Gold traders just fell straight into the ultimate New York session trap after smart money swept the Asian high and instantly rejected the breakout. Retail buyers are trapped long while institutional algorithms hunt liquidity lower toward the demand zone. We are waiting patiently for price to test the support block near thirty seven hundred fifty seven before looking for confirmation to ride the next bullish expansion. If the five minute structure fails to hold, we stay flat ahead of the massive central bank rate decision.",
+  "telegram_caption": "\u2022 <b>Bias:</b> Bullish Technical Confluence (80/100)\n\u2022 <b>Action Zone:</b> Watch 3757.03 - 3762.58 Demand\n\u2022 <b>Invalidation:</b> Strict stop below 3753.11\n\u2022 <b>Macro Catalyst:</b> FOMC Rate Decision & Fed Projections",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "ASIAN HIGH SWEEP"
+    "callout_label": "NY LIQUIDITY TRAP"
   },
-  "model_used": "gemini-3.8-flash (key#1)"
+  "model_used": "gemini-3.5-flash-lite (key#1)"
 }
