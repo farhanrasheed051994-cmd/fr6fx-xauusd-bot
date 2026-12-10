@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-09 12:41:33",
-  "top_catalyst": "Gold rises as the dollar pauses ahead of today's crucial Federal Reserve rate decision and FOMC economic projections.",
-  "news_risk_warning": "HIGH RISK: FOMC Rate Decision and Press Conference later today require extreme position caution.",
+  "updated_utc": "2026-12-10 07:41:31",
+  "top_catalyst": "Hotter inflation expectations and persistent Federal Reserve rate hike signals are triggering broad precious metals liquidations.",
+  "news_risk_warning": "High-impact US Consumer Price Index data scheduled later today warrants extreme caution during London afternoon.",
   "calendar_events": [
-    "[High] : Federal Funds Rate (Forecast: 4.25%, Prev: 4.00%)",
-    "[High] : FOMC Economic Projections (Forecast: N/A, Prev: N/A)",
-    "[High] : FOMC Statement (Forecast: N/A, Prev: N/A)",
-    "[High] : FOMC Press Conference (Forecast: N/A, Prev: N/A)"
+    "[High] : Core CPI m/m (Forecast: 0.2%, Prev: 0.3%)",
+    "[High] : Core CPI y/y (Forecast: 2.9%, Prev: 2.6%)",
+    "[High] : CPI m/m (Forecast: -0.1%, Prev: 0.4%)",
+    "[High] : CPI y/y (Forecast: 3.7%, Prev: 3.7%)"
   ]
 }

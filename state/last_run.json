@@ -1,27 +1,27 @@
 {
-  "run_key": "New York Session|False||GOLD $3777 5M BREAKOUT PENDING",
-  "published_utc": "2026-12-09 12:45:47",
-  "session": "New York Session",
+  "run_key": "London Session|False||GOLD $3776.72 BEARISH CONTINUATION",
+  "published_utc": "2026-12-10 07:45:54",
+  "session": "London Session",
   "is_weekend": false,
-  "hook_title": "GOLD $3777 5M BREAKOUT PENDING",
-  "yt_title": "Gold $3775.3 NY Session Setup & M5 Strategy #Shorts",
+  "hook_title": "GOLD $3776.72 BEARISH CONTINUATION",
+  "yt_title": "Gold $3776.72 Bearish Setup: London Session Breakdown #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "dCb1jbRj8uY",
-      "url": "https://youtube.com/shorts/dCb1jbRj8uY"
+      "video_id": "0YqL0IZnXBI",
+      "url": "https://youtube.com/shorts/0YqL0IZnXBI"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18118883081604530"
+      "media_id": "17981605488158825"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1187409934236455",
+      "video_id": "1472771521607025",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139705735400356"
+        "post_id": "122139863871400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 125
+          "message_id": 127
         },
         "video": {
           "status": "OK",
-          "message_id": 126
+          "message_id": 128
         }
       }
     }
