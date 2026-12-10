@@ -516,7 +516,7 @@ def main():
                         ig_res = upload_instagram_reel(public_url, seo["ig_caption"])
                     except Exception as e:
                         ig_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
-                        print("❌ Instagram Upload Error:", ig_res["detail"])
+                        print("❌ Instagram Upload Error")
 
                 if need_fb:
                     try:
@@ -525,7 +525,7 @@ def main():
                         )
                     except Exception as e:
                         fb_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
-                        print("❌ Facebook Upload Error:", fb_res["detail"])
+                        print("❌ Facebook Upload Error")
 
                 # Meta pulls the release MP4 asynchronously: wait until it is done before deleting it.
                 if fb_res.get("status") == "OK" and fb_res.get("video_id"):
