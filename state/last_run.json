@@ -1,27 +1,27 @@
 {
-  "run_key": "New York Session|False||GOLD $3803.1 RISK TRAP",
-  "published_utc": "2026-12-10 12:46:20",
+  "run_key": "New York Session|False|2026-12-10 12:40:05",
+  "published_utc": "2026-12-10 13:26:13",
   "session": "New York Session",
   "is_weekend": false,
-  "hook_title": "GOLD $3803.1 RISK TRAP",
-  "yt_title": "Gold $3777.78 Bearish Reversal Or Trap? #Shorts",
+  "hook_title": "DXY +0.06% TRIGGERS GOLD RUN",
+  "yt_title": "Gold $3777 DXY Squeeze Setup | NY Session #Shorts",
   "platforms": {
     "youtube": {
       "status": "OK",
-      "video_id": "fVN1s-YDXxM",
-      "url": "https://youtube.com/shorts/fVN1s-YDXxM"
+      "video_id": "7RUfRQL5t-s",
+      "url": "https://youtube.com/shorts/7RUfRQL5t-s"
     },
     "instagram": {
       "status": "OK",
-      "media_id": "18254479642311514"
+      "media_id": "18188757991425719"
     },
     "facebook": {
       "status": "OK",
-      "video_id": "1962270261799955",
+      "video_id": "1161297759605463",
       "detail": {
         "success": true,
         "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
-        "post_id": "122139909327400356"
+        "post_id": "122139914457400356"
       }
     },
     "telegram_channel": {
@@ -29,11 +29,11 @@
       "actions": {
         "photo": {
           "status": "OK",
-          "message_id": 129
+          "message_id": 131
         },
         "video": {
           "status": "OK",
-          "message_id": 130
+          "message_id": 132
         }
       }
     }
