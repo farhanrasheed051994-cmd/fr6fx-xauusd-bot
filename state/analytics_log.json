@@ -1527,5 +1527,46 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False||GOLD $3803.1 RISK TRAP",
+    "published_utc": "2026-12-10 12:46:20",
+    "session": "New York Session",
+    "is_weekend": false,
+    "hook_title": "GOLD $3803.1 RISK TRAP",
+    "yt_title": "Gold $3777.78 Bearish Reversal Or Trap? #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "OK",
+        "video_id": "fVN1s-YDXxM",
+        "url": "https://youtube.com/shorts/fVN1s-YDXxM"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "18254479642311514"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "1962270261799955",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122139909327400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 129
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 130
+          }
+        }
+      }
+    }
   }
 ]

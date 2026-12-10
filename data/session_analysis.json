@@ -1,20 +1,20 @@
 {
   "institutional_bias": "BEARISH",
-  "confidence_score": 78,
-  "top_catalyst": "Hotter inflation expectations and persistent Federal Reserve rate hike signals are triggering broad precious metals liquidations.",
-  "news_risk_warning": "High-impact US Consumer Price Index data scheduled later today warrants extreme caution during London afternoon.",
-  "market_narrative": "Smart Money engineered a textbook liquidity sweep during the Asian session by running the Buy-Side Liquidity above the daily high at 3830.66, trapping aggressive retail breakouts. Price has since displaced aggressively back inside the range, printing a bearish market structure shift on the 15-minute timeframe. With the Dollar Index holding firm and macro headwinds pressing down, institutional order flow favors fading rallies into the premium supply zone.",
-  "execution_plan": "Wait for price to retrace into the premium watch zone between 3795.24 and 3803.1. Look for a 5-minute market structure shift and close below 3774.15 to trigger the short entry. Place stop loss strictly above invalidation at 3808.65, targeting the demand objective at 3765.58 for a 1 to 3.5 risk-to-reward ratio.",
+  "confidence_score": 82,
+  "top_catalyst": "Gold retreats from multi-week highs as persistent hawkish Federal Reserve outlook pressures non-yielding bullion ahead of crucial consumer price data.",
+  "news_risk_warning": "HIGH IMPACT USD CPI DATA TODAY - Extreme volatility expected during New York session release.",
+  "market_narrative": "Smart Money is currently engineering a liquidity sweep toward the equal highs at 3790.3 and the active supply order block between 3794.94 and 3803.1. Despite a minor 15-minute bullish trend, overall daily structure and the strengthening dollar index at 104.826 favor continuation of the broader downside correction. Retail longs chasing the morning bounce are likely trapped below key institutional distribution zones, setting up an optimal short expansion once confirmation triggers.",
+  "execution_plan": "Wait for price to tap the 3794.94 to 3803.1 watch zone and print a definitive 5-minute close below 3773.42 to confirm change of character. Enter short at 3799.02 with stop loss strictly at 3808.86 and target profit at 3774.42 for a 1 to 2.5 risk-to-reward ratio.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD SMC SETUP: ASIAN HIGH SWEEP & SHORT READY</b><br>\u2022 Zone: 3795.24 - 3803.1<br>\u2022 Entry Trigger: M5 close below 3774.15<br>\u2022 SL: 3808.65 | TP: 3765.58 (1:3.5)",
-  "hook_headline": "THE ASIAN HIGH LIQUIDITY TRAP",
-  "voiceover_script": "Gold just swept the Asian high at thirty-eight hundred thirty, trapping retail breakout buyers before aggressively dumping back inside the range. Smart Money has established a clear bearish market structure shift on the lower timeframe, turning attention toward premium supply zones. Watch for price to retrace into the thirty-seven ninety-five to thirty-eight hundred and three area, looking for confirmation below thirty-seven seventy-four before targeting thirty-seven sixty-five. If price invalidates above thirty-eight hundred and eight, stand aside and wait for the next institutional setup.",
-  "telegram_caption": "\u2022 <b>Bias:</b> Bearish Intraday (London Session)\n\u2022 <b>Liquidity:</b> Asian High Swept at $3830.66\n\u2022 <b>Setup:</b> Short entry in Supply Zone $3795.24 - $3803.1\n\u2022 <b>Risk Management:</b> SL $3808.65 | TP $3765.58 (1:3.5 R:R)",
+  "private_alert_html": "<b>\ud83d\udea8 GOLD INSTANT ALERT: NY SESSION SETUP \ud83d\udea8</b><br>Bias: <b>BEARISH (Score: 82/100)</b><br>Watch Zone: <b>$3794.94 - $3803.1</b><br>Action: Waiting for 5m close below <b>$3773.42</b> for short entry at <b>$3799.02</b>.<br>SL: <b>$3808.86</b> | TP: <b>$3774.42</b>",
+  "hook_headline": "RETAIL TRAPPED AT HIGHS",
+  "voiceover_script": "Gold is testing major supply resistance during the New York session while the dollar holds firm near daily highs. Institutional participants are currently sweeping buy side liquidity resting above the thirty seven ninety level, creating a classic trap for breakout buyers. We are patiently waiting inside the main watch zone between thirty seven ninety four and thirty eight hundred three for a confirmed five minute close below thirty seven seventy three to validate our short bias. If confirmation fails to materialize, we stay flat and reevaluate the structure.",
+  "telegram_caption": "\u2022 <b>Market Context:</b> Gold trading at 3777.78 amid hawkish Fed sentiment and key US inflation reports.\n\u2022 <b>Liquidity Map:</b> Buy-side liquidity targeted at equal highs 3790.3 with major supply resting at 3794.94 - 3803.1.\n\u2022 <b>Execution Trigger:</b> Standing by for 5m close below 3773.42 inside the watch zone.\n\u2022 <b>Trade Parameters:</b> SHORT Entry 3799.02 | SL 3808.86 | TP 3774.42 (1:2.5 RR).",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "ASIAN HIGH SWEEP"
+    "callout_label": "NY LIQUIDITY TRAP"
   },
   "model_used": "gemini-3.5-flash-lite (key#1)"
 }
