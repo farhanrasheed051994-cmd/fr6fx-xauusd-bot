@@ -49,22 +49,25 @@ def find_swing_points(df, left=3, right=3):
 
 
 def detect_equal_liquidity_pools(swing_highs, swing_lows, live_price, tol=3.5):
-    eqh = None
+    """Nearest equal-highs pool above price and nearest equal-lows pool below price."""
+    eqh_candidates, eql_candidates = [], []
+
     recent_highs = swing_highs[-12:]
     for i in range(len(recent_highs) - 1):
         for j in range(i + 1, len(recent_highs)):
             p1, p2 = recent_highs[i]["price"], recent_highs[j]["price"]
             if abs(p1 - p2) <= tol and max(p1, p2) > live_price:
-                eqh = round(max(p1, p2), 2)
+                eqh_candidates.append(round(max(p1, p2), 2))
 
-    eql = None
     recent_lows = swing_lows[-12:]
     for i in range(len(recent_lows) - 1):
         for j in range(i + 1, len(recent_lows)):
             p1, p2 = recent_lows[i]["price"], recent_lows[j]["price"]
             if abs(p1 - p2) <= tol and min(p1, p2) < live_price:
-                eql = round(min(p1, p2), 2)
+                eql_candidates.append(round(min(p1, p2), 2))
 
+    eqh = min(eqh_candidates) if eqh_candidates else None  # closest above price
+    eql = max(eql_candidates) if eql_candidates else None  # closest below price
     return eqh, eql
 
 
@@ -96,14 +99,16 @@ def analyze_structure(df, swing_highs, swing_lows):
 def find_unmitigated_fvg(df_window, live_price, min_gap=1.2):
     highs, lows = df_window["high"].values, df_window["low"].values
     n = len(df_window)
-    for i in range(n - 2, 2, -1):
+    # i is the 3rd candle of the pattern; start at the newest candle (n - 1).
+    for i in range(n - 1, 1, -1):
+        later_lows, later_highs = lows[i + 1 :], highs[i + 1 :]
         if lows[i] > highs[i - 2] + min_gap:
             bot, top = round(float(highs[i - 2]), 2), round(float(lows[i]), 2)
-            if np.min(lows[i + 1 :]) > bot and bot < live_price:
+            if (later_lows.size == 0 or np.min(later_lows) > bot) and bot < live_price:
                 return {"type": "BULLISH", "low": bot, "high": top}
         if lows[i - 2] > highs[i] + min_gap:
             bot, top = round(float(highs[i]), 2), round(float(lows[i - 2]), 2)
-            if np.max(highs[i + 1 :]) < top and top > live_price:
+            if (later_highs.size == 0 or np.max(later_highs) < top) and top > live_price:
                 return {"type": "BEARISH", "low": bot, "high": top}
     return None
 
@@ -125,9 +130,11 @@ def find_institutional_zones(df_window, atr, live_price):
             if ob_l > live_price + 1.0:
                 sup_list.append((ob_l, ob_h))
 
+    synthetic = False
     if sup_list:
-        sup_low, sup_high = sup_list[-1]
+        sup_low, sup_high = min(sup_list, key=lambda z: z[0])  # nearest above price
     else:
+        synthetic = True
         sup_high = max(round(float(np.max(highs)), 2), round(live_price + zone_w * 1.6, 2))
         sup_low = round(max(live_price + 1.5, sup_high - zone_w), 2)
 
@@ -140,15 +147,16 @@ def find_institutional_zones(df_window, atr, live_price):
                 dem_list.append((ob_l, ob_h))
 
     if dem_list:
-        dem_low, dem_high = dem_list[-1]
+        dem_low, dem_high = max(dem_list, key=lambda z: z[1])  # nearest below price
     else:
+        synthetic = True
         dem_low = min(round(float(np.min(lows)), 2), round(live_price - zone_w * 1.6, 2))
         dem_high = round(min(live_price - 1.5, dem_low + zone_w), 2)
 
-    return dem_low, dem_high, sup_low, sup_high
+    return dem_low, dem_high, sup_low, sup_high, synthetic
 
 
-def analyze_m5_execution(df_m5, live_price, is_bull):
+def analyze_m5_execution(df_m5, live_price, is_bull, watch_low, watch_high, proximity):
     m5_win = df_m5.tail(36)
     atr_m5 = compute_atr(df_m5, 14)
     m5_sh, m5_sl = find_swing_points(m5_win, 2, 2)
@@ -157,12 +165,16 @@ def analyze_m5_execution(df_m5, live_price, is_bull):
 
     expected_dir = "BULLISH" if is_bull else "BEARISH"
     has_fvg = m5_fvg is not None and m5_fvg["type"] == expected_dir
-    if m5_dir == expected_dir and has_fvg:
-        status = "CONFIRMED (5m Structure + FVG)"
+    price_in_zone = (watch_low - proximity) <= live_price <= (watch_high + proximity)
+
+    if m5_dir == expected_dir and price_in_zone:
+        status = (
+            "CONFIRMED (5m Structure + FVG)" if has_fvg else "CONFIRMED (5m Structure Shift)"
+        )
         confirmed = True
     elif m5_dir == expected_dir:
-        status = "CONFIRMED (5m Structure Shift)"
-        confirmed = True
+        status = f"PENDING (5m aligned, wait for price to reach ${watch_low} - ${watch_high})"
+        confirmed = False
     else:
         trigger_lvl = last_sh if is_bull else last_sl
         status = f"PENDING (Wait for 5m {'close above' if is_bull else 'close below'} ${trigger_lvl})"
@@ -174,6 +186,7 @@ def analyze_m5_execution(df_m5, live_price, is_bull):
         "m5_fvg": m5_fvg,
         "m5_confirmed": confirmed,
         "m5_status": status,
+        "price_in_zone": price_in_zone,
         "atr_m5": round(atr_m5, 2),
     }
 
@@ -195,6 +208,12 @@ def get_smc_market_data():
             mt5_age_mins = round((datetime.now(timezone.utc) - exp_dt).total_seconds() / 60.0, 1)
         except Exception:
             pass
+
+    gold_ask = raw.get("gold_ask")
+    gold_ask = round(float(gold_ask), 2) if gold_ask else None
+    # DXY candles can lag far behind gold (illiquid symbol / feed gap); detect it.
+    dxy_lag_mins = round((df_m5.index[-1] - df_dxy.index[-1]).total_seconds() / 60.0, 1)
+    dxy_stale = dxy_lag_mins > 60
 
     live_price = round(float(raw.get("gold_bid") or df_m5["close"].iloc[-1]), 2)
     dxy_now = round(float(raw.get("dxy_bid") or df_dxy["close"].iloc[-1]), 3)
@@ -225,7 +244,9 @@ def get_smc_market_data():
     structure_tag, struct_dir, _, _ = analyze_structure(chart_df, sh, sl)
     eqh_pool, eql_pool = detect_equal_liquidity_pools(sh, sl, live_price, tol=max(2.5, atr_m15 * 0.45))
 
-    dem_low, dem_high, sup_low, sup_high = find_institutional_zones(chart_df, atr_m15, live_price)
+    dem_low, dem_high, sup_low, sup_high, zones_synthetic = find_institutional_zones(
+        chart_df, atr_m15, live_price
+    )
     equilibrium = round((sup_high + dem_low) / 2.0, 2)
     fvg = find_unmitigated_fvg(chart_df, live_price, min_gap=max(1.2, atr_m15 * 0.25))
 
@@ -235,11 +256,14 @@ def get_smc_market_data():
     bear_ote_low = round(dem_low + dealing_span * 0.618, 2)
     bear_ote_high = round(dem_low + dealing_span * 0.786, 2)
 
-    r8 = df_m15.tail(32)
-    if float(r8["high"].max()) > asia_high and live_price < asia_high:
+    post_asia = today_df[today_df.index.hour >= 7]  # sweeps only count after Asia closes
+    r8 = post_asia.tail(32)
+    swept_high = (not r8.empty) and float(r8["high"].max()) > asia_high and live_price < asia_high
+    swept_low = (not r8.empty) and float(r8["low"].min()) < asia_low and live_price > asia_low
+    if swept_high:
         sweep_label = f"ASIA HIGH (${int(round(asia_high))}) SWEPT"
         pa_signal = f"Swept Asian High (${asia_high}) BSL & displaced back inside range"
-    elif float(r8["low"].min()) < asia_low and live_price > asia_low:
+    elif swept_low:
         sweep_label = f"ASIA LOW (${int(round(asia_low))}) SWEPT"
         pa_signal = f"Swept Asian Low (${asia_low}) SSL & reclaimed internal structure"
     elif eqh_pool and abs(eqh_pool - live_price) <= atr_m15 * 1.4:
@@ -260,12 +284,15 @@ def get_smc_market_data():
     dxy_start = float(next(iter(df_dxy["close"])))
     dxy_chg = round(((dxy_now - dxy_start) / dxy_start) * 100.0, 2)
     dxy_bias = f"{dxy_now} ({'+' if dxy_chg >= 0 else ''}{dxy_chg}%)"
+    if dxy_stale:
+        dxy_bias += " [candles stale]"
 
     score = 50
     score += 15 if h1_dir == "BULLISH" else (-15 if h1_dir == "BEARISH" else 0)
     score += 15 if struct_dir == "BULLISH" else (-15 if struct_dir == "BEARISH" else 0)
     score += 10 if ema20 > ema50 else -10
-    score += 10 if dxy_chg < -0.05 else (-10 if dxy_chg > 0.05 else 0)
+    if not dxy_stale:  # stale DXY candles must not move the bias
+        score += 10 if dxy_chg < -0.05 else (-10 if dxy_chg > 0.05 else 0)
     if fvg:
         score += 5 if fvg["type"] == "BULLISH" else -5
 
@@ -278,10 +305,11 @@ def get_smc_market_data():
         bias_label = "RANGE SETUP"
         is_bull = score >= 50
 
-    m5_exec = analyze_m5_execution(df_m5, live_price, is_bull)
-
     watch_low = dem_low if is_bull else sup_low
     watch_high = dem_high if is_bull else sup_high
+    m5_exec = analyze_m5_execution(
+        df_m5, live_price, is_bull, watch_low, watch_high, proximity=atr_m15 * 0.5
+    )
     ote_zone = f"${bull_ote_low} - ${bull_ote_high}" if is_bull else f"${bear_ote_low} - ${bear_ote_high}"
     invalidation = round(dem_low - max(atr_m15 * 0.6, 2.5), 2) if is_bull else round(sup_high + max(atr_m15 * 0.6, 2.5), 2)
 
@@ -293,13 +321,10 @@ def get_smc_market_data():
     entry_p = round((watch_low + watch_high) / 2.0, 2)
     tp_p = round(sup_low if is_bull else dem_high, 2)
     risk_pts = max(abs(entry_p - invalidation), 1.5)
-    if is_bull and tp_p <= entry_p:
-        tp_p = round(entry_p + risk_pts * 2.5, 2)
-    elif not is_bull and tp_p >= entry_p:
-        tp_p = round(entry_p - risk_pts * 2.5, 2)
-
     min_move = risk_pts * 2.5
-    if abs(tp_p - entry_p) < min_move:
+    tp_basis = "STRUCTURE"  # TP sits on a real opposing zone
+    if (is_bull and tp_p <= entry_p) or (not is_bull and tp_p >= entry_p) or abs(tp_p - entry_p) < min_move:
+        tp_basis = "RR-PROJECTED"  # no structural target gives 1:2.5, so TP is projected
         tp_p = round(entry_p + min_move, 2) if is_bull else round(entry_p - min_move, 2)
     rr_ratio = round(abs(tp_p - entry_p) / risk_pts, 1)
 
@@ -311,6 +336,11 @@ def get_smc_market_data():
         "exported_utc": exported_utc,
         "mt5_age_mins": mt5_age_mins,
         "live_price": live_price,
+        "gold_ask": gold_ask,
+        "dxy_stale": dxy_stale,
+        "dxy_lag_mins": dxy_lag_mins,
+        "zones_synthetic": zones_synthetic,
+        "price_in_zone": m5_exec["price_in_zone"],
         "pct_change": pct_change,
         "atr_m15": round(atr_m15, 2),
         "volatility_alert": volatility_alert,
@@ -347,6 +377,7 @@ def get_smc_market_data():
             "sl": invalidation,
             "tp": tp_p,
             "rr": rr_ratio,
+            "tp_basis": tp_basis,
         },
         "fvg": fvg,
         "bull_tp1": next_bull_low,

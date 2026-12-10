@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import load_env
+from tts_text import normalize_for_tts
 
 load_env()
 
@@ -44,37 +45,19 @@ def get_audio_duration(audio_path):
 
 
 def prepare_tts_text(text):
-    txt = str(text or "")
-    # Convert $3,636.66 -> 3636 so TTS speaks clean whole numbers
-    txt = re.sub(r"\$\s?([\d,]+)(?:\.\d+)?", lambda m: m.group(1).replace(",", ""), txt)
-    txt = re.sub(r"\b(\d{3,5})\.\d+\b", r"\1", txt)
+    return normalize_for_tts(text)
 
-    replacements = [
-        (r"\bFR6\s?FX\b", "F R 6 F X"),
-        (r"\bXAUUSDm?\b", "Gold"),
-        (r"\bDXYm?\b", "dollar index"),
-        (r"\bCHoCH\b", "change of character"),
-        (r"\bBOS\b", "break of structure"),
-        (r"\bMSS\b", "market structure shift"),
-        (r"\bFVG\b", "fair value gap"),
-        (r"\bOB\b", "order block"),
-        (r"\bEQH\b", "equal highs"),
-        (r"\bEQL\b", "equal lows"),
-        (r"\bH4\b", "four hour"),
-        (r"\bH1\b", "one hour"),
-        (r"\bM15\b", "fifteen minute"),
-        (r"\bM5\b", "five minute"),
-        (r"\bSL\b", "stop loss"),
-        (r"\bTP\b", "take profit"),
-        (r"\bR:R\b", "risk to reward"),
-        (r"\bATH\b", "all time high"),
-    ]
-    for pattern, spoken in replacements:
-        txt = re.sub(pattern, spoken, txt, flags=re.IGNORECASE)
 
-    txt = txt.replace("$", "").replace("%", " percent")
-    txt = re.sub(r"\s+", " ", txt)
-    return txt.strip()
+def run_ffmpeg(args):
+    """Run ffmpeg and surface the real error (stderr used to be thrown away)."""
+    proc = subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *args],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed ({proc.returncode}): {proc.stderr.strip()[-600:]}")
 
 
 async def generate_voiceover(text, out_mp3):
@@ -102,24 +85,7 @@ def extract_word_captions(audio_path):
     import numpy as np
 
     wav_path = "assets/voiceover_16k.wav"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            audio_path,
-            "-ar",
-            "16000",
-            "-ac",
-            "1",
-            "-f",
-            "wav",
-            wav_path,
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=True,
-    )
+    run_ffmpeg(["-i", audio_path, "-ar", "16000", "-ac", "1", "-f", "wav", wav_path])
     with wave.open(wav_path, "rb") as wf:
         audio_np = (
             np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(
@@ -316,7 +282,7 @@ def render_static_candlestick_png(smc, out_png):
             draw.text((right_x + 8, py(p_val) - 8), f"{float(p_val):.2f}", fill=(148, 163, 184, 255), font=f_tag)
 
     bid_p = float(smc["live_price"])
-    ask_p = round(bid_p + 0.14, 2)
+    ask_p = float(smc.get("gold_ask") or bid_p)  # real MT5 ask; never a made-up spread
     bid_y = py(bid_p)
     draw.line((24, bid_y, right_x, bid_y), fill=(41, 98, 255, 190), width=1)
     draw.rounded_rectangle((right_x + 4, bid_y - 24, w - 4, bid_y - 2), radius=4, fill=(242, 54, 69, 255))
@@ -443,12 +409,7 @@ def mix_transition_sfx(voice_mp3, stage_times, out_mp3):
             mix_inputs += f"[p{idx}]"
         total_inputs = 1 + len(stage_times)
         filter_parts.append(f"{mix_inputs}amix=inputs={total_inputs}:duration=first:normalize=0[out]")
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", voice_mp3, "-filter_complex", ";".join(filter_parts), "-map", "[out]", "-b:a", "192k", out_mp3],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=True,
-        )
+        run_ffmpeg(["-i", voice_mp3, "-filter_complex", ";".join(filter_parts), "-map", "[out]", "-b:a", "192k", out_mp3])
         return out_mp3
     except Exception:
         shutil.copyfile(voice_mp3, out_mp3)
@@ -537,37 +498,16 @@ def render_with_remotion_or_fallback(
         check=True,
     )
 
-    subprocess.run(
+    # Deliberate re-encode: normalises profile/level/pixel format for Instagram + YouTube.
+    run_ffmpeg(
         [
-            "ffmpeg",
-            "-y",
-            "-i",
-            raw_remotion,
-            "-c:v",
-            "libx264",
-            "-crf",
-            "18",
-            "-preset",
-            "slow",
-            "-profile:v",
-            "high",
-            "-level",
-            "4.1",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "+faststart",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "48000",
+            "-i", raw_remotion,
+            "-c:v", "libx264", "-crf", "18", "-preset", "slow",
+            "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             out_mp4,
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=True,
+        ]
     )
     print(f"🎬 60fps TradingView Reel rendered via Remotion ({view_mode}): {out_mp4}")
 
@@ -598,12 +538,7 @@ def main():
         chart_focus=chart_focus,
     )
 
-    subprocess.run(
-        ["ffmpeg", "-y", "-ss", "0.45", "-i", "assets/final_reel.mp4", "-vframes", "1", "-q:v", "2", "assets/thumbnail.jpg"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=True,
-    )
+    run_ffmpeg(["-ss", "0.45", "-i", "assets/final_reel.mp4", "-vframes", "1", "-q:v", "2", "assets/thumbnail.jpg"])
     shutil.copyfile("assets/final_reel.mp4", "assets/xauusd_reel.mp4")
     shutil.copyfile("assets/telegram_chart.png", "assets/xauusd_chart.png")
     shutil.copyfile("assets/analysis_output.json", "assets/analysis.json")

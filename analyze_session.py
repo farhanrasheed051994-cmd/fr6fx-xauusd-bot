@@ -24,8 +24,20 @@ def detect_session():
         return "Asian Session"
 
 
+def assert_fresh(smc):
+    """Refuse to publish a 'live' reel built from an old MT5 snapshot."""
+    limit = float(os.environ.get("MAX_DATA_AGE_MINS", "45") or 45)
+    age = float(smc.get("mt5_age_mins") or 0)
+    if age > limit and os.environ.get("ALLOW_STALE_DATA") != "1":
+        raise RuntimeError(
+            f"MT5 snapshot is {age:.0f} min old (limit {limit:.0f}). "
+            "Run mt5_push.py for fresh data, or set ALLOW_STALE_DATA=1 to override."
+        )
+
+
 def generate_ai_analysis():
     smc = get_smc_market_data()
+    assert_fresh(smc)
     session = detect_session()
 
     # 1. Unified Analyst & Scriptwriter (GoldBrain + 5M Execution + RAG)
@@ -54,7 +66,7 @@ def generate_ai_analysis():
         "telegram_caption": brain.get("telegram_caption", ""),
         "chart_focus": brain.get("chart_focus", {}),
         "seo": seo_pkg,
-        "is_weekend": False,
+        "is_weekend": bool(smc.get("is_weekend", False)),
     }
 
     with open("assets/analysis_output.json", "w", encoding="utf-8") as f:

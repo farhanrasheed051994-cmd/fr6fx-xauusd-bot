@@ -91,6 +91,13 @@ def validate_freshness(xau_m5, force=False):
     """Ensure latest M5 candle is live and market is open."""
     last_bar_dt = datetime.strptime(xau_m5[-1]["time"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     age_minutes = (datetime.now(timezone.utc) - last_bar_dt).total_seconds() / 60.0
+    # MT5 returns BROKER-server time. This project labels it UTC, so a future-dated candle means
+    # the broker clock is not UTC (e.g. GMT+2/+3) and every timestamp downstream would be wrong.
+    if age_minutes < -5 and not force:
+        raise RuntimeError(
+            f"MT5 candle is {abs(age_minutes):.0f} min in the FUTURE ({xau_m5[-1]['time']}). "
+            "Broker server time is not UTC; fix the broker/offset before publishing."
+        )
     if age_minutes > MAX_CANDLE_AGE_MINUTES and not force:
         raise RuntimeError(
             f"Stale MT5 data detected: latest M5 candle is {age_minutes:.1f} mins old ({xau_m5[-1]['time']} UTC). "
@@ -174,6 +181,11 @@ def main():
         dxy_m15 = fetch_rates(DXY_SYMBOL, mt5.TIMEFRAME_M15, 96)
 
         age_mins = validate_freshness(xau_m5, force=force_push)
+        xau_last = datetime.strptime(xau_m5[-1]["time"], "%Y-%m-%d %H:%M:%S")
+        dxy_last = datetime.strptime(dxy_m15[-1]["time"], "%Y-%m-%d %H:%M:%S")
+        dxy_lag_mins = round((xau_last - dxy_last).total_seconds() / 60.0, 1)
+        if dxy_lag_mins > 60:
+            print(f"⚠️ DXY candles lag gold by {dxy_lag_mins} min; analysis will ignore DXY momentum.")
 
         gold_tick = mt5.symbol_info_tick(GOLD_SYMBOL)
         dxy_tick = mt5.symbol_info_tick(DXY_SYMBOL)
@@ -185,6 +197,7 @@ def main():
         payload = {
             "exported_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
             "candle_age_mins": age_mins,
+            "dxy_lag_mins": dxy_lag_mins,
             "gold_symbol": GOLD_SYMBOL,
             "dxy_symbol": DXY_SYMBOL,
             "gold_bid": gold_bid,
@@ -198,7 +211,7 @@ def main():
 
         os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
         with open(OUT_FILE, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, separators=(",", ":"))  # compact: ~3x smaller commits
 
         pushed = git_sync_and_push(f"MT5 {GOLD_SYMBOL} data ({payload['exported_utc']} UTC)")
         if pushed:

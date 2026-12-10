@@ -1,7 +1,14 @@
 import os
+import sys
 import glob
 import time
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config import load_env  # noqa: E402
+
+load_env()  # so local runs pick up .env like every other script
+
 from google import genai
 from google.genai import types
 from pypdf import PdfReader
@@ -63,7 +70,7 @@ def store_chunk_in_supabase(title, content, embedding):
 
 
 def clear_existing_by_title(title):
-    url = f"{SUPABASE_URL}/rest/v1/gold_knowledge?title=eq.{requests.utils.quote(title)}"
+    url = f"{SUPABASE_URL}/rest/v1/gold_knowledge?title=eq.{requests.utils.quote(title, safe='')}"
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
     resp = requests.delete(url, headers=headers, timeout=15)
     if resp.status_code not in (200, 204):
@@ -94,12 +101,17 @@ def train_from_knowledge_folder():
         if not chunks:
             continue
 
-        clear_existing_by_title(fname)
+        # Embed EVERYTHING first. A failed embedding call must never leave the table half-empty,
+        # so existing rows are only removed once every new embedding is in hand.
+        embedded = []
         for ch in chunks:
-            emb = get_gemini_embedding(client, ch)
+            embedded.append((ch, get_gemini_embedding(client, ch)))
+            time.sleep(0.25)
+
+        clear_existing_by_title(fname)
+        for ch, emb in embedded:
             store_chunk_in_supabase(fname, ch, emb)
             total_chunks += 1
-            time.sleep(0.25)
 
         print(f"✅ Trained GoldBrain on '{fname}' ({len(chunks)} chunks)")
 

@@ -92,7 +92,7 @@ def post_channel_update(
 
     smc = analysis_data.get("smc", {})
     brain = analysis_data.get("gold_brain", {})
-    session = html.escape(str(analysis_data.get("session", "XAUUSD Update")))
+    session = str(analysis_data.get("session", "XAUUSD Update"))
     is_weekend = analysis_data.get("is_weekend", False)
 
     safe_yt_url = html.escape(yt_url, quote=True) if yt_url else ""
@@ -103,7 +103,7 @@ def post_channel_update(
     )
     news_warn = str(brain.get("news_risk_warning") or "")
     news_line = (
-        f"\n⚠️ <i>{html.escape(news_warn)}</i>"
+        f"\n⚠️ <i>{news_warn}</i>"
         if news_warn and news_warn != "Clear macro window"
         else ""
     )
@@ -116,20 +116,18 @@ def post_channel_update(
         )
     else:
         setup = smc.get("trade_setup", {})
-        bias_txt = html.escape(
-            str(brain.get("institutional_bias", smc.get("bias_label", "")))
-        )
-        catalyst_txt = html.escape(
-            str(brain.get("top_catalyst", "Technical liquidity rotation"))
-        )
-        h1_txt = html.escape(str(smc.get("h1_structure", "")))
-        m15_txt = html.escape(str(smc.get("structure_tag", "")))
-        m5_txt = html.escape(str(smc.get("m5_status", "PENDING")))
-        sweep_txt = html.escape(str(smc.get("pa_signal", "")))
-        dxy_txt = html.escape(str(smc.get("dxy_bias", "")))
+        bias_txt = str(brain.get("institutional_bias", smc.get("bias_label", "")))
+        catalyst_txt = str(brain.get("top_catalyst", "Technical liquidity rotation"))
+        h1_txt = str(smc.get("h1_structure", ""))
+        m15_txt = str(smc.get("structure_tag", ""))
+        m5_txt = str(smc.get("m5_status", "PENDING"))
+        sweep_txt = str(smc.get("pa_signal", ""))
+        dxy_txt = str(smc.get("dxy_bias", ""))
+        tp_note = " (projected)" if setup.get("tp_basis") == "RR-PROJECTED" else ""
 
         caption = (
-            f"🟡 <b>FR6FX {session.upper()} - INSTITUTIONAL XAUUSD DESK</b>\n\n"
+            f"🟡 <b>FR6FX {session.upper()} - INSTITUTIONAL XAUUSD DESK</b>"
+            f"{yt_line}\n\n"
             f"💰 <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)  |  💵 <b>DXY:</b> <code>{dxy_txt}</code>\n"
             f"🧭 <b>Bias:</b> <b>{bias_txt}</b> ({smc.get('bias_score')}/100)\n"
             f"📊 <b>MTF Structure:</b> H1 {h1_txt} | M15 {m15_txt}\n"
@@ -137,11 +135,10 @@ def post_channel_update(
             f"🎯 <b>Liquidity Read:</b> {sweep_txt}\n\n"
             f"📐 <b>Execution Plan ({setup.get('direction', 'WAIT')}):</b>\n"
             f"• <b>Watch Zone:</b> <code>${smc.get('watch_low')} - ${smc.get('watch_high')}</code>\n"
-            f"• <b>Entry:</b> <code>${setup.get('entry')}</code>  |  <b>SL:</b> <code>${setup.get('sl')}</code>  |  <b>TP:</b> <code>${setup.get('tp')}</code> (<b>1:{setup.get('rr')} R:R</b>)\n"
+            f"• <b>Entry:</b> <code>${setup.get('entry')}</code>  |  <b>SL:</b> <code>${setup.get('sl')}</code>  |  <b>TP:</b> <code>${setup.get('tp')}</code>{tp_note} (<b>1:{setup.get('rr')} R:R</b>)\n"
             f"• <b>Asia Range:</b> <code>${smc.get('asia_low')} - ${smc.get('asia_high')}</code>  |  <b>PDH/PDL:</b> <code>${smc.get('pdh')} / ${smc.get('pdl')}</code>\n\n"
             f"📰 <b>Macro Catalyst:</b> {catalyst_txt}"
             f"{news_line}"
-            f"{yt_line}"
         )
     previous_actions = (
         previous_results.get("actions", {})
@@ -186,9 +183,7 @@ def post_channel_update(
             actions["video"] = previous
         else:
             try:
-                hook_txt = html.escape(
-                    str(analysis_data.get("hook_headline", "XAUUSD Reel"))
-                )
+                hook_txt = str(analysis_data.get("hook_headline", "XAUUSD Reel"))
                 with open(video_path, "rb") as vid:
                     response = _send_telegram(
                         "sendVideo",
@@ -250,3 +245,6 @@ def post_channel_update(
         "status": "ERROR" if failed else ("OK" if succeeded else "SKIPPED"),
         "actions": actions,
     }
+
+
+sanitize_telegram_html = _sanitize_telegram_html

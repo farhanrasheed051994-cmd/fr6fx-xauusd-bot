@@ -1,0 +1,4 @@
+# Local-only extras (NOT installed in CI). Install with: pip install -r requirements-local.txt
+-r requirements.txt
+streamlit>=1.40,<2
+google-auth-oauthlib>=1.2,<2   # only needed to generate a new YouTube refresh token

@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import requests
@@ -105,7 +106,7 @@ def _discover_gemini_models(client, api_key):
         if not ordered:
             ordered = configured
 
-        _DYNAMIC_GEMINI_CACHE[cache_key] = ordered[:3]
+        _DYNAMIC_GEMINI_CACHE[cache_key] = ordered[: max(len(configured), 4)]
         return _DYNAMIC_GEMINI_CACHE[cache_key]
     except Exception as e:
         print(
@@ -162,6 +163,16 @@ def _parse_json_lenient(raw_text):
     return json.loads(text.strip())
 
 
+def _error_status(exc):
+    """HTTP status of an API exception, or None. Never matches digits elsewhere in the text."""
+    for attr in ("code", "status_code"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, int) and 100 <= val <= 599:
+            return val
+    m = re.match(r"\s*(\d{3})\b", str(exc))
+    return int(m.group(1)) if m else None
+
+
 def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
     errors = []
     gemini_keys = get_gemini_keys()
@@ -176,26 +187,36 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                 for model_name in models:
                     if (key_idx, model_name) in _DEAD_MODELS:
                         continue
-                    try:
-                        resp = client.models.generate_content(
-                            model=model_name,
-                            contents=prompt,
-                            config=types.GenerateContentConfig(
-                                response_mime_type="application/json",
-                                temperature=temperature,
-                            ),
-                        )
-                        if resp and resp.text:
-                            parsed = _parse_json_lenient(resp.text)
-                            label = f"{model_name} (key#{key_idx})"
-                            print(f"✅ {agent_name} succeeded via {label}")
-                            return parsed, label, errors
-                    except Exception as e:
-                        err_msg = f"gemini-key{key_idx}/{model_name}: {str(e)[:140]}"
-                        errors.append(err_msg)
-                        print(f"⚠️ {agent_name} {err_msg}")
-                        if any(code in err_msg for code in ("404", "429", "503")):
-                            _DEAD_MODELS.add((key_idx, model_name))
+                    for attempt in range(3):
+                        try:
+                            resp = client.models.generate_content(
+                                model=model_name,
+                                contents=prompt,
+                                config=types.GenerateContentConfig(
+                                    response_mime_type="application/json",
+                                    temperature=temperature,
+                                ),
+                            )
+                            if resp and resp.text:
+                                parsed = _parse_json_lenient(resp.text)
+                                label = f"{model_name} (key#{key_idx})"
+                                print(f"✅ {agent_name} succeeded via {label}")
+                                return parsed, label, errors
+                            break
+                        except Exception as e:
+                            status = _error_status(e)
+                            err_msg = scrub_secrets(
+                                f"gemini-key{key_idx}/{model_name}: {str(e)[:140]}"
+                            )
+                            if status == 503 and attempt < 2:
+                                time.sleep(2 * (attempt + 1))  # transient overload: retry
+                                continue
+                            errors.append(err_msg)
+                            print(f"⚠️ {agent_name} {err_msg}")
+                            # 404 = model does not exist; 429 = quota used up for this run.
+                            if status in (404, 429):
+                                _DEAD_MODELS.add((key_idx, model_name))
+                            break
         except Exception as e:
             errors.append(f"gemini-init: {e}")
 
@@ -235,11 +256,11 @@ def generate_ai_json(prompt, temperature=0.35, agent_name="Agent"):
                     print(f"✅ {agent_name} succeeded via {label}")
                     return parsed, label, errors
                 else:
-                    err_msg = f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:140]}"
+                    err_msg = scrub_secrets(f"groq-key{key_idx}/{model_name}: HTTP {resp.status_code} {resp.text[:140]}")
                     errors.append(err_msg)
                     print(f"⚠️ {agent_name} {err_msg}")
             except Exception as e:
-                err_msg = f"groq-key{key_idx}/{model_name}: {str(e)[:140]}"
+                err_msg = scrub_secrets(f"groq-key{key_idx}/{model_name}: {str(e)[:140]}")
                 errors.append(err_msg)
                 print(f"⚠️ {agent_name} {err_msg}")
 

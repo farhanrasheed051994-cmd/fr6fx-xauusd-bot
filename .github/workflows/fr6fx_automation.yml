@@ -40,7 +40,7 @@ jobs:
   # JOB A: Sync new PDF/Markdown strategy rules to Supabase pgvector whenever knowledge/ changes
   sync-knowledge-base:
     if: >
-      (github.event_name == 'push' && (contains(join(github.event.head_commit.modified, ','), 'knowledge/') || contains(join(github.event.head_commit.added, ','), 'knowledge/'))) ||
+      (github.event_name == 'push' && (contains(toJSON(github.event.commits.*.modified), 'knowledge/') || contains(toJSON(github.event.commits.*.added), 'knowledge/'))) ||
       github.event.inputs.mode == 'train'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -128,7 +128,10 @@ jobs:
   # JOB D: Main Reels & Telegram Publishing Pipeline (Weekday MT5 Push + Weekend Queue)
   run-fr6fx-pipeline:
     if: >
-      (github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'WeekendPen:') && !startsWith(github.event.head_commit.message, 'Update FR6FX')) ||
+      (github.event_name == 'push' &&
+        !startsWith(github.event.head_commit.message, 'WeekendPen:') &&
+        !startsWith(github.event.head_commit.message, 'Update FR6FX') &&
+        (contains(toJSON(github.event.commits.*.modified), 'data/mt5_data.json') || contains(toJSON(github.event.commits.*.added), 'data/mt5_data.json'))) ||
       github.event.inputs.mode == 'weekday' ||
       github.event.inputs.mode == 'auto'
     runs-on: ubuntu-latest
@@ -173,13 +176,15 @@ jobs:
           path: |
             remotion/node_modules
             ~/.cache/remotion
-          key: remotion-${{ runner.os }}-${{ hashFiles('remotion/package.json') }}
+          key: remotion-${{ runner.os }}-${{ hashFiles('remotion/package.json', 'remotion/package-lock.json') }}
 
       - name: Install Remotion & Headless Chrome
         if: steps.remotion-cache.outputs.cache-hit != 'true'
         run: |
           if [ -f "remotion/package.json" ]; then
-            cd remotion && npm install --no-audit --no-fund && npx remotion browser ensure
+            cd remotion
+            if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+            npx remotion browser ensure
           fi
 
       - name: Phase 1 - Run Multi-Agent SMC, Fundamental & SEO Analysis
@@ -195,7 +200,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           TELEGRAM_LINK: ${{ secrets.TELEGRAM_LINK }}
-        run: python audit_pipeline.py && python analyze_session.py
+        run: python audit_pipeline.py && python analyze_session.py  # aborts if MT5 data is older than MAX_DATA_AGE_MINS (45)
 
       - name: Phase 2 - Render Animated Reel & Institutional Telegram Chart
         env:
@@ -278,6 +283,6 @@ jobs:
           run_id = os.environ.get("GITHUB_RUN_ID", "")
           if tok and chat:
               url = f"https://api.telegram.org/bot{tok}/sendMessage"
-              msg = f"?? FR6FX GitHub Pipeline Failed! Check logs: https://github.com/{repo}/actions/runs/{run_id}"
+              msg = f"🚨 FR6FX GitHub Pipeline Failed! Check logs: https://github.com/{repo}/actions/runs/{run_id}"
               requests.post(url, data={"chat_id": chat, "text": msg}, timeout=15)
           PYEOF

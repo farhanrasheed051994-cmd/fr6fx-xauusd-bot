@@ -43,6 +43,7 @@ export interface ReelProps {
     callout_label?: string;
     view_mode?: string;
     accent?: string;
+    live_pulse?: boolean; // opt-in cosmetic tick animation (synthetic movement)
   };
   candles15m: CandleItem[];
   candles5m: CandleItem[];
@@ -84,7 +85,9 @@ export const TradingViewReel: React.FC<ReelProps> = ({
 
   const accentColor = session.toLowerCase().includes("london") ? "#f59e0b" : session.toLowerCase().includes("new york") ? "#38bdf8" : (chartFocus?.accent || "#f97316");
   const viewMode = chartFocus?.view_mode || "default";
-  const tickPulse = Math.sin(frame * 0.24) * 0.28;
+  // Synthetic price wiggle is OFF by default: the reel must show real prices only.
+  const tickPulse = chartFocus?.live_pulse ? Math.sin(frame * 0.24) * 0.28 : 0;
+  const askBase = Number(smc.gold_ask ?? smc.live_price); // real MT5 ask, not bid + fake spread
   useEffect(() => {
     const buildChart = (
       el: HTMLDivElement | null,
@@ -376,7 +379,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               SELL {(Number(smc.live_price) + tickPulse).toFixed(2)}
             </span>
             <span style={{ backgroundColor: "#172033", border: "1px solid #2962ff", color: "#93c5fd", padding: "2px 8px", borderRadius: 5, fontSize: 15 }}>
-              BUY {(Number(smc.live_price) + tickPulse + 0.14).toFixed(2)}
+              BUY {(askBase + tickPulse).toFixed(2)}
             </span>
           </div>
           {lastCandle && (

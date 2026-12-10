@@ -33,19 +33,59 @@ def load_recent_hooks(limit=8):
     return []
 
 def fetch_live_gold_autocomplete():
+    """Google autocomplete suggestions (JSON endpoint; the bare google.com URL returns HTML)."""
     suggestions = []
     for q in ("xauusd", "gold price", "xauusd analysis"):
         try:
             resp = requests.get(
-                "https://google.com",
+                "https://suggestqueries.google.com/complete/search",
                 params={"client": "firefox", "q": q},
+                headers={"User-Agent": "Mozilla/5.0"},
                 timeout=5,
             )
             if resp.status_code == 200:
-                suggestions.extend(resp.json()[1][:4])
-        except Exception:
-            pass
+                suggestions.extend(str(x) for x in resp.json()[1][:4])
+            else:
+                print(f"⚠️ Autocomplete HTTP {resp.status_code} for '{q}'")
+        except Exception as e:
+            print(f"⚠️ Autocomplete failed for '{q}': {type(e).__name__}")
     return list(dict.fromkeys(suggestions))[:8]
+
+
+def _cut(text, limit):
+    """Trim to `limit` chars on a word boundary."""
+    text = str(text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0]
+    return (cut or text[:limit]).rstrip(" -|,:")
+
+
+def sanitize_yt_metadata(seo):
+    """Enforce YouTube limits so an LLM answer can never make the upload fail."""
+    title = re.sub(r"\s+", " ", str(seo.get("yt_title", ""))).strip()
+    suffix = ""
+    if title.lower().endswith("#shorts"):
+        title, suffix = title[: -len("#shorts")].rstrip(), " #Shorts"
+    seo["yt_title"] = (_cut(title, 95 - len(suffix)) + suffix).strip() or "XAUUSD Analysis #Shorts"
+
+    seo["yt_description"] = str(seo.get("yt_description", ""))[:4800]
+
+    tags, total = [], 0
+    raw_tags = seo.get("yt_tags") or []
+    if isinstance(raw_tags, str):
+        raw_tags = raw_tags.split(",")
+    for t in raw_tags:
+        t = re.sub(r"[<>]", "", str(t)).strip().lstrip("#")
+        if not t or len(t) > 60 or t.lower() in (x.lower() for x in tags):
+            continue
+        cost = len(t) + (2 if " " in t else 0) + 1  # YouTube counts quotes + separator
+        if total + cost > 470:
+            break
+        tags.append(t)
+        total += cost
+    seo["yt_tags"] = tags[:15]
+    return seo
 
 def build_seo_package(smc, session_name, analysis=None):
     analysis = analysis or {}
@@ -65,8 +105,8 @@ def build_seo_package(smc, session_name, analysis=None):
     )
 
     fallback = {
-        "varied_hook_headline": f"GOLD {live_price} {setup.get('direction', 'SETUP')} MAP"[:38],
-        "yt_title": f"XAUUSD {session_name}: Watch {live_price} Liquidity ({date_str}) #Shorts"[:85],
+        "varied_hook_headline": _cut(f"GOLD {live_price} {setup.get('direction', 'SETUP')} MAP", 38),
+        "yt_title": f"XAUUSD {session_name}: Watch {live_price} Liquidity ({date_str}) #Shorts",
         "yt_description": (
             f"XAUUSD {session_name} Smart Money Concepts & Liquidity Map ({date_str}).\n"
             f"Bias: {bias_label} | {levels_summary}\n"
@@ -156,6 +196,6 @@ Return ONLY valid JSON with exact keys:
         parsed.setdefault("fb_first_comment", fallback["fb_first_comment"])
         parsed["tg_report_seo"] = fallback["tg_report_seo"]
         parsed["model_used"] = model_used
-        return parsed
+        return sanitize_yt_metadata(parsed)
 
-    return fallback
+    return sanitize_yt_metadata(fallback)

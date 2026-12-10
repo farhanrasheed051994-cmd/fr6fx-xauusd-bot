@@ -17,12 +17,13 @@ from config import load_env, scrub_secrets
 load_env()
 
 from agents.channel_pilot import post_channel_update
-from seo_engine import build_seo_package
+from seo_engine import build_seo_package, sanitize_yt_metadata
 
 GOOGLE_TOKEN_URL = "https://" + ".".join(["oauth2", "googleapis", "com"]) + "/token"
-FB_GRAPH_BASE = "https://" + ".".join(["graph", "facebook", "com"]) + "/v21.0"
+GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0").strip() or "v21.0"
+FB_GRAPH_BASE = "https://" + ".".join(["graph", "facebook", "com"]) + f"/{GRAPH_VERSION}"
 FB_RUPLOAD_BASE = (
-    "https://" + ".".join(["rupload", "facebook", "com"]) + "/video-upload/v21.0"
+    "https://" + ".".join(["rupload", "facebook", "com"]) + f"/video-upload/{GRAPH_VERSION}"
 )
 
 
@@ -44,6 +45,12 @@ def safe_json(resp, label):
             f"❌ {label} Non-JSON Response (HTTP {resp.status_code}): {scrub_secrets(resp.text[:300])}"
         )
         return {}
+
+
+def check_meta(resp, label):
+    """Like raise_for_status(), but keeps Meta's JSON error body in the exception."""
+    if resp.status_code >= 400:
+        raise RuntimeError(f"{label} HTTP {resp.status_code}: {scrub_secrets(resp.text[:400])}")
 
 
 def upload_youtube_short(
@@ -107,7 +114,7 @@ def upload_youtube_short(
                     }
                 },
             ).execute()
-            print("✅ YouTube SEO Top Comment Posted")
+            print("✅ YouTube link comment posted (the API cannot pin it; pin it manually in YouTube Studio)")
         except Exception as ce:
             print("⚠️ YouTube Comment Skipped:", ce)
 
@@ -127,7 +134,7 @@ def create_temp_public_url(video_path, release_tag):
 
     try:
         subprocess.run(
-            [gh_bin, "release", "delete", release_tag, "-y"],
+            [gh_bin, "release", "delete", release_tag, "-y", "--cleanup-tag"],
             cwd=os.getcwd(),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -208,7 +215,7 @@ def upload_instagram_reel(video_url, caption):
         },
         timeout=30,
     )
-    resp.raise_for_status()
+    check_meta(resp, "Instagram Container")
     r = safe_json(resp, "Instagram Container")
     creation_id = r.get("id")
     if not creation_id:
@@ -223,7 +230,7 @@ def upload_instagram_reel(video_url, caption):
             params={"fields": "status_code,status", "access_token": token},
             timeout=20,
         )
-        st_resp.raise_for_status()
+        check_meta(st_resp, "Instagram Status")
         st_data = safe_json(st_resp, "Instagram Status")
         st = st_data.get("status_code")
         if st == "FINISHED":
@@ -250,7 +257,7 @@ def upload_instagram_reel(video_url, caption):
         data={"creation_id": creation_id, "access_token": token},
         timeout=30,
     )
-    pub_resp.raise_for_status()
+    check_meta(pub_resp, "Instagram Publish")
     pub_json = safe_json(pub_resp, "Instagram Publish")
     if pub_json.get("id"):
         print("✅ Instagram Reel Live:", scrub_secrets(pub_json))
@@ -271,7 +278,7 @@ def upload_facebook_reel(video_url, caption, first_comment=""):
         data={"upload_phase": "start", "access_token": page_token},
         timeout=30,
     )
-    start_resp.raise_for_status()
+    check_meta(start_resp, "Facebook Start")
     start_data = safe_json(start_resp, "Facebook Start")
     video_id = start_data.get("video_id")
     if not video_id:
@@ -298,7 +305,7 @@ def upload_facebook_reel(video_url, caption, first_comment=""):
         },
         timeout=30,
     )
-    fin_resp.raise_for_status()
+    check_meta(fin_resp, "Facebook Finish")
     fin_json = safe_json(fin_resp, "Facebook Finish")
     ok = bool(fin_json.get("success"))
     if ok:
@@ -316,6 +323,31 @@ def upload_facebook_reel(video_url, caption, first_comment=""):
     else:
         print("❌ Facebook Finish Error:", scrub_secrets(fin_json))
     return {"status": "OK" if ok else "ERROR", "video_id": video_id, "detail": fin_json}
+
+
+def wait_for_facebook_processing(video_id, page_token, timeout_sec=240):
+    """Poll the reel until Meta has fetched the file (so deleting the release is safe)."""
+    deadline = time.time() + timeout_sec
+    last = "unknown"
+    while time.time() < deadline:
+        try:
+            r = requests.get(
+                f"{FB_GRAPH_BASE}/{video_id}",
+                params={"fields": "status", "access_token": page_token},
+                timeout=20,
+            )
+            st = safe_json(r, "Facebook Status").get("status") or {}
+            last = str(st.get("video_status", "unknown"))
+            if last in ("ready", "published", "complete"):
+                return True
+            if last == "error":
+                print("❌ Facebook processing error:", scrub_secrets(st))
+                return False
+        except Exception as e:
+            print("⚠️ Facebook status poll failed:", scrub_secrets(str(e)))
+        time.sleep(10)
+    print(f"⚠️ Facebook still '{last}' after {timeout_sec}s; continuing.")
+    return False
 
 
 def send_private_summary_notification(
@@ -408,35 +440,26 @@ def main():
     session = analysis["session"]
     is_weekend = False
 
-    seo = build_seo_package(smc, session, analysis)
     pre_seo = analysis.get("seo") or {}
     if pre_seo.get("yt_title"):
-        seo["yt_title"] = pre_seo["yt_title"]
-        seo["yt_description"] = pre_seo.get("yt_description", seo["yt_description"])
-        seo["yt_tags"] = pre_seo.get("yt_tags", seo["yt_tags"])
-        seo["yt_pinned_comment"] = pre_seo.get(
-            "yt_pinned_comment", seo["yt_pinned_comment"]
-        )
-        if pre_seo.get("ig_caption"):
-            seo["ig_caption"] = pre_seo["ig_caption"]
-        elif pre_seo.get("ig_fb_caption"):
-            seo["ig_caption"] = pre_seo["ig_fb_caption"]
-        if pre_seo.get("fb_caption"):
-            seo["fb_caption"] = pre_seo["fb_caption"]
-        elif pre_seo.get("ig_fb_caption"):
-            seo["fb_caption"] = pre_seo["ig_fb_caption"]
+        seo = dict(pre_seo)
+        seo.setdefault("ig_caption", pre_seo.get("ig_fb_caption", ""))
+        seo.setdefault("fb_caption", pre_seo.get("ig_fb_caption", ""))
+        seo.setdefault("yt_description", "")
+        seo.setdefault("yt_pinned_comment", "")
+        seo.setdefault("yt_tags", [])
+    else:  # analysis carried no SEO package: build one (single LLM call)
+        seo = build_seo_package(smc, session, analysis)
+    seo = sanitize_yt_metadata(seo)
 
     fb_first_comment = pre_seo.get("fb_first_comment", "")
 
-    run_key = "|".join(
-        str(part)
-        for part in (
-            session,
-            is_weekend,
-            smc.get("mt5_time") or "",
-            analysis.get("hook_title") or "",
-        )
-    )
+    # One key per MT5 snapshot + session. (LLM text such as the hook changes on every run,
+    # so it must NOT be part of the key or retries would republish.)
+    snapshot = smc.get("exported_utc") or ""
+    if not snapshot:
+        raise RuntimeError("smc data has no exported_utc; cannot build a safe run key")
+    run_key = "|".join(str(part) for part in (session, is_weekend, snapshot))
     previous_run = load_json_safe("state/last_run.json", {})
     previous_platforms = (
         previous_run.get("platforms", {})
@@ -504,9 +527,9 @@ def main():
                         fb_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
                         print("❌ Facebook Upload Error:", fb_res["detail"])
 
-                # Give Meta's async ingestion servers time to finish pulling the release MP4 before deleting
-                if fb_res.get("status") == "OK":
-                    time.sleep(15)
+                # Meta pulls the release MP4 asynchronously: wait until it is done before deleting it.
+                if fb_res.get("status") == "OK" and fb_res.get("video_id"):
+                    wait_for_facebook_processing(fb_res["video_id"], get_secret("FB_PAGE_TOKEN"))
             else:
                 if need_ig:
                     ig_res = {
@@ -522,7 +545,7 @@ def main():
             gh_bin = shutil.which("gh")
             if gh_bin:
                 subprocess.run(
-                    [gh_bin, "release", "delete", release_tag, "-y"],
+                    [gh_bin, "release", "delete", release_tag, "-y", "--cleanup-tag"],
                     cwd=os.getcwd(),
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
@@ -548,7 +571,6 @@ def main():
     )
 
     statuses = [r.get("status") for r in (yt_res, ig_res, fb_res, tg_res)]
-    any_succeeded = any(s == "OK" for s in statuses)
     any_failed = any(s == "ERROR" for s in statuses)
 
     os.makedirs("state", exist_ok=True)

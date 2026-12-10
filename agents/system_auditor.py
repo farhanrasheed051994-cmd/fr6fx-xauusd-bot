@@ -174,9 +174,6 @@ def run_system_audit():
     gemini_key, _, _ = _get_keys()
     gh_runs = fetch_recent_gh_runs(10)
     last_run = read_json_safe("state/last_run.json", {})
-    weekend_q = read_json_safe("queue/weekend_reels.json", [])
-    if not isinstance(weekend_q, list):
-        weekend_q = []
     analytics_log = read_json_safe("state/analytics_log.json", [])
     if not isinstance(analytics_log, list):
         analytics_log = []
@@ -184,11 +181,11 @@ def run_system_audit():
 
     prompt = f"""
 You are SystemAuditor, the Lead Systems Administrator and Senior AI Developer for the FR6FX Multi-Agent Automation Project.
-You have complete visibility into the repository's source files, GitHub Actions execution logs, platform publishing states, and weekend queues.
+You have complete visibility into the repository's source files, GitHub Actions execution logs, platform publishing states.
 
 Inspect everything thoroughly for:
 1. Code bugs, syntax/path issues, regex flaws, missing error handlers, or API scope gaps.
-2. Operational workflow bottlenecks across Weekday Runs, 30-min Monitor, Saturday Prep, Weekend Publishing, and Knowledge Sync.
+2. Operational workflow bottlenecks across the push-triggered Pipeline, the 30-min Monitor, and Knowledge Sync.
 3. High-impact engineering enhancements to improve reliability, self-healing, and automation autonomy.
 
 RECENT GITHUB ACTIONS RUNS:
@@ -199,9 +196,6 @@ LAST PUBLISH RUN TELEMETRY:
 
 RECENT PLATFORM LOG (last 10 entries):
 {json.dumps(analytics_log[-10:], indent=2)}
-
-WEEKEND QUEUE ({len(weekend_q)} items):
-{json.dumps([{"slot": q.get("slot"), "used": q.get("used"), "hook": q.get("hook_headline")} for q in weekend_q], indent=2)}
 
 COMPLETE PROJECT SOURCE DIGEST:
 {code_digest}

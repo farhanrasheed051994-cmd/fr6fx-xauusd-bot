@@ -1,5 +1,4 @@
 import ast
-import json
 import pathlib
 import re
 import sys
@@ -25,6 +24,9 @@ def check_python_files(py_files):
         txt = raw.decode("utf-8", errors="replace")
         if pf != "audit_pipeline.py" and ("\u00e2\u20ac" in txt or "\u00c3" in txt):
             errors.append(f"Encoding glitch (mojibake) in {pf}")
+        # Emoji that were destroyed by a bad save show up as literal "??" / "?" before markup.
+        if pf != "audit_pipeline.py" and re.search(r'["\']\?{1,2}\s*<[a-z]|["\']\?\?\s', txt):
+            errors.append(f"Corrupted emoji ('??') inside a string in {pf}")
         try:
             tree = ast.parse(txt, filename=pf)
         except SyntaxError as e:
@@ -40,6 +42,24 @@ def check_python_files(py_files):
                 imports.add(node.module.replace(".", "/"))
         defined_imports[pf] = imports
     return errors, defined_imports
+
+
+def check_text_files():
+    """.gitignore / workflow must be valid UTF-8 (a UTF-16 .gitignore silently ignores nothing)."""
+    errors = []
+    for name in (".gitignore", "requirements.txt", ".github/workflows/fr6fx_automation.yml"):
+        path = pathlib.Path(name)
+        if not path.exists():
+            continue
+        raw = path.read_bytes()
+        if b"\x00" in raw or raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+            errors.append(f"{name} is not UTF-8 (UTF-16/NUL bytes found)")
+            continue
+        txt = raw.decode("utf-8", errors="replace")
+        if name.endswith(".yml") and re.search(r'(^|["\'\s])\?\?\s+[A-Za-z]', txt, re.M):
+            errors.append(f"Corrupted emoji ('??') in {name}")
+    return errors
+
 
 def check_workflow_paths(all_files):
     wf = pathlib.Path(".github/workflows/fr6fx_automation.yml")
@@ -74,7 +94,7 @@ def check_orphans(py_files, defined_imports):
 def check_schema_contracts():
     errors = []
     smc_txt = pathlib.Path("smc_engine.py").read_text(encoding="utf-8")
-    for key in ("live_price", "m5_status", "m5_confirmed", "equilibrium", "supply_zone", "demand_zone", "watch_low", "watch_high", "invalidation", "trade_setup", "dxy_bias", "bias_label"):
+    for key in ("live_price", "m5_status", "m5_confirmed", "equilibrium", "supply_zone", "demand_zone", "watch_low", "watch_high", "invalidation", "trade_setup", "dxy_bias", "bias_label", "gold_ask", "dxy_stale", "exported_utc", "mt5_age_mins"):
         if f'"{key}"' not in smc_txt:
             errors.append(f"smc_engine.py missing expected output key: {key}")
 
@@ -93,8 +113,9 @@ def main():
     wf_errors = check_workflow_paths(all_files)
     orphans = check_orphans(py_files, imports_map)
     schema_errors = check_schema_contracts()
+    py_errors += check_text_files()
 
-    print(f"=== FR6FX FULL-STACK ALIGNMENT AUDIT ===")
+    print("=== FR6FX FULL-STACK ALIGNMENT AUDIT ===")
     print(f"Tracked files: {len(all_files)} | Python modules: {len(py_files)}")
     print(f"1. Syntax/BOM/Encoding: {'PASS' if not py_errors else 'FAIL -> ' + str(py_errors)}")
     print(f"2. Workflow Paths:      {'PASS' if not wf_errors else 'FAIL -> ' + str(wf_errors)}")
