@@ -1,11 +1,8 @@
 {
-  "updated_utc": "2026-12-10 13:20:15",
-  "top_catalyst": "Markets await crucial US CPI data releases at 13:30 UTC amid shifting Federal Reserve rate outlooks.",
-  "news_risk_warning": "CRITICAL: High-impact USD Core CPI and CPI data releasing in 11 minutes at 13:30 UTC. Expect severe volatility.",
+  "updated_utc": "2026-12-11 07:46:03",
+  "top_catalyst": "Critical technical support holds as gold establishes higher session lows heading into London trade.",
+  "news_risk_warning": "Clear macro window through London session with FOMC Waller speaking at 19:00 UTC.",
   "calendar_events": [
-    "[High] 13:30 UTC: Core CPI m/m (Forecast: 0.2%, Prev: 0.3%)",
-    "[High] 13:30 UTC: Core CPI y/y (Forecast: 2.9%, Prev: 2.6%)",
-    "[High] 13:30 UTC: CPI m/m (Forecast: -0.1%, Prev: 0.4%)",
-    "[High] 13:30 UTC: CPI y/y (Forecast: 3.7%, Prev: 3.7%)"
+    "[Medium] 19:00 UTC: FOMC Member Waller Speaks (Forecast: N/A, Prev: N/A)"
   ]
 }

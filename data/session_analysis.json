@@ -1,20 +1,20 @@
 {
   "institutional_bias": "BULLISH",
-  "confidence_score": 75,
-  "top_catalyst": "Markets await crucial US CPI data releases at 13:30 UTC amid shifting Federal Reserve rate outlooks.",
-  "news_risk_warning": "CRITICAL: High-impact USD Core CPI and CPI data releasing in 11 minutes at 13:30 UTC. Expect severe volatility.",
-  "market_narrative": "Gold is currently trading inside a defined range with a bullish M15 structure holding above support. Price is magnetizing toward buy-side liquidity resting at the equal highs near three thousand seven hundred ninety dollars. Smart money is currently testing the lower demand order block while retail traders panic over macro headwinds. We are positioned for a continuation long once confirmation triggers above the micro consolidation resistance.",
-  "execution_plan": "Wait for a clean 5-minute candle close above three thousand seven hundred ninety-one dollars and eighteen cents inside the watch zone of three thousand seven hundred sixty-eight dollars to three thousand seven hundred seventy-six dollars. Enter long with a stop loss at three thousand six hundred sixty-two dollars and thirty cents, targeting three thousand seven hundred ninety-six dollars and seventy-four cents.",
+  "confidence_score": 60,
+  "top_catalyst": "Critical technical support holds as gold establishes higher session lows heading into London trade.",
+  "news_risk_warning": "Clear macro window through London session with FOMC Waller speaking at 19:00 UTC.",
+  "market_narrative": "Gold broke structure bullishly on the fifteen-minute timeframe above thirty-six fifty-seven following an Asian range expansion. Price is currently trading extended in premium above the fifty percent equilibrium at thirty-six eighty-one, making current highs unfavorable for immediate entries. Institutional order flow favors waiting for a pullback into the unmitigated demand imbalance and discount order block before continuation toward supply.",
+  "execution_plan": "Wait for price to retrace into the demand order block between $3662.55 and $3670.08. Require an M5 bullish change of character above $3670.74 with limit or market entry at $3666.32, stop loss at $3657.24, and take profit at $3693.46.",
   "alert_worthy": true,
-  "private_alert_html": "<b>\ud83d\udea8 GOLD NY SESSION ALERT: LONG SETUP PENDING</b><br><br><b>Status:</b> Waiting for M5 close above $3791.18<br><b>Zone:</b> $3768.06 - $3776.22<br><b>Target:</b> $3796.74 | <b>SL:</b> $3762.30<br><i>High-impact CPI data imminent at 13:30 UTC!</i>",
-  "hook_headline": "THE RETAIL LIQUIDITY TRAP",
-  "voiceover_script": "Gold is holding steady during the New York session while the market prepares for crucial inflation data arriving in just a few minutes. Price is currently testing our lower demand zone near three thousand seven hundred seventy-two dollars, setting up a clean sweep toward buy-side liquidity resting above three thousand seven hundred ninety dollars. We are waiting for a confirmed five-minute close above three thousand seven hundred ninety-one dollars before executing our long position, keeping a strict stop loss below three thousand seven hundred sixty-two dollars. Let us see if smart money delivers the breakout or if we wait for the next rotation.",
-  "telegram_caption": "\u26a1 <b>Gold Institutional Update - NY Session</b>\n\n\u2022 <b>Bias:</b> Bullish setup inside range targeting buy-side liquidity at $3790.30\n\u2022 <b>Watch Zone:</b> $3768.06 - $3776.22 demand block\n\u2022 <b>Action Plan:</b> Pending M5 close above $3791.18 for long entry\n\u2022 <b>Risk Management:</b> Entry $3772.14 | Stop Loss $3762.30 | Take Profit $3796.74 (1:2.5 R:R)",
+  "private_alert_html": "<b>[XAUUSD SMC ALERT: BULLISH PULLBACK SETUP]</b><br>\u2022 <b>Status:</b> PENDING RETRACEMENT<br>\u2022 <b>Watch Zone:</b> $3662.55 \u2013 $3670.08 (Demand OB + FVG)<br>\u2022 <b>Trigger:</b> M5 Bullish CHoCH above $3670.74<br>\u2022 <b>Entry:</b> $3666.32 | <b>SL:</b> $3657.24 | <b>TP:</b> $3693.46 (1:3.0 R:R)<br>\u2022 <b>Invalidation:</b> Sustained close below $3657.24",
+  "hook_headline": "SMART MONEY GOLD LIQUIDITY TRAP",
+  "voiceover_script": "Gold has pushed higher during the London open, confirming institutional buyers are stepping in after sweeping Asian liquidity. However, price is currently trading in premium territory, so chasing the market here is dangerous. Smart money is waiting for an engineered pullback into our key demand zone between thirty-six sixty-two and thirty-six seventy. Once lower timeframe structure confirms institutional accumulation, we target thirty-six ninety-three with risk protected below thirty-six fifty-seven. But if price breaks below thirty-six fifty-seven, this entire bullish setup is invalidated.",
+  "telegram_caption": "\u2022 <b>Bias & Structure:</b> Bullish alignment confirmed via M15 structural break above $3657.65\n\u2022 <b>Watch Zone:</b> Discount Demand OB + FVG at $3662.55 \u2013 $3670.08\n\u2022 <b>Trigger:</b> Awaiting M5 bullish shift above $3670.74 on retest\n\u2022 <b>Trade Setup:</b> Long Entry $3666.32 | SL $3657.24 | TP $3693.46 (1:3.0 R:R)",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "NY LIQUIDITY TRAP"
+    "callout_label": "LONDON DEMAND RETEST"
   },
-  "model_used": "gemini-3.5-flash-lite (key#1)"
+  "model_used": "gemini-3.8-flash (key#1)"
 }
