@@ -1650,5 +1650,45 @@
         }
       }
     }
+  },
+  {
+    "run_key": "New York Session|False|2026-12-11 13:01:37",
+    "published_utc": "2026-12-11 13:14:07",
+    "session": "New York Session",
+    "is_weekend": false,
+    "hook_title": "DXY +0.3% SQUEEZES GOLD $3710",
+    "yt_title": "DXY +0.3% Surge Hits Gold $3710 Breakdown #Shorts",
+    "platforms": {
+      "youtube": {
+        "status": "ERROR",
+        "detail": "('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+      },
+      "instagram": {
+        "status": "OK",
+        "media_id": "17960038773314461"
+      },
+      "facebook": {
+        "status": "OK",
+        "video_id": "2047357783067323",
+        "detail": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122140107621400356"
+        }
+      },
+      "telegram_channel": {
+        "status": "OK",
+        "actions": {
+          "photo": {
+            "status": "OK",
+            "message_id": 135
+          },
+          "video": {
+            "status": "OK",
+            "message_id": 136
+          }
+        }
+      }
+    }
   }
 ]

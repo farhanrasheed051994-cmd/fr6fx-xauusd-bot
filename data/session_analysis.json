@@ -1,20 +1,20 @@
 {
-  "institutional_bias": "BULLISH",
-  "confidence_score": 60,
-  "top_catalyst": "Critical technical support holds as gold establishes higher session lows heading into London trade.",
-  "news_risk_warning": "Clear macro window through London session with FOMC Waller speaking at 19:00 UTC.",
-  "market_narrative": "Gold broke structure bullishly on the fifteen-minute timeframe above thirty-six fifty-seven following an Asian range expansion. Price is currently trading extended in premium above the fifty percent equilibrium at thirty-six eighty-one, making current highs unfavorable for immediate entries. Institutional order flow favors waiting for a pullback into the unmitigated demand imbalance and discount order block before continuation toward supply.",
-  "execution_plan": "Wait for price to retrace into the demand order block between $3662.55 and $3670.08. Require an M5 bullish change of character above $3670.74 with limit or market entry at $3666.32, stop loss at $3657.24, and take profit at $3693.46.",
+  "institutional_bias": "BEARISH",
+  "confidence_score": 78,
+  "top_catalyst": "A strengthening US Dollar past 105.10 and persistent Fed rate pressure weigh heavily on precious metals.",
+  "news_risk_warning": "Clear macro window until FOMC Member Waller speaks at 19:00 UTC.",
+  "market_narrative": "Gold is trading deep in premium territory above the 50% equilibrium level of $3697.45, creating an optimal zone for institutional distribution. With DXY advancing to 105.146 (+0.3%), upside momentum is stalling right beneath the primary supply boundary. The M15 bearish change of character below $3718.5 confirms that market makers are positioning to clear sell-side liquidity resting at the $3641.28 equal lows.",
+  "execution_plan": "Wait for price to test the Supply Order Block between $3725.40 and $3732.35, then require a confirmed M5 bearish change of character below $3729.94 prior to entry. Invalidation is defined by a close above $3736.90.",
   "alert_worthy": true,
-  "private_alert_html": "<b>[XAUUSD SMC ALERT: BULLISH PULLBACK SETUP]</b><br>\u2022 <b>Status:</b> PENDING RETRACEMENT<br>\u2022 <b>Watch Zone:</b> $3662.55 \u2013 $3670.08 (Demand OB + FVG)<br>\u2022 <b>Trigger:</b> M5 Bullish CHoCH above $3670.74<br>\u2022 <b>Entry:</b> $3666.32 | <b>SL:</b> $3657.24 | <b>TP:</b> $3693.46 (1:3.0 R:R)<br>\u2022 <b>Invalidation:</b> Sustained close below $3657.24",
-  "hook_headline": "SMART MONEY GOLD LIQUIDITY TRAP",
-  "voiceover_script": "Gold has pushed higher during the London open, confirming institutional buyers are stepping in after sweeping Asian liquidity. However, price is currently trading in premium territory, so chasing the market here is dangerous. Smart money is waiting for an engineered pullback into our key demand zone between thirty-six sixty-two and thirty-six seventy. Once lower timeframe structure confirms institutional accumulation, we target thirty-six ninety-three with risk protected below thirty-six fifty-seven. But if price breaks below thirty-six fifty-seven, this entire bullish setup is invalidated.",
-  "telegram_caption": "\u2022 <b>Bias & Structure:</b> Bullish alignment confirmed via M15 structural break above $3657.65\n\u2022 <b>Watch Zone:</b> Discount Demand OB + FVG at $3662.55 \u2013 $3670.08\n\u2022 <b>Trigger:</b> Awaiting M5 bullish shift above $3670.74 on retest\n\u2022 <b>Trade Setup:</b> Long Entry $3666.32 | SL $3657.24 | TP $3693.46 (1:3.0 R:R)",
+  "private_alert_html": "<b>\ud83d\udea8 INSTITUTIONAL SHORT SETUP PENDING: XAUUSD</b><br/><br/><b>Bias:</b> Bearish (Score: 78/100)<br/><b>Watch Zone:</b> $3725.40 - $3732.35 (Supply OB)<br/><b>Trigger Criteria:</b> M5 Bearish CHoCH below $3729.94<br/><b>Planned Entry:</b> $3728.88<br/><b>Stop Loss:</b> $3736.90<br/><b>Target:</b> $3668.99 (1:7.5 R:R)<br/><b>Macro:</b> DXY +0.3% | Clear window until 19:00 UTC",
+  "hook_headline": "GOLD INSTITUTIONAL LIQUIDITY TRAP",
+  "voiceover_script": "Gold is trading in premium territory, but the smart money is setting a clear short trap. While retail buyers chase morning momentum, higher dollar strength at one hundred five is capping gains. We are monitoring a pending setup, waiting patiently for price to pull back into our supply zone between 3725 and 3732. Once a lower timeframe trend reversal confirms, our target rests down at 3669. Keep watching this key resistance because the next institutional drop hinges on this exact level.",
+  "telegram_caption": "\u2022 Institutional Bias: Bearish below $3736.90\n\u2022 Watch Zone: $3725.40 - $3732.35 Supply Order Block\n\u2022 Trigger & Targets: Entry $3728.88 | Stop $3736.90 | Take Profit $3668.99 (1:7.5 R:R)\n\u2022 Macro Context: DXY firm at 105.15 with premium liquidity swept above $3697.45 equilibrium",
   "chart_focus": {
     "highlight_asia": true,
     "highlight_fvg": true,
     "show_rr_box": true,
-    "callout_label": "LONDON DEMAND RETEST"
+    "callout_label": "SUPPLY WATCH ZONE"
   },
   "model_used": "gemini-3.8-flash (key#1)"
 }
