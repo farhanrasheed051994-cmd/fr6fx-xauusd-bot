@@ -79,6 +79,32 @@ async def generate_voiceover(text, out_mp3):
     gTTS(text=tts_text, lang="en", tld="com", slow=False).save(out_mp3)
 
 
+# Whisper mishears trading jargon; fixed here because captions are shown to viewers.
+_WORD_FIXES = {"bayside": "buy-side", "buyside": "buy-side", "sellside": "sell-side"}
+_PAIR_FIXES = {("by", "side"): "buy-side", ("bay", "side"): "buy-side", ("buy", "side"): "buy-side",
+               ("cell", "side"): "sell-side", ("sell", "side"): "sell-side"}
+_WHISPER_HINT = (
+    "FR6FX XAUUSD gold analysis. Buy-side liquidity, sell-side liquidity, order block, fair value gap, "
+    "break of structure, change of character, stop loss, take profit, risk to reward, five minute, one hour."
+)
+
+
+def _merge_price(words, i):
+    """Join a spoken price that Whisper split ("3"+"790", "37"+"90") into "$3790".
+
+    Returns (text, tokens_consumed) or None. Only 4-digit values starting 2-4 are joined, so
+    ordinary numbers ("15 minutes", "1 to 2") are left alone.
+    """
+    if i + 1 >= len(words):
+        return None
+    a, b = words[i]["word"], words[i + 1]["word"]
+    if not (re.fullmatch(r"\d+", a) and re.fullmatch(r"\d+", b)):
+        return None
+    if (len(a), len(b)) in ((2, 2), (1, 3)) and a[0] in "234":
+        return f"${a}{b}", 2
+    return None
+
+
 def extract_word_captions(audio_path):
     import wave
 
@@ -95,7 +121,7 @@ def extract_word_captions(audio_path):
         )
 
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(audio_np, word_timestamps=True)
+    segments, _ = model.transcribe(audio_np, word_timestamps=True, initial_prompt=_WHISPER_HINT)
     raw_words = []
     for seg in segments:
         for w in seg.words or ():
@@ -113,6 +139,25 @@ def extract_word_captions(audio_path):
     while i < len(raw_words):
         cur = raw_words[i]["word"]
         cur_up = cur.upper()
+
+        # "five" + "-minute" / "stop" + "-loss": glue hyphenated fragments back together
+        if cur.startswith("-") and len(cur) > 1 and merged:
+            merged[-1]["word"] += cur
+            merged[-1]["end"] = raw_words[i]["end"]
+            i += 1
+            continue
+
+        # Mis-heard jargon ("bayside" -> "buy-side", "by side" -> "buy-side")
+        if cur.lower() in _WORD_FIXES:
+            merged.append({"word": _WORD_FIXES[cur.lower()], "start": raw_words[i]["start"], "end": raw_words[i]["end"]})
+            i += 1
+            continue
+        if i + 1 < len(raw_words):
+            pair = (cur.lower(), raw_words[i + 1]["word"].lower())
+            if pair in _PAIR_FIXES:
+                merged.append({"word": _PAIR_FIXES[pair], "start": raw_words[i]["start"], "end": raw_words[i + 1]["end"]})
+                i += 2
+                continue
 
         if (
             cur_up in brand_start
@@ -141,20 +186,14 @@ def extract_word_captions(audio_path):
             i += 1
             continue
 
-        # Merge split 4-digit Gold prices (e.g. "36" + "35" -> "$3635")
+        # Merge split 4-digit Gold prices ("36"+"35" or "3"+"790" -> "$3635" / "$3790")
+        price = _merge_price(raw_words, i)
+        if price:
+            text, used = price
+            merged.append({"word": text, "start": raw_words[i]["start"], "end": raw_words[i + used - 1]["end"]})
+            i += used
+            continue
         cur_digits = re.sub(r"[^\d]", "", cur)
-        if i + 1 < len(raw_words):
-            nxt_digits = re.sub(r"[^\d]", "", raw_words[i + 1]["word"])
-            if len(cur_digits) == 2 and len(nxt_digits) == 2:
-                merged.append(
-                    {
-                        "word": f"${cur_digits}{nxt_digits}",
-                        "start": raw_words[i]["start"],
-                        "end": raw_words[i + 1]["end"],
-                    }
-                )
-                i += 2
-                continue
 
         if len(cur_digits) == 4 and not cur.startswith("$"):
             cur = f"${cur}"
@@ -183,7 +222,7 @@ def detect_stage_timestamps(words, total_dur):
             t3 = round(st, 2)
         elif cur == "watch" and t3 + 1.0 <= st <= total_dur * 0.68:
             t4 = round(st, 2)
-        elif cur in ("5", "five") and "minute" in nxt and t4 + 0.8 <= st <= total_dur - 2.5:
+        elif cur.split("-")[0] in ("5", "five") and ("minute" in cur or "minute" in nxt) and t4 + 0.8 <= st <= total_dur - 2.5:
             t5 = round(st, 2)
         elif ("target" in cur or "stop" in cur or "invalidation" in cur) and t5 + 0.8 <= st <= total_dur - 1.2:
             t6 = round(st, 2)

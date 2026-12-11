@@ -123,12 +123,13 @@ def post_channel_update(
         m5_txt = str(smc.get("m5_status", "PENDING"))
         sweep_txt = str(smc.get("pa_signal", ""))
         dxy_txt = str(smc.get("dxy_bias", ""))
+        dxy_part = "" if smc.get("dxy_stale") else f"  |  💵 <b>DXY:</b> <code>{dxy_txt}</code>"
         tp_note = " (projected)" if setup.get("tp_basis") == "RR-PROJECTED" else ""
 
         caption = (
             f"🟡 <b>FR6FX {session.upper()} - INSTITUTIONAL XAUUSD DESK</b>"
             f"{yt_line}\n\n"
-            f"💰 <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%)  |  💵 <b>DXY:</b> <code>{dxy_txt}</code>\n"
+            f"💰 <b>Spot:</b> <code>${smc.get('live_price')}</code> ({smc.get('pct_change')}%){dxy_part}\n"
             f"🧭 <b>Bias:</b> <b>{bias_txt}</b> ({smc.get('bias_score')}/100)\n"
             f"📊 <b>MTF Structure:</b> H1 {h1_txt} | M15 {m15_txt}\n"
             f"⚡ <b>5M Trigger:</b> <code>{m5_txt}</code>\n"

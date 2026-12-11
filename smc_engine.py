@@ -285,7 +285,7 @@ def get_smc_market_data():
     dxy_chg = round(((dxy_now - dxy_start) / dxy_start) * 100.0, 2)
     dxy_bias = f"{dxy_now} ({'+' if dxy_chg >= 0 else ''}{dxy_chg}%)"
     if dxy_stale:
-        dxy_bias += " [candles stale]"
+        dxy_bias = "n/a (feed stale)"  # never show unreliable DXY to viewers or the LLM
 
     score = 50
     score += 15 if h1_dir == "BULLISH" else (-15 if h1_dir == "BEARISH" else 0)

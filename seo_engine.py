@@ -95,6 +95,7 @@ def build_seo_package(smc, session_name, analysis=None):
     recent_hooks = load_recent_hooks(8)
 
     live_price = f"${smc.get('live_price', '')}"
+    dxy_suffix = "" if smc.get("dxy_stale") else f" | DXY: {smc.get('dxy_bias')}"
     bias_label = analysis.get("institutional_bias") or smc.get("bias_label", "NEUTRAL")
     catalyst = analysis.get("top_catalyst", "")
     setup = smc.get("trade_setup", {})
@@ -110,7 +111,7 @@ def build_seo_package(smc, session_name, analysis=None):
         "yt_description": (
             f"XAUUSD {session_name} Smart Money Concepts & Liquidity Map ({date_str}).\n"
             f"Bias: {bias_label} | {levels_summary}\n"
-            f"5M Status: {smc.get('m5_status', 'Pending')} | DXY: {smc.get('dxy_bias')}\n"
+            f"5M Status: {smc.get('m5_status', 'Pending')}{dxy_suffix}\n"
             f"#XAUUSD #GoldTrading #SmartMoneyConcepts #ForexTrading #Shorts\n"
             f"Educational analysis only. Not financial advice."
         ),
@@ -151,11 +152,22 @@ def build_seo_package(smc, session_name, analysis=None):
         "model_used": "offline-fallback",
     }
 
+    if smc.get("dxy_stale"):
+        hook_requirement = (
+            'an exact price number (e.g., "GOLD $3784 SUPPLY REJECTION"). '
+            "The DXY feed is stale: NEVER mention DXY or the dollar index anywhere."
+        )
+    else:
+        hook_requirement = (
+            'an exact price number or DXY % (e.g., "GOLD $3784 SUPPLY REJECTION" '
+            'or "DXY +0.12% CRUSHES GOLD").'
+        )
+
     prompt = f"""You are the FR6FX YouTube Shorts, Instagram Reels & Facebook Reels Growth Strategist.
 Generate UNIQUE, high-CTR metadata grounded in exact live XAUUSD levels.
 
 Session: {session_name} ({date_str})
-Spot Gold: {live_price} | DXY: {smc.get('dxy_bias')}
+Spot Gold: {live_price}{dxy_suffix}
 Institutional Bias: {bias_label}
 5M Execution Status: {smc.get('m5_status', 'Pending')}
 Catalyst: {catalyst}
@@ -166,7 +178,7 @@ BANNED RECENT HOOKS (DO NOT REPEAT OR PARAPHRASE THESE): {json.dumps(recent_hook
 Telegram Link (ONLY for pinned/first comments, NEVER in yt_description or fb_caption): {TELEGRAM_LINK}
 
 Strict Rules:
-1. varied_hook_headline: 4-5 words, ALL CAPS, MUST include an exact price number or DXY % (e.g., "GOLD $3784 SUPPLY REJECTION" or "DXY +0.12% CRUSHES GOLD"). NEVER use "STOP FOMO BUYING" or "THE EXACT TRAP".
+1. varied_hook_headline: 4-5 words, ALL CAPS, MUST include {hook_requirement} NEVER use "STOP FOMO BUYING" or "THE EXACT TRAP".
 2. yt_title: Under 70 chars, curiosity-driven search title with exact price + #Shorts.
 3. yt_description: 4 lines with exact levels, 5M status, 4 hashtags (#XAUUSD #GoldTrading #SmartMoneyConcepts #Shorts), and educational disclaimer. DO NOT include any URL/link in yt_description (links go in yt_pinned_comment so Shorts algorithm does not throttle reach).
 4. yt_tags: 14 high-intent search tags blending XAUUSD tags + today's trending queries.

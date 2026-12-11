@@ -58,6 +58,11 @@ def check_text_files():
         txt = raw.decode("utf-8", errors="replace")
         if name.endswith(".yml") and re.search(r'(^|["\'\s])\?\?\s+[A-Za-z]', txt, re.M):
             errors.append(f"Corrupted emoji ('??') in {name}")
+    # Remotion sources: a corrupted emoji ends up burned into the published video.
+    for path in sorted(pathlib.Path("remotion/src").glob("*.tsx")):
+        txt = path.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"(^|>)[ \t]*\?\?[ \t]+[A-Z]", txt, re.M):
+            errors.append(f"Corrupted emoji ('??') rendered in {path.as_posix()}")
     return errors
 
 

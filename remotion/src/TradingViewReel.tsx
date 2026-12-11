@@ -697,7 +697,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
         </div>
 
         {/* Human-Edit DXY Correlation Cutaway Pill */}
-        {stage >= 2 && stage <= 4 && smc.dxy_bias && (
+        {stage >= 2 && stage <= 4 && smc.dxy_bias && !smc.dxy_stale && (
           <div
             style={{
               position: "absolute",
@@ -714,7 +714,7 @@ export const TradingViewReel: React.FC<ReelProps> = ({
               boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
             }}
           >
-            ?? DXY {smc.dxy_bias}
+            DXY {smc.dxy_bias}
           </div>
         )}
       </div>
