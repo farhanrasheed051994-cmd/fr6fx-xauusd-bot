@@ -114,6 +114,12 @@ def find_unmitigated_fvg(df_window, live_price, min_gap=1.2):
 
 
 def find_institutional_zones(df_window, atr, live_price):
+    """Nearest *valid* supply above / demand below price.
+
+    A zone is valid while it is un-mitigated: no later candle has CLOSED through it. Price may be
+    inside the zone (that is exactly when a retest setup is live), so zones are not required to
+    sit a fixed distance away from price. Nearest = smallest distance from price (0 if inside).
+    """
     opens, highs, lows, closes = (
         df_window["open"].values,
         df_window["high"].values,
@@ -121,33 +127,41 @@ def find_institutional_zones(df_window, atr, live_price):
         df_window["close"].values,
     )
     zone_w = round(max(atr * 0.85, 4.5), 2)
+    n = len(df_window)
 
     sup_list = []
-    for i in range(2, len(df_window) - 2):
+    for i in range(2, n - 2):
         if closes[i] > opens[i] and closes[i + 1] < opens[i + 1] and (opens[i + 1] - closes[i + 1]) >= atr * 0.5:
             ob_h = round(float(highs[i]), 2)
             ob_l = round(min(float(opens[i]), round(ob_h - zone_w, 2)), 2)
-            if ob_l > live_price + 1.0:
+            ob_l = max(ob_l, round(ob_h - zone_w * 1.5, 2))  # cap zone height
+            broken = float(np.max(closes[i + 2 :])) > ob_h  # a later close above = mitigated
+            if ob_h > live_price + 0.5 and not broken:
                 sup_list.append((ob_l, ob_h))
 
     synthetic = False
     if sup_list:
-        sup_low, sup_high = min(sup_list, key=lambda z: z[0])  # nearest above price
+        sup_low, sup_high = min(sup_list, key=lambda z: (max(0.0, z[0] - live_price), z[0]))
     else:
         synthetic = True
         sup_high = max(round(float(np.max(highs)), 2), round(live_price + zone_w * 1.6, 2))
         sup_low = round(max(live_price + 1.5, sup_high - zone_w), 2)
 
     dem_list = []
-    for i in range(2, len(df_window) - 2):
+    for i in range(2, n - 2):
         if closes[i] < opens[i] and closes[i + 1] > opens[i + 1] and (closes[i + 1] - opens[i + 1]) >= atr * 0.5:
             ob_l = round(float(lows[i]), 2)
             ob_h = round(max(float(opens[i]), round(ob_l + zone_w, 2)), 2)
-            if ob_h < live_price - 1.0:
+            ob_h = min(ob_h, round(ob_l + zone_w * 1.5, 2))  # cap zone height
+            broken = float(np.min(closes[i + 2 :])) < ob_l  # a later close below = mitigated
+            if ob_l < live_price - 0.5 and not broken:
                 dem_list.append((ob_l, ob_h))
 
+    if not synthetic or sup_list:
+        non_overlap = [z for z in dem_list if z[1] < sup_low]
+        dem_list = non_overlap or dem_list
     if dem_list:
-        dem_low, dem_high = max(dem_list, key=lambda z: z[1])  # nearest below price
+        dem_low, dem_high = min(dem_list, key=lambda z: (max(0.0, live_price - z[1]), -z[1]))
     else:
         synthetic = True
         dem_low = min(round(float(np.min(lows)), 2), round(live_price - zone_w * 1.6, 2))
@@ -163,6 +177,16 @@ def analyze_m5_execution(df_m5, live_price, is_bull, watch_low, watch_high, prox
     m5_struct, m5_dir, last_sh, last_sl = analyze_structure(m5_win, m5_sh, m5_sl)
     m5_fvg = find_unmitigated_fvg(m5_win, live_price, min_gap=max(0.6, atr_m5 * 0.25))
 
+    # Nearest M5 swing level the market must break to confirm, measured from CURRENT price
+    # (the old code used the highest/lowest swing of the last 3 h, which could lie beyond the
+    # target, e.g. "wait for a close above 3791" for a long whose TP was 3784).
+    if is_bull:
+        above = [s["price"] for s in m5_sh if s["price"] > live_price]
+        trigger_lvl = round(min(above), 2) if above else last_sh
+    else:
+        below = [s["price"] for s in m5_sl if s["price"] < live_price]
+        trigger_lvl = round(max(below), 2) if below else last_sl
+
     expected_dir = "BULLISH" if is_bull else "BEARISH"
     has_fvg = m5_fvg is not None and m5_fvg["type"] == expected_dir
     price_in_zone = (watch_low - proximity) <= live_price <= (watch_high + proximity)
@@ -172,12 +196,18 @@ def analyze_m5_execution(df_m5, live_price, is_bull, watch_low, watch_high, prox
             "CONFIRMED (5m Structure + FVG)" if has_fvg else "CONFIRMED (5m Structure Shift)"
         )
         confirmed = True
-    elif m5_dir == expected_dir:
-        status = f"PENDING (5m aligned, wait for price to reach ${watch_low} - ${watch_high})"
+    elif not price_in_zone:
+        # Price has not reached the zone yet, so a 5m trigger level is meaningless for now.
+        aligned = "5m aligned, " if m5_dir == expected_dir else ""
+        status = f"PENDING ({aligned}wait for price to reach ${watch_low} - ${watch_high})"
         confirmed = False
     else:
-        trigger_lvl = last_sh if is_bull else last_sl
-        status = f"PENDING (Wait for 5m {'close above' if is_bull else 'close below'} ${trigger_lvl})"
+        # Inside the zone but no confirmation yet: the nearest break is the real trigger.
+        word = "close above" if is_bull else "close below"
+        if abs(trigger_lvl - live_price) <= proximity * 6:  # within ~3 ATR(M15): a usable level
+            status = f"PENDING (in zone, wait for a 5m {word} ${trigger_lvl})"
+        else:  # nearest swing is too far away to be a sensible trigger: describe it instead
+            status = f"PENDING (in zone, wait for a {'bullish' if is_bull else 'bearish'} 5m structure shift)"
         confirmed = False
 
     return {
@@ -201,13 +231,14 @@ def get_smc_market_data():
     df_h1 = load_mt5_df(raw["xau_h1"]) if raw.get("xau_h1") else None
 
     exported_utc = raw.get("exported_utc", "")
-    mt5_age_mins = 0.0
+    # Fail CLOSED: a missing/unparseable timestamp must look stale, never fresh.
+    mt5_age_mins = 9999.0
     if exported_utc:
         try:
             exp_dt = datetime.strptime(exported_utc, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
             mt5_age_mins = round((datetime.now(timezone.utc) - exp_dt).total_seconds() / 60.0, 1)
-        except Exception:
-            pass
+        except ValueError:
+            print(f"⚠️ Unparseable exported_utc {exported_utc!r}; treating the snapshot as stale.")
 
     gold_ask = raw.get("gold_ask")
     gold_ask = round(float(gold_ask), 2) if gold_ask else None

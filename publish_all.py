@@ -358,21 +358,25 @@ def send_private_summary_notification(
     if not bot_token or not chat_id:
         return
 
+    def _why(res):
+        detail = res.get("detail") if isinstance(res, dict) else ""
+        return f" - {html.escape(str(scrub_secrets(str(detail)))[:180])}" if detail else ""
+
     mode_tag = "WEEKEND MASTERCLASS" if is_weekend else "LIVE DESK"
     yt_line = (
         f"✅ YouTube Shorts: {html.escape(yt_res['url'])}"
         if yt_res.get("status") == "OK"
-        else f"⚠️ YouTube: {html.escape(str(yt_res.get('status')))}"
+        else f"⚠️ YouTube: {html.escape(str(yt_res.get('status')))}{_why(yt_res)}"
     )
     ig_line = (
         "✅ Instagram Reels: Published"
         if ig_res.get("status") == "OK"
-        else f"⚠️ Instagram: {html.escape(str(ig_res.get('status')))}"
+        else f"⚠️ Instagram: {html.escape(str(ig_res.get('status')))}{_why(ig_res)}"
     )
     fb_line = (
         "✅ Facebook Reels: Published"
         if fb_res.get("status") == "OK"
-        else f"⚠️ Facebook: {html.escape(str(fb_res.get('status')))}"
+        else f"⚠️ Facebook: {html.escape(str(fb_res.get('status')))}{_why(fb_res)}"
     )
     tg_status = tg_res.get("status") if isinstance(tg_res, dict) else "SKIPPED"
     tg_line = (
@@ -420,7 +424,11 @@ def append_analytics_log(entry):
     logs = load_json_safe(log_path, [])
     if not isinstance(logs, list):
         logs = []
-    logs.append(scrub_secrets(entry))
+    entry = scrub_secrets(entry)
+    if logs and isinstance(logs[-1], dict) and logs[-1].get("run_key") == entry.get("run_key"):
+        logs[-1] = entry  # a retry of the same snapshot updates its row instead of adding a duplicate
+    else:
+        logs.append(entry)
     with open(log_path, "w", encoding="utf-8") as f:
         json.dump(logs[-120:], f, indent=2)
 
@@ -472,6 +480,30 @@ def main():
     fb_res = {"status": "SKIPPED"}
     tg_res = {"status": "SKIPPED"}
 
+    def save_progress():
+        """Write state/last_run.json NOW. If anything later crashes, a rerun of the same snapshot
+        knows what is already live and will not post it twice."""
+        os.makedirs("state", exist_ok=True)
+        record = scrub_secrets(
+            {
+                "run_key": run_key,
+                "published_utc": datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S"),
+                "session": session,
+                "is_weekend": is_weekend,
+                "hook_title": analysis.get("hook_title", ""),
+                "yt_title": seo["yt_title"],
+                "platforms": {
+                    "youtube": yt_res,
+                    "instagram": ig_res,
+                    "facebook": fb_res,
+                    "telegram_channel": tg_res,
+                },
+            }
+        )
+        with open("state/last_run.json", "w", encoding="utf-8") as f:
+            json.dump(record, f, indent=2)
+        return record
+
     prev_yt = previous_platforms.get("youtube")
     if isinstance(prev_yt, dict) and prev_yt.get("status") == "OK":
         yt_res = prev_yt
@@ -488,6 +520,8 @@ def main():
         except Exception as e:
             yt_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
             print("❌ YouTube Upload Error:", yt_res["detail"])
+
+    save_progress()
 
     prev_ig = previous_platforms.get("instagram")
     if isinstance(prev_ig, dict) and prev_ig.get("status") == "OK":
@@ -551,20 +585,27 @@ def main():
                     stderr=subprocess.DEVNULL,
                 )
 
+    save_progress()
+
     prev_tg = previous_platforms.get("telegram_channel")
     if isinstance(prev_tg, dict) and prev_tg.get("status") == "OK":
         tg_res = prev_tg
         print("ℹ️ Reusing already-published Telegram channel update.")
     else:
-        tg_out = post_channel_update(
-            video_path,
-            chart_path,
-            analysis,
-            yt_url=yt_res.get("url", ""),
-            previous_results=prev_tg if isinstance(prev_tg, dict) else None,
-        )
-        if tg_out:
-            tg_res = tg_out
+        try:
+            tg_out = post_channel_update(
+                video_path,
+                chart_path,
+                analysis,
+                yt_url=yt_res.get("url", ""),
+                previous_results=prev_tg if isinstance(prev_tg, dict) else None,
+            )
+            if tg_out:
+                tg_res = tg_out
+        except Exception as e:  # never lose the YouTube/IG/FB record because Telegram threw
+            tg_res = {"status": "ERROR", "detail": scrub_secrets(str(e))}
+            print("❌ Telegram channel update error:", tg_res["detail"])
+    save_progress()
 
     send_private_summary_notification(
         yt_res, ig_res, fb_res, tg_res, session, is_weekend=is_weekend
@@ -573,25 +614,7 @@ def main():
     statuses = [r.get("status") for r in (yt_res, ig_res, fb_res, tg_res)]
     any_failed = any(s == "ERROR" for s in statuses)
 
-    os.makedirs("state", exist_ok=True)
-    run_record = scrub_secrets(
-        {
-            "run_key": run_key,
-            "published_utc": datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S"),
-            "session": session,
-            "is_weekend": is_weekend,
-            "hook_title": analysis.get("hook_title", ""),
-            "yt_title": seo["yt_title"],
-            "platforms": {
-                "youtube": yt_res,
-                "instagram": ig_res,
-                "facebook": fb_res,
-                "telegram_channel": tg_res,
-            },
-        }
-    )
-    with open("state/last_run.json", "w", encoding="utf-8") as f:
-        json.dump(run_record, f, indent=2)
+    run_record = save_progress()
     append_analytics_log(run_record)
 
     if any_failed:

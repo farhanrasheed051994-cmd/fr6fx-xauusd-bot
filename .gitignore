@@ -21,3 +21,8 @@ node_modules/
 # OS
 Thumbs.db
 .DS_Store
+
+# Delivery artifacts that must not be committed
+*.patch
+*.zip
+CHANGES.md

@@ -28,9 +28,9 @@ on:
        required: false
        default: ""
        
-concurrency:
-  group: fr6fx-publish-pipeline
-  cancel-in-progress: false
+# Concurrency is set PER JOB (below). A single workflow-level group made the 30-min monitor and the
+# publishing pipeline share one queue, where a newer pending run replaces an older pending one,
+# so a queued publish run could be silently dropped by a later monitor run.
 
 permissions:
   contents: write
@@ -44,6 +44,9 @@ jobs:
       github.event.inputs.mode == 'train'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: fr6fx-knowledge-sync
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -87,6 +90,9 @@ jobs:
     if: (github.event_name == 'schedule' && github.event.schedule == '*/30 6-16 * * 1-5') || github.event.inputs.mode == 'monitor'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: fr6fx-monitor
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -136,6 +142,9 @@ jobs:
       github.event.inputs.mode == 'auto'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    concurrency:
+      group: fr6fx-publish-pipeline
+      cancel-in-progress: false
     steps:
       - name: Checkout FR6FX Repository
         uses: actions/checkout@v4
